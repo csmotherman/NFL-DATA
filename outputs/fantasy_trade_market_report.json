@@ -1,16 +1,16 @@
 {
-  "generated_at_utc": "2026-11-27T01:05:06.943889+00:00",
+  "generated_at_utc": "2026-12-04T09:11:42.604968+00:00",
   "season": 2026,
-  "through_week": 12,
+  "through_week": 13,
   "remaining_weeks": [
-    13,
+    14,
     17
   ],
-  "rows": 477,
+  "rows": 493,
   "signals": {
-    "WATCH": 467,
+    "WATCH": 481,
+    "BUY_LOW": 6,
     "SELL_HIGH": 4,
-    "BUY_LOW": 4,
     "INJURY_REVIEW": 2
   },
   "model_type": "player-specific historical empirical-Bayes skill + stable team-share volume + shrunk opponent adjustment",

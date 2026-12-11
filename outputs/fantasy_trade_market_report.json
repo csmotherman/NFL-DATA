@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-10T14:14:48.623883+00:00",
+  "generated_at_utc": "2026-12-11T08:23:47.367845+00:00",
   "season": 2026,
-  "through_week": 13,
+  "through_week": 14,
   "remaining_weeks": [
-    14,
+    15,
     17
   ],
-  "rows": 505,
+  "rows": 506,
   "signals": {
-    "WATCH": 497,
+    "WATCH": 498,
     "BUY_LOW": 3,
     "SELL_HIGH": 3,
     "INJURY_REVIEW": 2

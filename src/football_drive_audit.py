@@ -94,10 +94,29 @@ def main():
         p=nfl.load_pbp([y]).select(COLS).to_pandas()
         d,score,r=audit_drives(p,s);r["season"]=y
         d.to_parquet(out/f"drive_candidates_{y}.parquet",index=False)
+        # Quarantine ambiguous drives explicitly rather than silently deleting
+        # them or accepting first-value metadata as truth.
+        d.loc[~d.eligible_drive].to_csv(out/f"drive_quarantine_{y}.csv",index=False)
+        p=p.loc[p.season_type.eq("REG")&p.game_id.isin(s.game_id)].copy()
+        events=scoring_ledger(p)
+        events=events.loc[events.scoring_event|events.unknown_score_flag|events.negative_delta,
+            ["game_id","play_id","season","week","fixed_drive","qtr","game_seconds_remaining",
+             "home_team","away_team","posteam","defteam","play_type","home_delta","away_delta",
+             "mapped_score_state","unknown_score_flag","negative_delta","touchdown","td_team",
+             "field_goal_result","extra_point_result","two_point_conv_result","safety","return_touchdown"]]
+        events.to_parquet(out/f"scoring_events_{y}.parquet",index=False)
+        # Validate ordering of actual score events separately from drive labels.
+        # Each event has its own scoring side; no assignment based merely on possession.
+        if events.duplicated(["game_id","play_id"]).any():
+            raise ValueError("Duplicate scoring event keys")
+        r["scoring_events"]=len(events)
+        r["quarantined_drives"]=int((~d.eligible_drive).sum())
         score.to_csv(out/f"scoring_reconciliation_{y}.csv",index=False)
         reports.append(r);print("DRIVE_AUDIT",json.dumps(r),flush=True)
     (out/"drive_audit.json").write_text(json.dumps({"seasons":reports,"status":"research_only",
        "definitions":["Candidate possessions with legal scrimmage or kick/punt snap; not yet validated official drives.",
        "Core offensive points include TDs and made FGs only; conversions, safeties, returns and defensive scores remain in the separate scoring event ledger.",
        "Unknown and conflicting drive fields flagged rather than repaired. Score discrepancies require review before using drive data in a simulator."]},indent=2)+"\n")
+    if any(r["unreconciled_games"] for r in reports):
+        raise RuntimeError("Scoring-event reconciliation failed; inspect exported discrepancy tables")
 if __name__=="__main__":main()

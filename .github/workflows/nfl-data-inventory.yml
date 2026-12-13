@@ -51,6 +51,16 @@ jobs:
           START: ${{ inputs.start || '2014' }}
           END: ${{ inputs.end || '2026' }}
         run: python src/football_context_research.py --start "$START" --end "$END"
+      - name: Test matched-sample feature comparisons
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_feature_comparison.py' -v
+      - name: Audit structural missingness and charting value semantics
+        env:
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_field_semantics.py --end "$END"
+      - name: Compare feature families on chronological game folds
+        env:
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_feature_comparison.py --end "$END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -60,4 +70,5 @@ jobs:
             reports/football_facts/
             reports/football_research/
             reports/football_context/
+            reports/football_comparisons/
           if-no-files-found: warn

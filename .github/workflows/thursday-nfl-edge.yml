@@ -5,8 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "src/**"
-      - "tests/test_fantasy_trade_market.py"
-      - "tests/test_fantasy_epa_sos.py"
+      - "tests/**"
       - "requirements.txt"
       - "inputs/**"
       - ".github/workflows/thursday-nfl-edge.yml"
@@ -35,6 +34,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      NFL_SNAPSHOT_DIR: ${{ runner.temp }}/nfl-snapshot
 
     steps:
       - name: Checkout
@@ -89,7 +90,7 @@ jobs:
           PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
         run: |
           if [[ -z "$PROPLINE_API_KEY" ]]; then
-            echo "PROPLINE_API_KEY is not configured; using any existing/manual prop-line input."
+            echo "PROPLINE_API_KEY is not configured; only timestamped, verified manual quotes can be used."
           else
             python src/fetch_prop_lines.py --output inputs/player_prop_lines.csv --archive-dir outputs/prop_line_snapshots
           fi

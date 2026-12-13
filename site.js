@@ -1263,7 +1263,7 @@
       const homeScore = margin === null || total === null ? '—' : fmt((total+margin)/2,1);
       const awayScore = margin === null || total === null ? '—' : fmt((total-margin)/2,1);
       const primary = q && q.scenarios && q.scenarios[0];
-      const label = final ? 'Final score' : 'Team-model projection';
+      const label = final ? 'Final score' : primary ? 'QB-conditional projection' : 'Team-only projection · QB unverified';
       const qbLabel = side => {
         const choices = q && q[side] || [];
         if (!choices.length) return 'QB unverified';
@@ -1271,9 +1271,9 @@
       };
       const scenarios = q && q.scenarios || [];
       return '<article class="game-card"><div class="game-card-top"><span>'+esc(dateLabel(row.gameday))+' '+esc(row.gametime||'')+'</span><span>'+esc(label)+'</span></div>'+
-        '<div class="game-card-team"><div><strong>'+esc(row.away_team)+'</strong><small>'+esc(qbLabel('away'))+'</small></div><b>'+esc(final?row.away_score:awayScore)+'</b></div>'+
-        '<div class="game-card-team"><div><strong>'+esc(row.home_team)+'</strong><small>'+esc(qbLabel('home'))+'</small></div><b>'+esc(final?row.home_score:homeScore)+'</b></div>'+
-        '<div class="game-card-market"><div><small>Market spread</small><strong>'+esc(marketSpread(row))+'</strong></div><div><small>Market total</small><strong>'+esc(fmt(row.total_line,1))+'</strong></div><div><small>Model total</small><strong>'+esc(fmt(total,1))+'</strong></div></div>'+
+        '<div class="game-card-team"><div><strong>'+esc(row.away_team)+'</strong><small>'+esc(qbLabel('away'))+'</small></div><b>'+esc(final?row.away_score:primary?fmt(primary.away_score,1):awayScore)+'</b></div>'+
+        '<div class="game-card-team"><div><strong>'+esc(row.home_team)+'</strong><small>'+esc(qbLabel('home'))+'</small></div><b>'+esc(final?row.home_score:primary?fmt(primary.home_score,1):homeScore)+'</b></div>'+
+        '<div class="game-card-market"><div><small>Market spread</small><strong>'+esc(marketSpread(row))+'</strong></div><div><small>Market total</small><strong>'+esc(fmt(row.total_line,1))+'</strong></div><div><small>Model total</small><strong>'+esc(fmt(primary?primary.total:total,1))+'</strong></div></div>'+
         '<details class="game-card-details"><summary>Matchup details</summary><p>Team-model margin: '+esc(signed(margin,1))+' (home). QB scenarios are conditional research projections, not confirmed starters or validated betting picks.</p>'+
         (primary ? '<div class="qb-scenarios">'+scenarios.map(x=>'<div><small>'+esc(x.away_qb)+' vs '+esc(x.home_qb)+'</small><strong>'+esc(row.away_team)+' '+esc(fmt(x.away_score,1))+' – '+esc(fmt(x.home_score,1))+' '+esc(row.home_team)+'</strong><small>Total '+esc(fmt(x.total,1))+'</small></div>').join('')+'</div>' : '<p>No verified depth-chart QB scenario is available for this game.</p>')+
         '</details></article>';

@@ -33,6 +33,8 @@ import numpy as np
 import pandas as pd
 import nflreadpy as nfl
 from schedule_loader import load_nflverse_schedules
+from data_contract import (normalize_teams, validate_team_rows, net_pass_yards,
+                           before_week, upcoming_games, rolling_weights)
 from nflreadpy.config import update_config
 
 from sklearn.ensemble import HistGradientBoostingRegressor
@@ -129,11 +131,11 @@ def load_data(seasons: list[int]) -> tuple[pd.DataFrame, pd.DataFrame]:
     if "game_type" in schedules.columns:
         schedules = schedules[schedules["game_type"].eq("REG")].copy()
 
-    return stats, schedules
+    return normalize_teams(stats), normalize_teams(schedules)
 
 
 def normalize_schedule(schedules: pd.DataFrame) -> pd.DataFrame:
-    s = schedules.copy()
+    s = normalize_teams(schedules)
     s["gameday"] = pd.to_datetime(s["gameday"], errors="coerce")
     for c in [
         "home_score", "away_score", "spread_line", "total_line",
@@ -186,6 +188,7 @@ def add_schedule_scores(stats: pd.DataFrame, schedules: pd.DataFrame) -> pd.Data
         on=["game_id", "team"],
         how="left",
         suffixes=("", "_sched"),
+        validate="one_to_one",
     )
 
     if "week_sched" in out.columns:
@@ -196,11 +199,13 @@ def add_schedule_scores(stats: pd.DataFrame, schedules: pd.DataFrame) -> pd.Data
 
 
 def build_team_game_stats(stats: pd.DataFrame, schedules: pd.DataFrame) -> pd.DataFrame:
-    x = add_schedule_scores(stats.copy(), schedules)
+    schedules = normalize_teams(schedules)
+    stats = validate_team_rows(normalize_teams(stats), schedules)
+    x = add_schedule_scores(stats, schedules)
 
     attempts = col(x, ["attempts"])
     completions = col(x, ["completions"])
-    pass_yards = col(x, ["passing_yards"])
+    pass_yards = net_pass_yards(col(x, ["passing_yards"]), col(x, ["sack_yards_lost"]))
     pass_epa = col(x, ["passing_epa"])
     cpoe = col(x, ["passing_cpoe", "cpoe"], np.nan)
     sacks = col(x, ["sacks_suffered", "sacks"])
@@ -216,7 +221,7 @@ def build_team_game_stats(stats: pd.DataFrame, schedules: pd.DataFrame) -> pd.Da
 
     dropbacks = attempts + sacks
     plays = dropbacks + carries
-    turnovers = ints + rush_fumbles_lost + sack_fumbles_lost
+    turnovers = ints + rush_fumbles_lost + sack_fumbles_lost + col(x, ["receiving_fumbles_lost"])
 
     x["off_pass_epa_db"] = safe_div(pass_epa, dropbacks)
     x["off_rush_epa_att"] = safe_div(rush_epa, carries)
@@ -230,6 +235,9 @@ def build_team_game_stats(stats: pd.DataFrame, schedules: pd.DataFrame) -> pd.Da
     x["off_turnover_rate"] = safe_div(turnovers, plays)
     x["off_pass_rate"] = safe_div(dropbacks, plays)
     x["off_plays"] = plays
+    x["off_dropbacks"] = dropbacks
+    x["off_carries"] = carries
+    x["off_attempts"] = attempts
 
     keep = [
         "season", "week", "game_id", "gameday", "team", "opponent_team",
@@ -238,6 +246,7 @@ def build_team_game_stats(stats: pd.DataFrame, schedules: pd.DataFrame) -> pd.Da
         "off_rush_yd_att", "off_completion_rate", "off_cpoe",
         "off_sack_rate", "off_pass_fd_rate", "off_rush_fd_rate",
         "off_turnover_rate", "off_pass_rate", "off_plays",
+        "off_dropbacks", "off_carries", "off_attempts",
     ]
     keep = [c for c in keep if c in x.columns]
     offense = x[keep].copy()
@@ -249,7 +258,7 @@ def build_team_game_stats(stats: pd.DataFrame, schedules: pd.DataFrame) -> pd.Da
         "off_turnover_rate", "off_pass_rate", "off_plays",
     ]
 
-    opp = offense[["game_id", "team"] + opponent_metrics].copy()
+    opp = offense[["game_id", "team"] + opponent_metrics + ["off_dropbacks", "off_carries", "off_attempts"]].copy()
     opp = opp.rename(columns={
         "team": "opponent_team",
         "off_pass_epa_db": "def_pass_epa_db_allowed",
@@ -264,9 +273,12 @@ def build_team_game_stats(stats: pd.DataFrame, schedules: pd.DataFrame) -> pd.Da
         "off_turnover_rate": "def_turnover_rate_forced",
         "off_pass_rate": "def_pass_rate_faced",
         "off_plays": "def_plays_faced",
+        "off_dropbacks": "def_dropbacks",
+        "off_carries": "def_carries",
+        "off_attempts": "def_attempts",
     })
 
-    tg = offense.merge(opp, on=["game_id", "opponent_team"], how="left")
+    tg = offense.merge(opp, on=["game_id", "opponent_team"], how="left", validate="one_to_one")
     tg["gameday"] = pd.to_datetime(tg["gameday"], errors="coerce")
     tg = tg.sort_values(["team", "gameday", "game_id"]).reset_index(drop=True)
 
@@ -274,26 +286,17 @@ def build_team_game_stats(stats: pd.DataFrame, schedules: pd.DataFrame) -> pd.Da
 
 
 def add_pregame_rolling(team_games: pd.DataFrame) -> pd.DataFrame:
-    out = team_games.copy()
-
+    out = team_games.sort_values(["team","gameday","game_id"]).reset_index(drop=True).copy()
     for feature in RAW_FEATURES:
-        if feature not in out.columns:
-            out[feature] = np.nan
-
-        out[f"pre_{feature}"] = (
-            out.groupby("team", group_keys=False)[feature]
-            .transform(
-                lambda s: s.shift(1).rolling(
-                    ROLLING_GAMES,
-                    min_periods=MIN_ROLLING_GAMES,
-                ).mean()
-            )
-        )
-
-    out["pre_games_available"] = (
-        out.groupby("team").cumcount().clip(upper=ROLLING_GAMES)
-    )
-
+        values = pd.to_numeric(out.get(feature,pd.Series(np.nan,index=out.index)), errors="coerce")
+        weights = rolling_weights(feature, out).where(values.notna())
+        weights = weights.where(weights.gt(0))
+        def rolling(x):
+            return x.shift(1).rolling(ROLLING_GAMES, min_periods=MIN_ROLLING_GAMES).sum()
+        n = (values*weights).groupby(out.team).transform(rolling)
+        d = weights.groupby(out.team).transform(rolling)
+        out["pre_"+feature] = n / d
+    out["pre_games_available"] = out.groupby("team").cumcount().clip(upper=ROLLING_GAMES)
     return out
 
 
@@ -304,9 +307,10 @@ def latest_team_state(team_games: pd.DataFrame) -> pd.DataFrame:
         recent = g.tail(ROLLING_GAMES)
         row = {"team": team, "games_in_window": len(recent)}
         for feature in RAW_FEATURES:
-            row[f"pre_{feature}"] = pd.to_numeric(
-                recent[feature], errors="coerce"
-            ).mean()
+            values = pd.to_numeric(recent[feature], errors="coerce")
+            weights = rolling_weights(feature, recent).where(values.notna())
+            weights = weights.where(weights.gt(0))
+            row[f"pre_{feature}"] = (values*weights).sum(min_count=1)/weights.sum(min_count=1)
         rows.append(row)
 
     state = pd.DataFrame(rows)
@@ -1083,13 +1087,11 @@ def infer_target_week(
         return explicit_week
 
     s = schedules[schedules["season"].eq(season)].copy()
-    today = pd.Timestamp(date.today())
-
-    future = s[s["gameday"].notna() & (s["gameday"] >= today)]
+    future = upcoming_games(s)
     if not future.empty:
         return int(future.sort_values("gameday").iloc[0]["week"])
 
-    return int(s["week"].max())
+    raise RuntimeError(f"No future regular-season games for {season}")
 
 
 def state_for_side(state: pd.DataFrame, prefix: str) -> pd.DataFrame:
@@ -1118,8 +1120,9 @@ def build_upcoming_features(
         & schedules["week"].eq(week)
     ].copy()
 
+    games = upcoming_games(games)
     if games.empty:
-        raise RuntimeError(f"No games found for season={season}, week={week}")
+        raise RuntimeError(f"No unstarted games found for season={season}, week={week}")
 
     home = state_for_side(state, "home")
     away = state_for_side(state, "away")
@@ -1337,11 +1340,13 @@ def main() -> None:
         & team_games["points_against"].notna()
     ].copy()
 
+    target_week = infer_target_week(schedules, season, args.week)
     pregame = add_pregame_rolling(team_games)
-    current_state = latest_team_state(team_games)
+    current_state = latest_team_state(before_week(team_games, season, target_week))
     adjusted_epa = build_adjusted_epa_table(team_games, season)
 
     dataset, feature_cols = build_historical_dataset(schedules, pregame)
+    dataset = before_week(dataset, season, target_week)
 
     # Keep the independent football holdout as a sanity check, but make the
     # betting decision layer explicitly market-first. Strategy selection is
@@ -1430,8 +1435,6 @@ def main() -> None:
     total_market_model = fit_final_market_model(
         dataset, feature_cols, "total"
     )
-
-    target_week = infer_target_week(schedules, season, args.week)
 
     upcoming = build_upcoming_features(
         schedules,

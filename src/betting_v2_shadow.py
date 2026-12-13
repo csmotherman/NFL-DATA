@@ -69,6 +69,25 @@ def audit(stats, schedule, today):
                            on=["game_id","team","season","week","opponent_team"],
                            how="outer", indicator=True)
     if not check["_merge"].eq("both").all():
+        # Pair by game ID first, then inspect team IDs, seasons, weeks, opponents.
+        bad = check.loc[check["_merge"].ne("both")]
+        print("AUDIT mismatch counts by season and side:",
+              bad.groupby(["season","_merge"],observed=True).size().to_dict(), flush=True)
+        print("AUDIT mismatch sample:", bad.head(30).to_string(index=False), flush=True)
+        print("AUDIT source team aliases:", sorted(observed.team.dropna().unique()), flush=True)
+        print("AUDIT schedule team aliases:", sorted(expected.team.dropna().unique()), flush=True)
+        for y in sorted(final.season.unique()):
+            a = expected.loc[expected.season.eq(y)]
+            b = observed.loc[observed.season.eq(y)]
+            j = a.merge(b[["game_id","team","season","week","opponent_team"]],
+                        on=["game_id","team"],how="outer",indicator=True,
+                        suffixes=("_schedule","_stats"))
+            matched = j["_merge"].eq("both")
+            print("AUDIT season", y, "expected",len(a),"observed",len(b),
+                  "key_match",int(matched.sum()),
+                  "week_mismatch",int((matched & j.week_schedule.ne(j.week_stats)).sum()),
+                  "opponent_mismatch",int((matched & j.opponent_team_schedule.ne(j.opponent_team_stats)).sum()),
+                  "season_mismatch",int((matched & j.season_schedule.ne(j.season_stats)).sum()),flush=True)
         raise ValueError(f"Missing or mismatched team rows: {check['_merge'].value_counts().to_dict()}")
     for c in CORE:
         v = pd.to_numeric(observed[c], errors="coerce")

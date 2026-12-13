@@ -16,7 +16,7 @@ from nfl_edge import normalize_schedule,configure_cache
 from schedule_loader import load_nflverse_schedules
 from data_join_audit import audit_join,play_masks
 
-COLS="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike qb_dropback qb_scramble pass_attempt sack receiver_player_id passer_player_id rusher_player_id complete_pass field_goal_attempt down rush_attempt passing_yards rushing_yards receiving_yards interception yards_gained lateral_rush lateral_reception lateral_return epa""".split()
+COLS="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike qb_dropback qb_scramble pass_attempt sack receiver_player_id passer_player_id rusher_player_id complete_pass field_goal_attempt down rush_attempt passing_yards rushing_yards receiving_yards interception yards_gained lateral_rush lateral_reception lateral_return lateral_receiver_player_id lateral_receiving_yards lateral_rusher_player_id lateral_rushing_yards epa""".split()
 TEAM_METRICS=["attempts","completions","sacks_suffered","carries","passing_yards","rushing_yards","passing_interceptions"]
 PLAYER_METRICS=["attempts","completions","sacks_suffered","carries","passing_yards","rushing_yards","passing_interceptions","receptions","receiving_yards"]
 TEAM_KEYS=["game_id","team"]
@@ -64,6 +64,20 @@ def extract(p):
         parts.append(a.groupby(PLAYER_KEYS,observed=True)[metrics].sum(min_count=1).reset_index())
     players=parts[0]
     for part in parts[1:]:players=players.merge(part,on=PLAYER_KEYS,how="outer",validate="one_to_one")
+    # Preserve the original candidate for diagnostics. Add separate lateral
+    # yardage credits to the explicitly identified final lateral recipient.
+    # Do not award a second reception or carry. Multiple laterals are not
+    # fully recoverable from the source; residual discrepancies stay visible.
+    for flag,pid,yards,metric in [("lateral_reception","lateral_receiver_player_id","lateral_receiving_yards","receiving_yards"),("lateral_rush","lateral_rusher_player_id","lateral_rushing_yards","rushing_yards")]:
+        l=p.loc[p[flag].eq(1)&p[pid].notna()&p[yards].notna(),TEAM_KEYS+[pid,yards]].copy()
+        l=l.rename(columns={pid:"player_id",yards:"lateral_yards"})
+        l=l.groupby(PLAYER_KEYS,observed=True).lateral_yards.sum().reset_index()
+        players=players.merge(l,on=PLAYER_KEYS,how="outer",validate="one_to_one")
+        players[metric+"_with_laterals"]=players[metric].fillna(0)+players.lateral_yards.fillna(0)
+        players=players.drop(columns="lateral_yards")
+    lateral=p.loc[p.lateral_rush.eq(1)&p.lateral_rushing_yards.notna()].groupby(TEAM_KEYS).lateral_rushing_yards.sum().rename("lateral_rush_extra").reset_index()
+    team=team.merge(lateral,on=TEAM_KEYS,how="left",validate="one_to_one")
+    team["rushing_yards_with_laterals"]=team.rushing_yards+team.lateral_rush_extra.fillna(0)
     return team,players,unknown
 
 def compare(candidate,reference,keys,metrics):
@@ -104,6 +118,12 @@ def main():
             err.to_csv(out/f"{grain}_mismatches_{year}.csv",index=False)
             r={"season":year,"grain":grain,"key_audit":join,"metrics":rows,"unidentified_roles":unknown if grain=="player" else {},
                "analytical_population_totals":{c:int(team[c].sum()) for c in ("analytic_snaps","analytic_dropbacks","analytic_designed_runs","kneels","spikes","scrambles","lateral_events","nonlegal_attempt_flags","nonlegal_rush_flags")} if grain=="team" else {}}
+            alt=candidate.copy()
+            alt_metrics=[m for m in metrics if m+"_with_laterals" in alt]
+            for m in alt_metrics:alt[m]=alt[m+"_with_laterals"]
+            alt_rows,alt_errors,_=compare(alt,ref,keys,alt_metrics)
+            alt_errors.to_csv(out/f"{grain}_lateral_adjusted_mismatches_{year}.csv",index=False)
+            r["lateral_adjusted_metrics"]=alt_rows
             results.append(r);print("BOX_AUDIT",json.dumps(r),flush=True)
         team.to_parquet(out/f"team_count_candidates_{year}.parquet",index=False)
     (out/"boxscore_audit.json").write_text(json.dumps({"results":results,"status":"research_only",

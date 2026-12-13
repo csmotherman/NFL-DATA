@@ -17,6 +17,7 @@ No Weeks 4-16 player or defense results are used as features for that season.
 """
 
 from __future__ import annotations
+from snapshot_loader import player_stats as snapshot_player_stats
 
 import argparse
 import json
@@ -109,7 +110,7 @@ def safe_div(num: pd.Series, den: pd.Series) -> pd.Series:
 
 def load_inputs(seasons: list[int]) -> tuple[pd.DataFrame, pd.DataFrame]:
     print(f"Loading weekly player data: {min(seasons)}-{max(seasons)}")
-    players = nfl.load_player_stats(
+    players = snapshot_player_stats(
         seasons=seasons,
         summary_level="week",
     ).to_pandas()

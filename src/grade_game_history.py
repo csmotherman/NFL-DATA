@@ -175,12 +175,14 @@ def enrich_board(
     schedules: pd.DataFrame,
     report: dict,
 ) -> pd.DataFrame:
-    odds_cols = ["game_id", "home_score", "away_score", *ODDS_COLUMNS]
-    available = [column for column in odds_cols if column in schedules.columns]
+    odds_cols = ["game_id", "home_score", "away_score", "gametime", *ODDS_COLUMNS]
+    # Never overwrite a quote captured with the prediction with a later schedule price.
+    available = [column for column in odds_cols if column in schedules.columns and (column == "game_id" or column not in predictions)]
     board = predictions.merge(
-        schedules[available].drop_duplicates("game_id"),
+        schedules[available],
         on="game_id",
         how="left",
+        validate="one_to_one",
     )
 
     watch_spread = report.get("spread_watch_threshold", 3.0)
@@ -301,6 +303,13 @@ def archive_board(board: pd.DataFrame, archive_dir: Path) -> Path | None:
         return None
 
     locked = board.copy()
+    # Refuse to lock newly generated quotes with missing or past kickoff.
+    if "gametime" in locked.columns:
+        from data_contract import kickoff_utc
+        kick = kickoff_utc(locked)
+        if not kick.gt(pd.Timestamp.now(tz="UTC")).all():
+            print("Not locking: at least one kickoff is past or unknown")
+            return None
     locked["locked_at_utc"] = datetime.now(timezone.utc).isoformat(
         timespec="seconds"
     )

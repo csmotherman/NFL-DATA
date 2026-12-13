@@ -12,6 +12,8 @@ on:
   schedule:
     - cron: "0 12 * * 4"
       timezone: "America/Detroit"
+    - cron: "0 9 * * 2,5,6,0"
+      timezone: "America/Detroit"
   workflow_dispatch:
     inputs:
       season:
@@ -76,6 +78,11 @@ jobs:
             ARGS+=(--week "${{ inputs.week }}")
           fi
           python src/nfl_edge.py "${ARGS[@]}"
+
+      - name: Build quarterback matchup scenarios
+        run: |
+          read -r SEASON WEEK < <(python -c 'import json; r=json.load(open("outputs/model_report.json")); print(r["current_season"],r["target_week"])')
+          python src/qb_matchups.py --season "$SEASON" --week "$WEEK"
 
       - name: Build and grade game betting ledger
         run: |

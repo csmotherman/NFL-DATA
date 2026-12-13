@@ -1,0 +1,43 @@
+name: NFL Adjusted Rating Validation
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/adjusted_validation.py'
+      - 'tests/test_adjusted_validation.py'
+      - '.github/workflows/nfl-adjusted-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nfl-adjusted-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Reuse verified v1.2 fact and rating artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: nfl-data-inventory
+          run-id: 49075691986
+          github-token: ${{ github.token }}
+          path: reports
+      - name: Test raw comparator contract
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_adjusted_validation.py' -v
+      - name: Compare adjusted ratings against matched raw rates
+        run: python src/adjusted_validation.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-adjusted-validation
+          path: reports/adjusted_validation/
+          if-no-files-found: warn

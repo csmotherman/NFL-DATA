@@ -34,6 +34,21 @@ class FactsTests(unittest.TestCase):
         self.assertEqual(get("is_motion_rate").denominator,1)
         self.assertEqual(get("blitz_rate").value,0)
         self.assertEqual(get("blitz_rate").eligible,3)
+    def test_qb_scramble_actor_and_conflict(self):
+        p=fixture()
+        p.loc[2,"passer_player_id"]=None
+        p.loc[2,"rusher_player_id"]="QB"
+        f=features(p)
+        q=f.loc[f.role.eq("qb")&f.player_id.eq("QB")&f.metric.eq("dropback_epa")&f.split.eq("all")].iloc[0]
+        self.assertEqual(q.eligible,3)
+        self.assertAlmostEqual(q.value,2/3)
+        q=f.loc[f.role.eq("qb")&f.player_id.eq("QB")&f.metric.eq("scramble_rate")&f.split.eq("all")].iloc[0]
+        self.assertAlmostEqual(q.value,1/3)
+        p.loc[2,"passer_player_id"]="OTHER"
+        f=features(p)
+        q=f.loc[f.role.eq("qb")&f.metric.eq("dropback_epa")&f.split.eq("all")]
+        self.assertEqual(q.eligible.sum(),2)
+        self.assertFalse(q.player_id.eq("OTHER").any())
     def test_duplicate_plays_fail(self):
         p=fixture()
         with self.assertRaises(ValueError):features(pd.concat([p,p]))

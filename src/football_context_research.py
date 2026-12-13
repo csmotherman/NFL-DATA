@@ -23,10 +23,10 @@ def pace_facts(p):
     It is not a count of all drives (e.g. kick-only possessions omitted).
     """
     p=normalize_teams(p.rename(columns={"posteam":"team","defteam":"opponent_team"}))
-    p=p.loc[p.qtr.between(1,4)&p.team.notna()&p.opponent_team.notna()].copy()
+    p=p.loc[p.qtr.between(1,4)].copy()
     if p.duplicated(["game_id","play_id"]).any():raise ValueError("Duplicate PBP keys")
     p=p.sort_values(["game_id","play_id"])
-    p["scrim"]=play_masks(p)["scrimmage"]
+    p["scrim"]=play_masks(p)["scrimmage"]&p.team.notna()&p.opponent_team.notna()
     # Compute intervals on consecutive source records. Administrative events,
     # penalties and special teams break the interval; never bridge them.
     prev=p.groupby("game_id",sort=False)

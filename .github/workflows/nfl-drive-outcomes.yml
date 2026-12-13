@@ -4,6 +4,8 @@ on:
     branches: ['audit/full-data-catalog']
     paths:
       - 'src/drive_outcome_research.py'
+      - 'src/drive_residual_research.py'
+      - 'tests/test_drive_residual_research.py'
       - 'src/football_drive_audit.py'
       - 'src/data_join_audit.py'
       - 'tests/test_drive_outcome_research.py'
@@ -29,9 +31,15 @@ jobs:
         run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_drive_outcome_research.py' -v
       - name: Evaluate drive-start profiles and prior-season outcome estimates
         run: python src/drive_outcome_research.py --start 2014 --end 2026
+      - name: Test context-preserving team residuals
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_drive_residual_research.py' -v
+      - name: Compare weekly drive probability estimates and calibration
+        run: python src/drive_residual_research.py --end 2026
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nfl-drive-outcome-research
-          path: reports/drive_outcome_research/
+          path: |
+            reports/drive_outcome_research/
+            reports/drive_residual_research/
           if-no-files-found: warn

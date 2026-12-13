@@ -34,7 +34,10 @@ def audit_join(left,right,keys):
             "left_match_rate":round(matched/max(1,matched+left_only),5)}
 
 def play_masks(p):
-    scrim=p.play_type.isin(["pass","run"]) & ~p.qb_kneel.eq(1) & ~p.qb_spike.eq(1)
+    # Conversions are separate scoring opportunities, not ordinary downs or
+    # official pass/rush attempts. Require the fields in real source loaders.
+    conversion=p.two_point_attempt.eq(1).fillna(False)|p.extra_point_attempt.eq(1).fillna(False)
+    scrim=p.play_type.isin(["pass","run"]) & ~p.qb_kneel.eq(1) & ~p.qb_spike.eq(1) & ~conversion
     drop=scrim & (p.qb_dropback.eq(1)|p.play_type.eq("pass")|p.qb_scramble.eq(1))
     attempt=scrim&p.pass_attempt.eq(1)&~p.sack.eq(1)
     target=attempt&p.receiver_player_id.notna()

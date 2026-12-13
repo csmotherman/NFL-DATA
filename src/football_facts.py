@@ -15,9 +15,9 @@ from data_join_audit import play_masks,audit_join
 from nfl_edge import configure_cache,normalize_schedule
 from schedule_loader import load_nflverse_schedules
 
-VERSION="1.0.0"
+VERSION="1.1.0"
 KEYS=["game_id","season","week","team","opponent_team"]
-CORE="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike qb_dropback qb_scramble pass_attempt sack receiver_player_id passer_player_id rusher_player_id complete_pass field_goal_attempt epa qb_epa yards_gained air_yards yards_after_catch xyac_mean_yardage cp cpoe pass_location run_location run_gap down ydstogo yardline_100 score_differential half_seconds_remaining shotgun no_huddle qb_hit interception fumble_lost pass_oe xpass third_down_converted fourth_down_converted field_goal_result kick_distance""".split()
+CORE="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike two_point_attempt extra_point_attempt qb_dropback qb_scramble pass_attempt sack receiver_player_id passer_player_id rusher_player_id complete_pass field_goal_attempt epa qb_epa yards_gained air_yards yards_after_catch xyac_mean_yardage cp cpoe pass_location run_location run_gap down ydstogo yardline_100 score_differential half_seconds_remaining shotgun no_huddle qb_hit interception fumble_lost pass_oe xpass third_down_converted fourth_down_converted field_goal_result kick_distance""".split()
 FTN="""is_motion is_play_action is_screen_pass is_rpo n_defense_box n_blitzers n_pass_rushers read_thrown is_drop is_catchable_ball is_interception_worthy is_qb_fault_sack qb_location""".split()
 
 def numeric(series):

@@ -106,7 +106,8 @@ def populations(df):
 
 def official_dictionary(source):
     """Get upstream field definitions, with a fingerprint for reproducibility."""
-    url=f"https://raw.githubusercontent.com/nflverse/nflreadr/main/data-raw/dictionary_{source}.csv"
+    name={"player_stats":"playerstats"}.get(source,source)
+    url=f"https://raw.githubusercontent.com/nflverse/nflreadr/main/data-raw/dictionary_{name}.csv"
     response=requests.get(url,timeout=30)
     response.raise_for_status()
     table=pd.read_csv(io.BytesIO(response.content))

@@ -112,7 +112,10 @@ def evaluate(intervals,openings,actual,archived,anchors):
             y=np.array([getattr(r,k) for k in VECTOR],float)
             for name,d,prob in (("historical_script",base,np.full(n,1/n)),("simulated_script",a,np.full(n,1/n)),("hybrid_script",a,w)):
                 rows.append({"season":int(year),"week":int(week),"game_id":r.game_id,"variant":name,**script_metrics(d,prob,y)})
-            v=pd.DataFrame(a,columns=VECTOR);v["game_id"]=r.game_id;v["season"]=year;v["draw"]=np.arange(n);v["hybrid_weight"]=w;paths.append(v)
+            v=pd.DataFrame(a,columns=VECTOR);v["game_id"]=r.game_id;v["season"]=year;v["draw"]=np.arange(n);v["hybrid_weight"]=w
+            for hidx in (0,1):
+                for kidx,key in enumerate(OPEN):v[f"opening_{hidx+1}_{key}"]=opening[ix,hidx,kidx]
+            paths.append(v)
             # Store all interval events, not merely a terminal score.
             for j,(_,trace) in enumerate(results):
                 for k,t in enumerate(trace):

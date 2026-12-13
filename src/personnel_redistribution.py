@@ -123,7 +123,7 @@ def evaluate(ledger,stats,schedule,inj,charts):
     for (year,week),g in teams.groupby(["season","week"],sort=True):
         cut=g.gameday.min();hist=prior(teams,year,week,cut)
         poshist=prior(stats,year,week,cut).sort_values(["gameday","game_id"])
-        posmap=poshist.drop_duplicates("player_id",keep="last").set_index("player_id").position.to_dict()
+        posmap=poshist.loc[poshist.position.isin(POSITIONS)].drop_duplicates("player_id",keep="last").set_index("player_id").position.astype(str).to_dict()
         rh=pd.DataFrame(rank_rows,columns=["game_id","season","week","gameday","population","position","rank","share"])
         if len(rh):rh=prior(rh,year,week,cut)
         for r in g.itertuples(index=False):

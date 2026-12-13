@@ -26,7 +26,7 @@ def known_out(inj,team,week,cutoff):
     if z.empty:return set()
     z=z.loc[z.date_modified.eq(z.groupby("gsis_id").date_modified.transform("max"))]
     status=z.groupby("gsis_id").report_status.agg(lambda x: set(x.dropna()))
-    return set(status.index[status.map(lambda x:x=={"OUT"})].astype(str))
+    return {str(player) for player,values in status.items() if values=={"OUT"}}
 
 def distribution(counts,ids):
     c=counts.reindex(ids,fill_value=0).to_numpy(float)+.5
@@ -53,13 +53,14 @@ def historical_alternative(h,ids,removed):
 def evaluate(ledger,schedule,inj):
     s=schedule.copy();s["kickoff"]=kickoff_utc(s);s["gameday"]=pd.to_datetime(s.gameday)
     z=ledger.merge(s[["game_id","gameday","kickoff"]],on="game_id",validate="many_to_one")
+    supported=set(inj.season.unique())
     rows=[]
     for (team,pop),g in z.groupby(["team","population"],sort=False):
         if pop not in ("identified_targets","designed_rushes","dropbacks"):continue
         games=g[["game_id","season","week","gameday","kickoff"]].drop_duplicates().sort_values(["gameday","game_id"])
         for r in games.itertuples(index=False):
             prior=games.loc[games.gameday.lt(r.gameday)&games.season.ge(r.season-1)&((games.season<r.season)|(games.season.eq(r.season)&games.week.lt(r.week)))]
-            if len(prior)<3 or pd.isna(r.kickoff):continue
+            if r.season not in supported or len(prior)<3 or pd.isna(r.kickoff):continue
             h=g.loc[g.game_id.isin(prior.tail(8).game_id)]
             ids=sorted(h.actor_id.unique())
             if pop in ("dropbacks","designed_rushes") and UNKNOWN not in ids:ids.append(UNKNOWN)
@@ -102,15 +103,16 @@ def main():
         frames.append(pd.read_parquet(Path(a.ledger_dir)/f"opportunities_{year}.parquet"))
         s=normalize_schedule(load_nflverse_schedules([year]).to_pandas())
         sched.append(s.loc[s.game_type.eq("REG")&s.home_score.notna()&s.away_score.notna()])
+        raw=None
         try:
             raw=nfl.load_injuries([year]).to_pandas();i=prepare_injuries(raw);inj.append(i)
             coverage.append({"season":year,"raw":len(raw),"timestamped":len(i)})
-        except Exception as e:coverage.append({"season":year,"error":str(e)[:200]})
+        except Exception as e:coverage.append({"season":year,"status":"timestamped_injury_data_unavailable","error":str(e)[:200],"observed_columns":list(raw.columns) if raw is not None else []})
     if not inj:raise RuntimeError("No timestamp-qualified injury data")
     z=evaluate(pd.concat(frames,ignore_index=True),pd.concat(sched,ignore_index=True),pd.concat(inj,ignore_index=True))
     z.to_parquet(out/"paired_workload_losses.parquet",index=False)
     r=summarize(z);pd.DataFrame(r).to_csv(out/"comparisons.csv",index=False)
     print("INJURY_COVERAGE",json.dumps(coverage),flush=True)
-    print("INJURY_WORKLOAD",json.dumps([x for x in r if x["season"]>=2025]),flush=True)
-    (out/"report.json").write_text(json.dumps({"coverage":coverage,"results":r,"limitations":["Retained OUT report before kickoff is a timestamp-qualified observation, not a confirmed inactive list or historical publication archive.","Missing report is not healthy. No actual future participating player enters candidate support.","Prior eight-game support, prior three-game usage, fixed OTHER mass .05 and .5 pseudocount. Role alternative uses earlier zero-usage games, not proved injury absence.","Downweighted OUT actors retain tiny probability to handle source conflicts. Meaningful subgroup selected by pregame predicted removed share >=10%.","No player position/roster availability claims; coarsened OTHER hides new-player identity. No production or betting promotion."]},indent=2)+"\n")
+    print("INJURY_WORKLOAD",json.dumps(r),flush=True)
+    (out/"report.json").write_text(json.dumps({"coverage":coverage,"results":r,"limitations":["Retained OUT report before kickoff is a timestamp-qualified observation, not a confirmed inactive list or historical publication archive.","Seasons without timestamp-qualified injury rows are excluded from evaluation; missing individual report is not healthy. No actual future participating player enters candidate support.","Prior eight-game support, prior three-game usage, fixed OTHER mass .05 and .5 pseudocount. Role alternative uses earlier zero-usage games, not proved injury absence.","Downweighted OUT actors retain tiny probability to handle source conflicts. Meaningful subgroup selected by pregame predicted removed share >=10%.","No player position/roster availability claims; coarsened OTHER hides new-player identity. No production or betting promotion."]},indent=2)+"\n")
 if __name__=="__main__":main()

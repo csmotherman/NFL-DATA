@@ -36,6 +36,8 @@ def outcomes(raw,s):
     u=p.loc[m["designed_rush"].fillna(False)].copy()
     u["actor_id"]=u.rusher_player_id.astype("string").fillna(UNKNOWN)
     u["yards"]=pd.to_numeric(u.yards_gained,errors="coerce");u["catch"]=0.
+    for frame in (t,u):
+        for key in ("catch","yards"):frame[key]=pd.to_numeric(frame[key],errors="coerce").astype(float)
     cols=["game_id","season","week","team","opponent_team","actor_id","qb_id","catch","yards"]
     return {k:v[cols].merge(s[["game_id","gameday"]],on="game_id",validate="many_to_one").assign(gameday=lambda x:pd.to_datetime(x.gameday)) for k,v in ((TARGET,t),(RUN,u))}
 

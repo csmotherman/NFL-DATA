@@ -20,6 +20,7 @@ This is intentionally strict.
 """
 
 from __future__ import annotations
+from snapshot_loader import player_stats as snapshot_player_stats
 
 import argparse
 import json
@@ -156,7 +157,7 @@ def load_actuals(seasons: list[int]) -> pd.DataFrame:
     if not seasons:
         return pd.DataFrame()
 
-    stats = nfl.load_player_stats(
+    stats = snapshot_player_stats(
         seasons=seasons,
         summary_level="week",
     ).to_pandas()

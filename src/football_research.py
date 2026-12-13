@@ -73,6 +73,7 @@ def main():
     schedule=normalize_schedule(load_nflverse_schedules(years).to_pandas())
     schedule=schedule.loc[schedule.game_type.eq("REG")&schedule.home_score.notna()&schedule.away_score.notna()]
     panel=build_panel(facts,schedule)
+    panel[["game_id","team","window","feature","past_value","past_denominator"]].to_parquet(out/"pregame_feature_panel.parquet",index=False)
     summary=summarize(panel);summary.to_csv(out/"stability_and_associations.csv",index=False)
     # Report latest full holdout season separately; do not use future-season
     # measurements to select a model or infer significance from correlated rows.

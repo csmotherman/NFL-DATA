@@ -63,32 +63,36 @@ def main() -> None:
         print("No live player-prop edges to lock.")
         return
 
-    season_values = pd.to_numeric(edges["season"], errors="coerce").dropna()
-    week_values = pd.to_numeric(edges["week"], errors="coerce").dropna()
-    if season_values.empty or week_values.empty:
-        raise RuntimeError("Player-prop edges are missing season/week.")
-
-    season = int(season_values.iloc[0])
-    week = int(week_values.iloc[0])
-    output = archive_dir / f"{season}_week_{week:02d}_player_prop_edges.csv"
-
-    if output.exists():
-        print(f"Player-prop ledger already locked: {output}")
+    from data_contract import kickoff_utc
+    from schedule_loader import load_nflverse_schedules
+    required={"season","week","game_id","player_id","market","book","line","last_update","commence_time"}
+    if not required.issubset(edges):
+        print("Unverified quote identity/timestamps; refusing forward lock")
         return
-
-    if not target_week_is_clean(season, week):
-        print(
-            "Not locking player-prop edges because at least one target-week "
-            "game already has a final score. This prevents hindsight leakage."
-        )
-        return
-
-    locked = edges.copy()
-    locked["locked_at_utc"] = datetime.now(timezone.utc).isoformat(
-        timespec="seconds"
-    )
-    locked.to_csv(output, index=False)
-    print(f"Locked forward player-prop ledger: {output}")
+    now=pd.Timestamp.now(tz="UTC")
+    seasons=sorted(edges.season.dropna().astype(int).unique().tolist())
+    schedule=load_nflverse_schedules(seasons).to_pandas()
+    schedule["kickoff"]=kickoff_utc(schedule)
+    eligible=schedule.loc[schedule.kickoff.gt(now)&schedule.home_score.isna()&schedule.away_score.isna(),["game_id","kickoff"]]
+    edges=edges.merge(eligible,on="game_id",how="inner",validate="many_to_one")
+    stamp=pd.to_datetime(edges.last_update,errors="coerce",utc=True)
+    quote_kick=pd.to_datetime(edges.commence_time,errors="coerce",utc=True)
+    edges=edges.loc[stamp.le(now)&stamp.ge(now-pd.Timedelta(hours=6))&quote_kick.sub(edges.kickoff).abs().le(pd.Timedelta(minutes=15))]
+    for (season,week), rows in edges.groupby(["season","week"]):
+        output=archive_dir/f"{int(season)}_week_{int(week):02d}_player_prop_edges.csv"
+        prior=pd.read_csv(output) if output.exists() else pd.DataFrame()
+        if not prior.empty:
+            if "game_id" not in prior:
+                print("Legacy archive lacks game IDs; leaving unchanged")
+                continue
+            rows=rows.loc[~rows.game_id.isin(prior.game_id)].copy()
+        if rows.empty: continue
+        rows["locked_at_utc"]=now.isoformat()
+        locked=pd.concat([prior,rows],ignore_index=True)
+        temp=output.with_suffix(".tmp")
+        locked.to_csv(temp,index=False)
+        temp.replace(output)
+        print(f"Locked {len(rows)} verified player quote rows: {output}")
 
 
 if __name__ == "__main__":

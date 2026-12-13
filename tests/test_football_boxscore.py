@@ -13,6 +13,13 @@ class BoxscoreTests(unittest.TestCase):
         self.assertEqual(x.analytic_snaps,3);self.assertEqual(x.analytic_dropbacks,3)
         self.assertEqual(x.analytic_designed_runs,0)
         self.assertEqual(x.rushing_yards,4)
+    def test_lateral_yardage_credit_without_second_reception(self):
+        r=dict.fromkeys(COLS,None)
+        r.update(game_id="g",play_id=1,season=2025,week=1,season_type="REG",posteam="A",defteam="B",play_type="pass",qb_kneel=0,qb_spike=0,qb_scramble=0,qb_dropback=1,pass_attempt=1,rush_attempt=0,sack=0,complete_pass=1,interception=0,passer_player_id="Q",receiver_player_id="W",passing_yards=30,receiving_yards=10,lateral_reception=1,lateral_receiver_player_id="X",lateral_receiving_yards=20,field_goal_attempt=0,down=1)
+        _,players,_=extract(pd.DataFrame([r]));p=players.set_index("player_id")
+        self.assertEqual(p.loc["W","receiving_yards_with_laterals"],10)
+        self.assertEqual(p.loc["X","receiving_yards_with_laterals"],20)
+        self.assertEqual(p.receptions.sum(),1)
     def test_mismatch_not_silently_repaired(self):
         a=pd.DataFrame({"game_id":["g"],"team":["A"],"attempts":[30]})
         b=pd.DataFrame({"game_id":["g"],"team":["A"],"attempts":[31]})

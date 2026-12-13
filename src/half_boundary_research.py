@@ -35,7 +35,7 @@ def partition_half(plays,starts,game_id,half):
     cumulative=np.vstack([np.zeros((1,2)),np.cumsum(p[["home_delta","away_delta"]].fillna(0).to_numpy(float),axis=0)])
     boundaries=np.r_[0,indices,len(p)]
     points=np.diff(cumulative[boundaries],axis=0)
-    clocks=np.r_[1800.,s.half_clock.to_numpy(float),0.]
+    clocks=np.r_[1800.,s.half_clock.to_numpy(dtype=float,na_value=np.nan),0.]
     result=[]
     candidates=list(s.itertuples(index=False))
     for i,(a,b) in enumerate(zip(boundaries[:-1],boundaries[1:])):
@@ -76,7 +76,7 @@ def build(raw,schedule):
     p=raw.loc[raw.season_type.eq("REG")&raw.game_id.isin(schedule.game_id)].copy()
     p=scoring_ledger(p).sort_values(["game_id","play_id"])
     q=pd.to_numeric(p.qtr,errors="coerce")
-    p["half_id"]=np.select([q.between(1,2),q.between(3,4),q.ge(5)],[1,2,3],default=0)
+    p["half_id"]=np.select([v.fillna(False).to_numpy(dtype=bool) for v in (q.between(1,2),q.between(3,4),q.ge(5))],[1,2,3],default=0)
     if (p.scoring_event&p.half_id.eq(0)).any():raise ValueError("Unassigned scoring event quarter")
     for side in ("home","away"):
         d=p[side+"_delta"].fillna(0)
@@ -85,6 +85,8 @@ def build(raw,schedule):
     x=x.merge(schedule[["game_id","home_team","away_team"]].rename(columns={"home_team":"sched_home","away_team":"sched_away"}),on="game_id",validate="many_to_one")
     home=x.start_team.eq(x.sched_home)
     x["start_score_reconciled"]=x.home_before.where(home,x.away_before).eq(x.posteam_score)&x.away_before.where(home,x.home_before).eq(x.defteam_score)
+    x["valid_start"]=x.valid_start.fillna(False)
+    x["start_score_reconciled"]=x.start_score_reconciled.fillna(False)
     p_groups={k:g for k,g in p.groupby(["game_id","half_id"],sort=False)}
     x_groups={k:g for k,g in x.loc[x.start_qtr.between(1,4)].groupby(["game_id","half"],sort=False)}
     empty_p=p.iloc[:0];empty_x=x.iloc[:0]

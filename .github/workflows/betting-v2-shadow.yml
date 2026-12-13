@@ -38,6 +38,11 @@ jobs:
           SEASON: ${{ inputs.season || '2026' }}
           WEEK: ${{ inputs.week || '14' }}
         run: python src/production_feature_smoke.py --season "$SEASON" --week "$WEEK"
+      - name: QB conditional scenarios
+        env:
+          SEASON: ${{ inputs.season || '2026' }}
+          WEEK: ${{ inputs.week || '14' }}
+        run: python src/qb_matchups.py --season "$SEASON" --week "$WEEK" --output-dir outputs/shadow_v2
       - name: Live-source reconciliation and baseline backtest
         env:
           SEASON: ${{ inputs.season || '2026' }}

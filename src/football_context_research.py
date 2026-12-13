@@ -15,7 +15,7 @@ from nfl_edge import configure_cache,normalize_schedule
 from schedule_loader import load_nflverse_schedules
 from data_contract import normalize_teams
 
-PACE_COLUMNS="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike qb_dropback qb_scramble pass_attempt sack receiver_player_id passer_player_id complete_pass field_goal_attempt down fixed_drive qtr game_seconds_remaining half_seconds_remaining score_differential no_huddle""".split()
+PACE_COLUMNS="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike two_point_attempt extra_point_attempt qb_dropback qb_scramble pass_attempt sack receiver_player_id passer_player_id complete_pass field_goal_attempt down fixed_drive qtr game_seconds_remaining half_seconds_remaining score_differential no_huddle""".split()
 
 def pace_facts(p):
     """Regulation-only volume and elapsed game-clock intervals, not wall time.

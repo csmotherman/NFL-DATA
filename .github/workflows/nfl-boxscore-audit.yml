@@ -4,6 +4,8 @@ on:
     branches: ['audit/full-data-catalog']
     paths:
       - 'src/football_boxscore_audit.py'
+      - 'src/football_count_semantics.py'
+      - 'tests/test_football_count_semantics.py'
       - 'tests/test_football_boxscore.py'
       - '.github/workflows/nfl-boxscore-audit.yml'
   workflow_dispatch:
@@ -27,9 +29,15 @@ jobs:
         run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_boxscore.py' -v
       - name: Reconcile full historical team and player statistics
         run: python src/football_boxscore_audit.py --start 2014 --end 2026
+      - name: Test alternate counting definitions
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_count_semantics.py' -v
+      - name: Diagnose historical count differences
+        run: python src/football_count_semantics.py --start 2014 --end 2026
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nfl-boxscore-audit
-          path: reports/boxscore_audit/
+          path: |
+            reports/boxscore_audit/
+            reports/count_semantics/
           if-no-files-found: warn

@@ -1,0 +1,45 @@
+name: NFL Week 14 Simulation
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/week14_simulation.py'
+      - '.github/workflows/nfl-week14-simulation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-half-boundary
+          run-id: 49077659506
+          github-token: ${{ github.token }}
+          path: reports/half_boundary
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-script-player
+          run-id: 49126826906
+          github-token: ${{ github.token }}
+          path: reports
+      - name: Forecast Sunday and Monday regulation scenarios
+        run: python src/week14_simulation.py --draws 512
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-week14-simulation
+          path: reports/week14_simulation/
+          if-no-files-found: warn

@@ -11,7 +11,7 @@ from nfl_edge import configure_cache,normalize_schedule
 from schedule_loader import load_nflverse_schedules
 from data_contract import normalize_teams
 
-COLS="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike qb_scramble pass_attempt rush_attempt sack complete_pass aborted_play pass rush play_deleted penalty passing_yards rushing_yards receiving_yards lateral_reception lateral_receiver_player_id lateral_receiving_yards lateral_rush lateral_rusher_player_id lateral_rushing_yards passer_player_id receiver_player_id rusher_player_id""".split()
+COLS="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike qb_scramble pass_attempt rush_attempt sack complete_pass aborted_play pass rush play_deleted penalty two_point_attempt extra_point_attempt passing_yards rushing_yards receiving_yards lateral_reception lateral_receiver_player_id lateral_receiving_yards lateral_rush lateral_rusher_player_id lateral_rushing_yards passer_player_id receiver_player_id rusher_player_id""".split()
 KEY=["game_id","team"]
 def candidates(p):
     p=normalize_teams(p.rename(columns={"posteam":"team","defteam":"opponent_team"}))
@@ -21,13 +21,16 @@ def candidates(p):
     carry=legal&p.rush_attempt.eq(1)
     # Alternatives specified before checking the reference. Definitions
     # may differ between sources; no automatic promotion of best mask.
+    conversion=p.two_point_attempt.eq(1)|p.extra_point_attempt.eq(1)
     variants={
         "attempt_all_legal":attempt,
+        "attempt_no_conversion":attempt&~conversion,
         "attempt_no_spike":attempt&~p.qb_spike.eq(1),
         "attempt_pass_type_only":attempt&p.play_type.eq("pass"),
         "attempt_no_aborted":attempt&~p.aborted_play.eq(1),
         "attempt_no_spike_no_aborted":attempt&~p.qb_spike.eq(1)&~p.aborted_play.eq(1),
         "carry_all_legal":carry,
+        "carry_no_conversion":carry&~conversion,
         "carry_no_aborted":carry&~p.aborted_play.eq(1),
         "carry_no_kneel":carry&~p.qb_kneel.eq(1),
         "carry_identified_rusher":carry&p.rusher_player_id.notna(),
@@ -35,13 +38,15 @@ def candidates(p):
         "carry_source_rush_plus_scramble_kneel":legal&(p.rush.eq(1)|p.qb_scramble.eq(1)|p.qb_kneel.eq(1)),
     }
     for name,v in variants.items():p[name]=v.astype(int)
+    p["conversion_attempt_count"]=(attempt&conversion).astype(int)
+    p["conversion_carry_count"]=(carry&conversion).astype(int)
     p["spike_count"]=(attempt&p.qb_spike.eq(1)).astype(int)
     p["aborted_carry_count"]=(carry&p.aborted_play.eq(1)).astype(int)
     p["aborted_attempt_count"]=(attempt&p.aborted_play.eq(1)).astype(int)
     p["carry_penalty_count"]=(carry&p.penalty.eq(1)).astype(int)
     p["lateral_receiving_extra"]=pd.to_numeric(p.lateral_receiving_yards,errors="coerce").where(p.lateral_reception.eq(1))
     p["lateral_rushing_extra"]=pd.to_numeric(p.lateral_rushing_yards,errors="coerce").where(p.lateral_rush.eq(1))
-    team=p.groupby(KEY)[list(variants)+["spike_count","aborted_carry_count","aborted_attempt_count","carry_penalty_count"]].sum().reset_index()
+    team=p.groupby(KEY)[list(variants)+["conversion_attempt_count","conversion_carry_count","spike_count","aborted_carry_count","aborted_attempt_count","carry_penalty_count"]].sum().reset_index()
     return p,team,list(variants)
 
 def compare(p,team,variants,ref):
@@ -56,7 +61,7 @@ def compare(p,team,variants,ref):
     z["carry_diff"]=z.carry_all_legal-z.carries
     detail=z.loc[z.attempt_diff.ne(0)|z.carry_diff.ne(0)]
     x=p.merge(detail[KEY+["attempt_diff","carry_diff"]],on=KEY,how="inner",validate="many_to_one")
-    diagnostic=x.loc[x.qb_spike.eq(1)|x.aborted_play.eq(1)|x.play_deleted.eq(1)|x.lateral_reception.eq(1)|x.lateral_rush.eq(1)]
+    diagnostic=x.loc[x.two_point_attempt.eq(1)|x.extra_point_attempt.eq(1)|x.qb_spike.eq(1)|x.aborted_play.eq(1)|x.play_deleted.eq(1)|x.lateral_reception.eq(1)|x.lateral_rush.eq(1)]
     return rows,detail,diagnostic
 
 def main():
@@ -71,6 +76,8 @@ def main():
         for item in r:item["season"]=y
         rows+=r;d.to_csv(out/f"team_discrepancies_{y}.csv",index=False);x.to_parquet(out/f"diagnostic_plays_{y}.parquet",index=False)
         summary={"season":y,"variants":r,"attempt_discrepancies_equal_spikes":int((d.attempt_diff.ne(0)&d.attempt_diff.eq(d.spike_count)).sum()),
+                 "attempt_discrepancies_equal_conversions":int((d.attempt_diff.ne(0)&d.attempt_diff.eq(d.conversion_attempt_count)).sum()),
+                 "carry_discrepancies_equal_conversions":int((d.carry_diff.ne(0)&d.carry_diff.eq(d.conversion_carry_count)).sum()),
                  "carry_discrepancies_equal_aborted":int((d.carry_diff.ne(0)&d.carry_diff.eq(d.aborted_carry_count)).sum()),
                  "lateral_receiving_yards_total":float(p.lateral_receiving_extra.sum()),"lateral_rushing_yards_total":float(p.lateral_rushing_extra.sum())}
         print("COUNT_SEMANTICS",json.dumps(summary),flush=True)

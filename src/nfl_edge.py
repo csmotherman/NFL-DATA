@@ -1503,6 +1503,7 @@ def main() -> None:
         "total_expected_value", "total_market_price", "total_status",
         "model_favorite", "model_total_lean",
         "home_games_in_window", "away_games_in_window",
+        "gametime", "away_moneyline", "home_moneyline", "away_spread_odds", "home_spread_odds", "over_odds", "under_odds",
     ]
     prediction_cols = [c for c in prediction_cols if c in upcoming.columns]
 
@@ -1522,6 +1523,8 @@ def main() -> None:
     matchup_cols = [c for c in matchup_cols if c in upcoming.columns]
 
     predictions = upcoming[prediction_cols].copy()
+    predictions["snapshot_at_utc"] = datetime.utcnow().isoformat(timespec="seconds")+"Z"
+    predictions["quote_source"] = "nflverse_schedule_unverified_book_time"
     matchups = upcoming[matchup_cols].copy()
     candidates = build_candidates(
         upcoming,

@@ -34,12 +34,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      NFL_SNAPSHOT_DIR: ${{ runner.temp }}/nfl-snapshot
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Initialize private run snapshot
+        run: echo "NFL_SNAPSHOT_DIR=$RUNNER_TEMP/nfl-snapshot" >> "$GITHUB_ENV"
 
       - name: Set up Python
         uses: actions/setup-python@v5

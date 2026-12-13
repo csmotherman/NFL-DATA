@@ -5,6 +5,7 @@ Uses published NFL weekly box-score opportunities. This is a transparent,
 non-calibrated trade *screen*, not a validated player prop or injury model.
 """
 from __future__ import annotations
+from snapshot_loader import player_stats as snapshot_player_stats
 
 import argparse
 import json
@@ -111,7 +112,7 @@ def load_skill_history(season: int) -> pd.DataFrame:
     if not seasons:
         return pd.DataFrame(columns=["player_id", "position", "history_weight"])
     try:
-        hist = nfl.load_player_stats(seasons=seasons, summary_level="week").to_pandas()
+        hist = snapshot_player_stats(seasons=seasons, summary_level="week").to_pandas()
     except Exception as exc:
         raise RuntimeError("Historical player stats are required for talent priors") from exc
     if "season_type" in hist.columns:

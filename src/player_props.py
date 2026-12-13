@@ -41,6 +41,7 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 import nflreadpy as nfl
+from data_contract import normalize_teams, before_week, upcoming_games
 from sklearn.metrics import mean_absolute_error
 
 from nfl_edge import (
@@ -269,8 +270,8 @@ def attach_injury_flags(
         x["report_status"] = np.nan
         x["practice_status"] = np.nan
         x["report_primary_injury"] = np.nan
-        x["availability_flag"] = "NOT_LISTED"
-        x["availability_ok"] = True
+        x["availability_flag"] = "UNKNOWN_INJURY_FEED"
+        x["availability_ok"] = False
         return x
 
     inj = injuries.copy()
@@ -310,9 +311,7 @@ def attach_injury_flags(
         default="NOT_LISTED",
     )
 
-    x["availability_ok"] = ~x["availability_flag"].isin(
-        ["OUT", "DOUBTFUL"]
-    )
+    x["availability_ok"] = x["availability_flag"].eq("NOT_LISTED") & x["team"].isin(inj["team"].unique() if "team" in inj else [])
     return x
 
 
@@ -334,7 +333,7 @@ def load_player_data(seasons: list[int]) -> pd.DataFrame:
     if "game_id" not in p.columns:
         raise RuntimeError("Player stats missing game_id; cannot create leakage-safe rows.")
 
-    return p
+    return normalize_teams(p)
 
 
 def add_schedule_context(
@@ -352,7 +351,9 @@ def add_schedule_context(
         "total_line",
     ]
     s = schedules[[c for c in cols if c in schedules.columns]].copy()
-    x = p.merge(s, on="game_id", how="left")
+    x = p.merge(s, on="game_id", how="inner", validate="many_to_one")
+    if not (x.team.eq(x.home_team) | x.team.eq(x.away_team)).all():
+        raise ValueError("Player team does not match scheduled game")
 
     x["gameday"] = pd.to_datetime(x["gameday"], errors="coerce")
     x["is_home"] = (x["team"] == x["home_team"]).astype(int)
@@ -581,6 +582,22 @@ def latest_player_state(p: pd.DataFrame, season: int) -> pd.DataFrame:
     return state
 
 
+def reconcile_roster(state, season, week):
+    """Require a target-week active roster; never assume old team is current."""
+    try:
+        roster = normalize_teams(nfl.load_rosters_weekly([season]).to_pandas())
+        required = {"gsis_id","team","week","status"}
+        if not required.issubset(roster):
+            raise ValueError("Roster schema unavailable")
+        roster = roster.loc[roster.week.eq(week)&roster.status.eq("ACT"),["gsis_id","team"]].drop_duplicates()
+        roster = roster.loc[~roster.gsis_id.duplicated(keep=False)].rename(columns={"gsis_id":"player_id"})
+        if roster.empty:
+            raise ValueError("No active target-week roster")
+        return state.drop(columns="team").merge(roster,on="player_id",how="inner",validate="one_to_one")
+    except Exception as exc:
+        raise RuntimeError(f"Cannot verify target-week roster: {exc}") from exc
+
+
 def historical_team_context(
     team_pregame: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -683,8 +700,9 @@ def add_upcoming_context(
         & schedules["week"].eq(week)
     ].copy()
 
+    games = upcoming_games(games)
     if games.empty:
-        raise RuntimeError(f"No upcoming games found for {season} Week {week}")
+        raise RuntimeError(f"No unstarted games found for {season} Week {week}")
 
     # Team -> opponent mapping for target week.
     home = games[
@@ -1194,29 +1212,20 @@ def attach_market_lines(
     if projections.empty or lines.empty:
         return pd.DataFrame()
 
-    # PropLine's NFL id is ESPN-namespaced while nflverse uses GSIS ids,
-    # so normalized player names are the cross-source key.
+    # Require canonical event/player identifiers; never match only on name.
     p = projections.copy()
     q = lines.copy()
-
-    p["_join_name"] = (
-        p["player_name"].astype(str).str.lower().str.replace(
-            r"[^a-z0-9]+", "", regex=True
-        )
-    )
-    q["_join_name"] = (
-        q["player_name"].astype(str).str.lower().str.replace(
-            r"[^a-z0-9]+", "", regex=True
-        )
-    )
-
-    edges = p.merge(
-        q,
-        on=["_join_name", "market"],
-        how="inner",
-        suffixes=("", "_market"),
-    )
-    edges = edges.drop(columns=["_join_name"], errors="ignore")
+    needed={"game_id","player_id","market","line","book","commence_time","last_update","price_over","price_under"}
+    if not needed.issubset(q):
+        print("[warning] Prop quote feed lacks verified game/player IDs or timestamps; no edges published")
+        return pd.DataFrame()
+    now=pd.Timestamp.now(tz="UTC")
+    kick=pd.to_datetime(q.commence_time,errors="coerce",utc=True)
+    stamp=pd.to_datetime(q.last_update,errors="coerce",utc=True)
+    q=q.loc[kick.gt(now)&stamp.le(now)&stamp.ge(now-pd.Timedelta(hours=6))].copy()
+    q=q.dropna(subset=["game_id","player_id","book","line","price_over","price_under"])
+    q=q.drop_duplicates(["game_id","player_id","market","book","line"],keep=False)
+    edges=p.merge(q,on=["game_id","player_id","market"],how="inner",suffixes=("","_market"),validate="one_to_many")
 
     if edges.empty:
         return edges
@@ -1384,7 +1393,13 @@ def main() -> None:
     team_stats, schedules = load_data(seasons)
     schedules = normalize_schedule(schedules)
 
+    target_week = infer_target_week(schedules, season, args.week)
     player_stats = load_player_data(seasons)
+    completed = schedules.loc[schedules.home_score.notna() & schedules.away_score.notna()]
+    player_stats = player_stats.loc[player_stats.game_id.isin(completed.game_id)].copy()
+    if player_stats.duplicated(["game_id","player_id","team"]).any():
+        raise ValueError("Duplicate player-game rows")
+    player_stats = before_week(player_stats, season, target_week)
     player_stats = add_schedule_context(player_stats, schedules)
     player_stats = add_player_usage_features(player_stats)
 
@@ -1396,7 +1411,7 @@ def main() -> None:
         & team_games["points_against"].notna()
     ].copy()
     team_pregame = add_pregame_rolling(team_games)
-    team_state = latest_team_state(team_games)
+    team_state = latest_team_state(before_week(team_games, season, target_week))
 
     player_history = add_player_pregame_features(player_stats)
     player_history = add_team_context_to_history(
@@ -1404,9 +1419,8 @@ def main() -> None:
         team_pregame,
     )
 
-    target_week = infer_target_week(schedules, season, args.week)
-
     p_state = latest_player_state(player_stats, season)
+    p_state = reconcile_roster(p_state, season, target_week)
     upcoming = add_upcoming_context(
         p_state,
         team_state,

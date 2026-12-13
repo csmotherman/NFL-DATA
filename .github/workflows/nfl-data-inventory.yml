@@ -1,0 +1,38 @@
+name: NFL Data Inventory
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+  workflow_dispatch:
+    inputs:
+      start:
+        description: First PBP season
+        default: '2014'
+      end:
+        description: Last PBP season
+        default: '2026'
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Inventory regression tests
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_data_inventory.py' -v
+      - name: Profile full source schemas and historical availability
+        env:
+          START: ${{ inputs.start || '2014' }}
+          END: ${{ inputs.end || '2026' }}
+        run: python src/data_inventory.py --start "$START" --end "$END"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-data-inventory
+          path: reports/data_inventory/
+          if-no-files-found: warn

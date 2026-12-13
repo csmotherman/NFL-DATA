@@ -11,11 +11,12 @@ import numpy as np
 import pandas as pd
 import nflreadpy as nfl
 from data_contract import normalize_teams
+from football_roles import assign_qb
 from data_join_audit import play_masks,audit_join
 from nfl_edge import configure_cache,normalize_schedule
 from schedule_loader import load_nflverse_schedules
 
-VERSION="1.1.0"
+VERSION="1.2.0"
 KEYS=["game_id","season","week","team","opponent_team"]
 CORE="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike two_point_attempt extra_point_attempt qb_dropback qb_scramble pass_attempt sack receiver_player_id passer_player_id rusher_player_id complete_pass field_goal_attempt epa qb_epa yards_gained air_yards yards_after_catch xyac_mean_yardage cp cpoe pass_location run_location run_gap down ydstogo yardline_100 score_differential half_seconds_remaining shotgun no_huddle qb_hit interception fumble_lost pass_oe xpass third_down_converted fourth_down_converted field_goal_result kick_distance""".split()
 FTN="""is_motion is_play_action is_screen_pass is_rpo n_defense_box n_blitzers n_pass_rushers read_thrown is_drop is_catchable_ball is_interception_worthy is_qb_fault_sack qb_location""".split()
@@ -48,6 +49,7 @@ def features(p):
     p=normalize_teams(p.rename(columns={"posteam":"team","defteam":"opponent_team"}))
     p=p.loc[p.team.notna()&p.opponent_team.notna()].copy()
     m=play_masks(p)
+    p["qb_actor_id"],p["qb_actor_conflict"]=assign_qb(p)
     def val(c):return numeric(p[c])
     def flag(c):
         v=val(c);return v.where(v.isin([0,1]))
@@ -62,7 +64,7 @@ def features(p):
         eligible=eligible.fillna(False)
         ks=KEYS.copy()
         if role!="team":
-            pid={"qb":"passer_player_id","receiver":"receiver_player_id","rusher":"rusher_player_id"}[role]
+            pid={"qb":"qb_actor_id","receiver":"receiver_player_id","rusher":"rusher_player_id"}[role]
             eligible &= p[pid].notna()
             ks+=[pid]
         if not eligible.any():return
@@ -118,6 +120,8 @@ def features(p):
             emit("designed_rush_epa","designed_rush",val("epa"),p.run_location.eq(direction)&p.run_gap.eq(gap),direction+"_"+gap)
     for metric,pop,v in specs:
         if pop in ("dropback","pass_attempt","target") and metric!="air_yards":emit(metric,pop,v,role="qb")
+    emit("scramble_rate","dropback",flag("qb_scramble"),role="qb")
+    emit("air_yards","target",depth,role="qb")
     for label,mask in [("third_long",p.down.eq(3)&distance.ge(7)),("red_zone",val("yardline_100").le(20)),("neutral",neutral)]:
         emit("qb_epa","dropback",val("qb_epa"),mask,label,role="qb")
     for metric,pop,v in [("target_epa","target",val("epa")),("air_yards","target",depth),
@@ -158,13 +162,18 @@ def main():
         p=p.loc[p.season_type.eq("REG")&p.game_id.isin(s.game_id)]
         p,chart=load_charting(p,year)
         f=features(p)
+        masks=play_masks(p);actor,conflict=assign_qb(p)
+        db=masks["dropback"]&p.posteam.notna()&p.defteam.notna()
+        role_audit={"dropbacks":int(db.sum()),"qb_actor_known":int((db&actor.notna()).sum()),"qb_actor_conflicts":int((db&conflict).sum())}
+        actual=int(f.loc[f.role.eq("qb")&f.metric.eq("dropback_epa")&f.split.eq("all"),"eligible"].sum())
+        if actual!=role_audit["qb_actor_known"]:raise ValueError("QB role denominator mismatch")
         expected=pd.concat([s[["game_id","home_team"]].rename(columns={"home_team":"team"}),s[["game_id","away_team"]].rename(columns={"away_team":"team"})])
         seen=f.loc[f.role.eq("team")&f.metric.eq("epa_per_play")&f.split.eq("all"),["game_id","team"]]
         j=audit_join(expected,seen,["game_id","team"])
         if j["left_only_keys"] or j["right_only_keys"] or j["right_duplicate_keys"]:raise ValueError(f"Team fact coverage mismatch {j}")
         f.to_parquet(out/f"facts_{year}.parquet",index=False)
         r={"season":year,"games":len(s),"raw_rows":len(p),"fact_rows":len(f),"metric_names":f.metric.nunique(),
-           "metric_split_role_combinations":len(f[["metric","split","role"]].drop_duplicates()),"charting":chart,"team_keys":j}
+           "metric_split_role_combinations":len(f[["metric","split","role"]].drop_duplicates()),"charting":chart,"team_keys":j,"qb_attribution":role_audit}
         reports.append(r);print("FACT_AUDIT",json.dumps(r),flush=True)
     (out/"fact_audit.json").write_text(json.dumps({"version":VERSION,"years":reports},indent=2)+"\n")
 if __name__=="__main__":main()

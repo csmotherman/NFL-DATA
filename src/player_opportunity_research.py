@@ -68,12 +68,17 @@ def previous_workload(ledger,schedule,window=8):
             prior=games.loc[games.gameday.lt(r.gameday)&games.season.ge(r.season-1)&((games.season<r.season)|(games.season.eq(r.season)&games.week.lt(r.week)))]
             if len(prior)<3:continue
             actual=g.loc[g.game_id.eq(r.game_id)].set_index("actor_id").opportunities
+            # Same prior-only support for both windows; no current-game identities.
+            support=g.loc[g.game_id.isin(prior.tail(window).game_id),"actor_id"].unique().tolist()
+            if pop=="analytical_pass_attempts" and UNTARGETED not in support:support.append(UNTARGETED)
+            if pop in ("dropbacks","designed_rushes") and UNKNOWN not in support:support.append(UNKNOWN)
+            ids=sorted(support);new=actual.loc[~actual.index.isin(ids)].sum()
             for w in (3,window):
                 h=g.loc[g.game_id.isin(prior.tail(w).game_id)].groupby("actor_id").opportunities.sum()
                 if h.empty:continue
                 # Fixed OTHER mass avoids pretending new players are impossible.
-                ids=list(h.index);new=actual.loc[~actual.index.isin(ids)].sum()
-                q=.95*h.to_numpy(float)/h.sum()
+                counts=h.reindex(ids,fill_value=0).to_numpy(float)+.5
+                q=.95*counts/counts.sum()
                 q=np.append(q,.05)
                 y=np.append(actual.reindex(ids,fill_value=0).to_numpy(float),new)
                 total=y.sum()
@@ -101,5 +106,5 @@ def main():
        log_loss=("distribution_log_loss","mean"),share_total_variation=("share_total_variation","mean")).reset_index()
     result.to_csv(out/"workload_summary.csv",index=False)
     print("WORKLOAD_RESULTS",result.loc[result.season.ge(a.end-1)].to_json(orient="records"),flush=True)
-    (out/"report.json").write_text(json.dumps({"audit":reports,"limitations":["Analytical populations exclude kneels, spikes and conversions; not official box-score targets or carries.","All attributed actors are included, not position-classified RBs/WRs only.","No target on a throwaway is not a missing receiver identity; no-identified-target category remains separate.","Previous-games workload estimates are not active lineup forecasts; new actors grouped as OTHER.","Fixed OTHER probability .05 and windows are exploratory benchmarks; log loss on a coarsened outcome space is not directly comparable across different candidate sets. Use total variation with caution as omitted actors are aggregated.","No causal player effect, no production promotion."]},indent=2)+"\n")
+    (out/"report.json").write_text(json.dumps({"audit":reports,"limitations":["Analytical populations exclude kneels, spikes and conversions; not official box-score targets or carries.","All attributed actors are included, not position-classified RBs/WRs only.","No target on a throwaway is not a missing receiver identity; no-identified-target category remains separate.","Previous-games workload estimates are not active lineup forecasts; new actors grouped as OTHER.","Fixed OTHER probability .05, per-candidate pseudocount .5 and windows are exploratory choices. Both windows use the same eight-game candidate support; evaluation coarsens new actors into OTHER and cannot measure named-player accuracy for those actors.","No causal player effect, no production promotion."]},indent=2)+"\n")
 if __name__=="__main__":main()

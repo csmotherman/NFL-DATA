@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-11T08:23:23+00:00",
+  "generated_at_utc": "2026-12-13T05:20:00+00:00",
   "season": 2026,
   "target_week": 14,
   "training_start_season": 2018,
@@ -13,28 +13,28 @@
       "seasons": {
         "2023": {
           "games": 592,
-          "model_mae": 8.236,
+          "model_mae": 8.223,
           "baseline_mae": 8.424,
-          "blended_mae": 8.236
+          "blended_mae": 8.223
         },
         "2024": {
           "games": 584,
-          "model_mae": 7.872,
+          "model_mae": 7.846,
           "baseline_mae": 8.599,
-          "blended_mae": 7.872
+          "blended_mae": 7.846
         },
         "2025": {
           "games": 584,
-          "model_mae": 7.767,
+          "model_mae": 7.77,
           "baseline_mae": 8.593,
-          "blended_mae": 7.767
+          "blended_mae": 7.77
         }
       },
-      "model_mae": 7.96,
+      "model_mae": 7.948,
       "baseline_mae": 8.538,
       "optimal_model_weight": 1.0,
-      "blended_mae": 7.96,
-      "residual_sd": 10.226,
+      "blended_mae": 7.948,
+      "residual_sd": 10.223,
       "model_beats_baseline": true
     },
     "completions": {
@@ -44,28 +44,28 @@
       "seasons": {
         "2023": {
           "games": 592,
-          "model_mae": 5.674,
+          "model_mae": 5.685,
           "baseline_mae": 5.898,
-          "blended_mae": 5.674
+          "blended_mae": 5.685
         },
         "2024": {
           "games": 584,
-          "model_mae": 5.368,
+          "model_mae": 5.407,
           "baseline_mae": 5.822,
-          "blended_mae": 5.368
+          "blended_mae": 5.407
         },
         "2025": {
           "games": 584,
-          "model_mae": 5.277,
+          "model_mae": 5.292,
           "baseline_mae": 5.948,
-          "blended_mae": 5.277
+          "blended_mae": 5.292
         }
       },
-      "model_mae": 5.441,
+      "model_mae": 5.462,
       "baseline_mae": 5.889,
       "optimal_model_weight": 1.0,
-      "blended_mae": 5.441,
-      "residual_sd": 6.943,
+      "blended_mae": 5.462,
+      "residual_sd": 6.984,
       "model_beats_baseline": true
     },
     "passing_yards": {
@@ -75,28 +75,28 @@
       "seasons": {
         "2023": {
           "games": 592,
-          "model_mae": 68.039,
+          "model_mae": 67.891,
           "baseline_mae": 71.105,
-          "blended_mae": 68.039
+          "blended_mae": 67.891
         },
         "2024": {
           "games": 584,
-          "model_mae": 64.284,
+          "model_mae": 64.406,
           "baseline_mae": 70.629,
-          "blended_mae": 64.284
+          "blended_mae": 64.406
         },
         "2025": {
           "games": 584,
-          "model_mae": 65.499,
+          "model_mae": 65.228,
           "baseline_mae": 72.125,
-          "blended_mae": 65.499
+          "blended_mae": 65.228
         }
       },
-      "model_mae": 65.95,
+      "model_mae": 65.851,
       "baseline_mae": 71.286,
       "optimal_model_weight": 1.0,
-      "blended_mae": 65.95,
-      "residual_sd": 83.125,
+      "blended_mae": 65.851,
+      "residual_sd": 83.07,
       "model_beats_baseline": true
     },
     "rush_attempts": {
@@ -106,28 +106,28 @@
       "seasons": {
         "2023": {
           "games": 1726,
-          "model_mae": 3.341,
+          "model_mae": 3.335,
           "baseline_mae": 3.451,
-          "blended_mae": 3.339
+          "blended_mae": 3.335
         },
         "2024": {
           "games": 1704,
-          "model_mae": 3.304,
+          "model_mae": 3.315,
           "baseline_mae": 3.397,
-          "blended_mae": 3.295
+          "blended_mae": 3.304
         },
         "2025": {
           "games": 1658,
-          "model_mae": 3.221,
+          "model_mae": 3.216,
           "baseline_mae": 3.353,
-          "blended_mae": 3.218
+          "blended_mae": 3.213
         }
       },
-      "model_mae": 3.289,
+      "model_mae": 3.29,
       "baseline_mae": 3.401,
       "optimal_model_weight": 0.85,
       "blended_mae": 3.285,
-      "residual_sd": 4.384,
+      "residual_sd": 4.381,
       "model_beats_baseline": true
     },
     "rushing_yards": {
@@ -137,28 +137,28 @@
       "seasons": {
         "2023": {
           "games": 1726,
-          "model_mae": 18.887,
+          "model_mae": 18.805,
           "baseline_mae": 19.552,
-          "blended_mae": 18.849
+          "blended_mae": 18.79
         },
         "2024": {
           "games": 1704,
-          "model_mae": 20.252,
+          "model_mae": 20.259,
           "baseline_mae": 20.828,
-          "blended_mae": 20.214
+          "blended_mae": 20.218
         },
         "2025": {
           "games": 1658,
-          "model_mae": 19.915,
+          "model_mae": 19.947,
           "baseline_mae": 20.922,
-          "blended_mae": 19.905
+          "blended_mae": 19.939
         }
       },
-      "model_mae": 19.679,
+      "model_mae": 19.664,
       "baseline_mae": 20.426,
       "optimal_model_weight": 0.85,
-      "blended_mae": 19.65,
-      "residual_sd": 26.798,
+      "blended_mae": 19.643,
+      "residual_sd": 26.816,
       "model_beats_baseline": true
     },
     "receptions": {
@@ -168,27 +168,27 @@
       "seasons": {
         "2023": {
           "games": 3739,
-          "model_mae": 1.468,
+          "model_mae": 1.469,
           "baseline_mae": 1.537,
-          "blended_mae": 1.468
+          "blended_mae": 1.469
         },
         "2024": {
           "games": 3661,
-          "model_mae": 1.51,
+          "model_mae": 1.506,
           "baseline_mae": 1.565,
-          "blended_mae": 1.51
+          "blended_mae": 1.506
         },
         "2025": {
           "games": 3642,
-          "model_mae": 1.453,
+          "model_mae": 1.452,
           "baseline_mae": 1.521,
-          "blended_mae": 1.453
+          "blended_mae": 1.452
         }
       },
-      "model_mae": 1.477,
+      "model_mae": 1.476,
       "baseline_mae": 1.541,
       "optimal_model_weight": 1.0,
-      "blended_mae": 1.477,
+      "blended_mae": 1.476,
       "residual_sd": 1.921,
       "model_beats_baseline": true
     },
@@ -199,28 +199,28 @@
       "seasons": {
         "2023": {
           "games": 3739,
-          "model_mae": 19.868,
+          "model_mae": 19.845,
           "baseline_mae": 20.993,
-          "blended_mae": 19.868
+          "blended_mae": 19.845
         },
         "2024": {
           "games": 3661,
-          "model_mae": 19.857,
+          "model_mae": 19.87,
           "baseline_mae": 20.915,
-          "blended_mae": 19.857
+          "blended_mae": 19.87
         },
         "2025": {
           "games": 3642,
-          "model_mae": 19.565,
+          "model_mae": 19.569,
           "baseline_mae": 20.625,
-          "blended_mae": 19.565
+          "blended_mae": 19.569
         }
       },
-      "model_mae": 19.764,
+      "model_mae": 19.762,
       "baseline_mae": 20.846,
       "optimal_model_weight": 1.0,
-      "blended_mae": 19.764,
-      "residual_sd": 26.772,
+      "blended_mae": 19.762,
+      "residual_sd": 26.757,
       "model_beats_baseline": true
     }
   },

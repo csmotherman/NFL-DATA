@@ -21,6 +21,7 @@ This is a research screener, not a guarantee of profitability.
 """
 
 from __future__ import annotations
+from snapshot_loader import team_stats as snapshot_team_stats
 
 import argparse
 import json
@@ -120,7 +121,7 @@ def configure_cache(cache_dir: Path) -> None:
 
 def load_data(seasons: list[int]) -> tuple[pd.DataFrame, pd.DataFrame]:
     print(f"Loading team stats: {min(seasons)}-{max(seasons)}")
-    stats = nfl.load_team_stats(seasons=seasons).to_pandas()
+    stats = snapshot_team_stats(seasons=seasons).to_pandas()
 
     print("Loading schedules...")
     schedules = load_nflverse_schedules(seasons).to_pandas()

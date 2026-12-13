@@ -1,0 +1,35 @@
+name: NFL Half Boundary Research
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/half_boundary_research.py'
+      - 'tests/test_half_boundary.py'
+      - '.github/workflows/nfl-half-boundary.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nfl-half-boundary-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test boundary scoring and clock contracts
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_half_boundary.py' -v
+      - name: Reconcile regulation half partitions and predict terminal probability
+        run: python src/half_boundary_research.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-half-boundary
+          path: reports/half_boundary/
+          if-no-files-found: warn

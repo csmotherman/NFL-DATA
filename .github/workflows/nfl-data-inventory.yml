@@ -30,6 +30,8 @@ jobs:
           START: ${{ inputs.start || '2014' }}
           END: ${{ inputs.end || '2026' }}
         run: python src/data_inventory.py --start "$START" --end "$END"
+      - name: Cross-source key and applicable-play coverage audit
+        run: python src/data_join_audit.py --years 2022 2023 2024 2025 2026
       - uses: actions/upload-artifact@v4
         if: always()
         with:

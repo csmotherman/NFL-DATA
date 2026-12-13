@@ -27,7 +27,6 @@ def intervals(raw,schedule):
     for side in ("home","away"):
         d=p[side+"_delta"].fillna(0)
         p[side+"_before"]=d.groupby(p.game_id).cumsum()-d
-    p["scoring_outside_candidate"]=p.scoring_event&~p.fixed_drive.notna()
     x=x.merge(p[["game_id","play_id","home_before","away_before","home_team","away_team"]].rename(columns={"play_id":"start_play_id"}),on=["game_id","start_play_id"],validate="one_to_one")
     x=x.sort_values(["game_id","start_play_id"]).reset_index(drop=True)
     # Use normalized schedule team labels for orientation, as prepare normalizes team.
@@ -72,7 +71,7 @@ def intervals(raw,schedule):
 def samples(train,test,rng,n=64):
     """Contextual empirical donor sampling with hierarchical smoothing."""
     vals=train[VECTOR].to_numpy(float)
-    field=train.groupby(["field_bucket"],observed=True).indices
+    field=train.groupby("field_bucket",observed=True).indices
     context=train.groupby(STATE,observed=True).indices
     result=np.empty((len(test),n,len(VECTOR)))
     for i,row in enumerate(test[STATE].itertuples(index=False,name=None)):

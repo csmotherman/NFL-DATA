@@ -1,0 +1,48 @@
+name: NFL Consolidated Forecast Validation
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/consolidated_validation.py'
+      - 'tests/test_consolidated_validation.py'
+      - '.github/workflows/nfl-consolidated-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nfl-consolidated-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test matched prediction contracts
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_consolidated_validation.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-pregame-player
+          run-id: 49076427459
+          github-token: ${{ github.token }}
+          path: reports/pregame_player
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-adjusted-validation
+          run-id: 49076594492
+          github-token: ${{ github.token }}
+          path: reports/adjusted_validation
+      - name: Evaluate prior-only high workload tiers and rating blends
+        run: python src/consolidated_validation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-consolidated-validation
+          path: reports/consolidated_validation/
+          if-no-files-found: warn

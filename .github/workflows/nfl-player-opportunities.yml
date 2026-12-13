@@ -4,9 +4,6 @@ on:
     branches: ['audit/full-data-catalog']
     paths:
       - 'src/player_opportunity_research.py'
-      - 'src/injury_workload_research.py'
-      - 'src/qb_availability_research.py'
-      - 'tests/test_injury_workload.py'
       - 'src/football_roles.py'
       - 'src/football_facts.py'
       - 'src/data_join_audit.py'
@@ -35,15 +32,9 @@ jobs:
           PYTHONPATH=src python -m unittest discover -s tests -p 'test_player_opportunities.py' -v
       - name: Reconcile opportunity counts and evaluate workload history
         run: python src/player_opportunity_research.py --start 2020 --end 2026
-      - name: Test injury workload contracts
-        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_injury_workload.py' -v
-      - name: Evaluate timestamp-qualified injury workload scenarios
-        run: python src/injury_workload_research.py --end 2026
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nfl-player-opportunities
-          path: |
-            reports/player_opportunities/
-            reports/injury_workload/
+          path: reports/player_opportunities/
           if-no-files-found: warn

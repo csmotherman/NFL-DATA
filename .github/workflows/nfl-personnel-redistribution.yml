@@ -1,0 +1,42 @@
+name: NFL Personnel Redistribution
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/personnel_redistribution.py'
+      - 'tests/test_personnel_redistribution.py'
+      - '.github/workflows/nfl-personnel-redistribution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test pregame candidate and redistribution contracts
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_personnel_redistribution.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-player-opportunities
+          run-id: 49075769770
+          github-token: ${{ github.token }}
+          path: reports/player_opportunities
+      - name: Evaluate personnel redistribution on historical team games
+        run: python src/personnel_redistribution.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-personnel-redistribution
+          path: reports/personnel_redistribution/
+          if-no-files-found: warn

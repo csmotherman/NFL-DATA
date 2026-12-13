@@ -1,0 +1,35 @@
+name: NFL Boxscore Reconciliation
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/football_boxscore_audit.py'
+      - 'tests/test_football_boxscore.py'
+      - '.github/workflows/nfl-boxscore-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nfl-boxscore-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test count definitions
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_boxscore.py' -v
+      - name: Reconcile full historical team and player statistics
+        run: python src/football_boxscore_audit.py --start 2014 --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-boxscore-audit
+          path: reports/boxscore_audit/
+          if-no-files-found: warn

@@ -61,6 +61,18 @@ jobs:
         env:
           END: ${{ inputs.end || '2026' }}
         run: python src/football_feature_comparison.py --end "$END"
+      - name: Test scoring and adjusted rating contracts
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_foundation.py' -v
+      - name: Audit drive records and scoring events
+        env:
+          START: ${{ inputs.start || '2014' }}
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_drive_audit.py --start "$START" --end "$END"
+      - name: Build opponent-adjusted tactical research profiles
+        env:
+          START: ${{ inputs.start || '2014' }}
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_adjusted_context.py --start "$START" --end "$END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -71,4 +83,6 @@ jobs:
             reports/football_research/
             reports/football_context/
             reports/football_comparisons/
+            reports/drive_audit/
+            reports/football_adjusted/
           if-no-files-found: warn

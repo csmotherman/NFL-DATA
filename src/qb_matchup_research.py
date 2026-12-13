@@ -15,19 +15,12 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 from sklearn.linear_model import Ridge
 from play_matchup_research import COLS,prepare
+from football_roles import assign_qb
 from nfl_edge import configure_cache,normalize_schedule
 from schedule_loader import load_nflverse_schedules
 
 KEY=["game_id","season","week","gameday","team","opponent_team"]
 METRICS=["epa","sack_outcome","scramble_outcome","target_depth"]
-def assign_qb(p):
-    a=p.passer_player_id.astype("string")
-    r=p.rusher_player_id.astype("string")
-    conflict=p.qb_scramble.eq(1)&a.notna()&r.notna()&a.ne(r).fillna(False)
-    # Use rusher only on explicitly flagged scrambles; conflicts quarantined.
-    q=a.fillna(r.where(p.qb_scramble.eq(1))).mask(conflict)
-    return q,conflict
-
 def aggregate(p,keys):
     g=p.groupby(keys,observed=True)
     n=g.size().rename("opportunities")

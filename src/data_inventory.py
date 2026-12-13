@@ -4,7 +4,8 @@ Outputs are compact metadata, not raw play records. Coverage is measured per
 season and applicable play population; zero and null are distinguished.
 """
 from __future__ import annotations
-import argparse,json,math
+import argparse,json,hashlib,io
+import requests
 from pathlib import Path
 from datetime import datetime,timezone
 import numpy as np
@@ -103,7 +104,22 @@ def populations(df):
             "completion":target&col("complete_pass",0).eq(1),"rush":scrim&~drop,
             "third_down":scrim&col("down").eq(3),"fourth_down":scrim&col("down").eq(4)}
 
-def inspect(df,source,season):
+def official_dictionary(source):
+    """Get upstream field definitions, with a fingerprint for reproducibility."""
+    url=f"https://raw.githubusercontent.com/nflverse/nflreadr/main/data-raw/dictionary_{source}.csv"
+    response=requests.get(url,timeout=30)
+    response.raise_for_status()
+    table=pd.read_csv(io.BytesIO(response.content))
+    table.columns=[str(c).strip().lower() for c in table.columns]
+    field=next((c for c in ("field","field_name","variable","column") if c in table),None)
+    description=next((c for c in ("description","definition") if c in table),None)
+    if field is None or description is None:
+        raise ValueError(f"Unknown dictionary format: {list(table.columns)}")
+    definitions=table.drop_duplicates(field).set_index(field)[description].fillna("").to_dict()
+    return definitions,hashlib.sha256(response.content).hexdigest()
+
+def inspect(df,source,season,definitions=None):
+    definitions=definitions or {}
     pops=populations(df) if source=="pbp" else {}
     rows=[]
     for field in df.columns:
@@ -123,7 +139,7 @@ def inspect(df,source,season):
             finite=int(len(good))
             if len(good):minimum=float(good.min());maximum=float(good.max())
         rows.append(dict(source=source,season=season,field=field,dtype=str(s.dtype),
-            category=category,meaning=meaning,model_role=role,applicability=population,
+            category=category,meaning=meaning,source_definition=definitions.get(field,""),model_role=role,applicability=population,
             rows=len(df),non_null=int(s.notna().sum()),eligible_rows=len(v),
             eligible_non_null=int(v.notna().sum()),eligible_coverage=round(float(v.notna().mean()),5) if len(v) else None,
             distinct=int(known.nunique()),zero_count=int(known.eq(0).sum()),
@@ -142,6 +158,12 @@ def main():
     records=[];audit=[]
     for source,(loader,grain,key) in SOURCES.items():
         if a.pbp_only and source!="pbp":continue
+        try:
+            definitions,dictionary_sha=official_dictionary(source)
+            audit.append({"source":source,"status":"dictionary_loaded","fields":len(definitions),"sha256":dictionary_sha})
+        except Exception as exc:
+            definitions={}
+            audit.append({"source":source,"status":"dictionary_unavailable","error":str(exc)[:500]})
         years=range(a.start,a.end+1) if source=="pbp" else [a.end-1,a.end]
         for season in years:
             if source=="ftn_charting" and season<2022:continue
@@ -149,9 +171,10 @@ def main():
                 df=getattr(nfl,loader)([season]).to_pandas()
                 if "season_type" in df:df=df.loc[df.season_type.eq("REG")]
                 if "game_type" in df:df=df.loc[df.game_type.eq("REG")]
-                records.extend(inspect(df,source,season))
+                records.extend(inspect(df,source,season,definitions))
                 entry={"source":source,"season":season,"rows":len(df),"fields":len(df.columns),
-                       "grain":grain,"key_contract":key,"status":"loaded"}
+                       "grain":grain,"key_contract":key,"status":"loaded",
+                       "fields_with_official_definition":sum(c in definitions for c in df.columns)}
                 if source=="pbp":
                     entry["duplicate_game_play_keys"]=int(df.duplicated(["game_id","play_id"]).sum())
                     entry["games"]=int(df.game_id.nunique())
@@ -162,6 +185,6 @@ def main():
                 audit.append(entry);print(entry,flush=True)
     pd.DataFrame(records).to_csv(out/"field_inventory.csv",index=False)
     (out/"source_inventory.json").write_text(json.dumps({"generated_at":datetime.now(timezone.utc).isoformat(),"sources":audit},indent=2)+"\n")
-    missing=[r for r in audit if r["source"]=="pbp" and r["status"]!="loaded"]
+    missing=[r for r in audit if r["source"]=="pbp" and r["status"] not in ("loaded","dictionary_loaded")]
     if missing:raise RuntimeError(f"PBP inventory incomplete: {missing}")
 if __name__=="__main__":main()

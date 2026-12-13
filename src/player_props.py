@@ -30,6 +30,7 @@ available for a true market backtest.
 """
 
 from __future__ import annotations
+from snapshot_loader import player_stats as snapshot_player_stats
 
 import argparse
 import json
@@ -317,7 +318,7 @@ def attach_injury_flags(
 
 def load_player_data(seasons: list[int]) -> pd.DataFrame:
     print(f"Loading player stats: {min(seasons)}-{max(seasons)}")
-    p = nfl.load_player_stats(
+    p = snapshot_player_stats(
         seasons=seasons,
         summary_level="week",
     ).to_pandas()

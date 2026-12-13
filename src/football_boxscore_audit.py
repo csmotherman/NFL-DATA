@@ -16,7 +16,7 @@ from nfl_edge import normalize_schedule,configure_cache
 from schedule_loader import load_nflverse_schedules
 from data_join_audit import audit_join,play_masks
 
-COLS="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike qb_dropback qb_scramble pass_attempt sack receiver_player_id passer_player_id rusher_player_id complete_pass field_goal_attempt down rush_attempt passing_yards rushing_yards receiving_yards interception yards_gained lateral_rush lateral_reception lateral_return lateral_receiver_player_id lateral_receiving_yards lateral_rusher_player_id lateral_rushing_yards epa""".split()
+COLS="""game_id play_id season week season_type posteam defteam play_type qb_kneel qb_spike two_point_attempt extra_point_attempt qb_dropback qb_scramble pass_attempt sack receiver_player_id passer_player_id rusher_player_id complete_pass field_goal_attempt down rush_attempt passing_yards rushing_yards receiving_yards interception yards_gained lateral_rush lateral_reception lateral_return lateral_receiver_player_id lateral_receiving_yards lateral_rusher_player_id lateral_rushing_yards epa""".split()
 TEAM_METRICS=["attempts","completions","sacks_suffered","carries","passing_yards","rushing_yards","passing_interceptions"]
 PLAYER_METRICS=["attempts","completions","sacks_suffered","carries","passing_yards","rushing_yards","passing_interceptions","receptions","receiving_yards"]
 TEAM_KEYS=["game_id","team"]
@@ -27,9 +27,9 @@ def extract(p):
     if p.duplicated(["game_id","play_id"]).any():raise ValueError("Duplicate PBP keys")
     p=p.loc[p.team.notna()].copy()
     m=play_masks(p)
-    # Candidate official-count mask, including kneels/spikes if recorded as
+    # Conversion-excluded official-count candidate, including kneels/spikes if recorded as
     # legal plays. Separately record all source flags for definition diagnosis.
-    legal=p.play_type.isin(["pass","run","qb_kneel","qb_spike"])
+    legal=p.play_type.isin(["pass","run","qb_kneel","qb_spike"])&~(p.two_point_attempt.eq(1).fillna(False)|p.extra_point_attempt.eq(1).fillna(False))
     attempts=legal&p.pass_attempt.eq(1)&~p.sack.eq(1)
     completions=attempts&p.complete_pass.eq(1)
     sacks=legal&p.sack.eq(1)

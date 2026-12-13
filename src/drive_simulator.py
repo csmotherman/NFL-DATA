@@ -56,7 +56,7 @@ def extract_drives(raw,schedule):
     starts["opp_points"]=np.where(home,starts.away_pts,starts.home_pts)
     starts["duration"]=(starts.half_seconds_remaining-starts.next_half_seconds_remaining.fillna(0)).clip(lower=1)
     starts["next_field"]=starts.next_yardline_100.fillna(75)
-    starts["same_team"]=starts.next_team.eq(starts.team)
+    starts["same_team"]=starts.next_team.eq(starts.team).fillna(False)
     starts["end_half"]=starts.next_team.isna()
     starts["start_field"]=starts.yardline_100
     starts["lead"]=starts.posteam_score-starts.defteam_score
@@ -139,7 +139,8 @@ def simulate(drives,home,away,season,week,n=3000,seed=42,home_qb=None,away_qb=No
                 for t in (75,600,1400):
                     context=np.exp(-abs(field-f)/22-abs(lead-l)/10-abs(remain-t)/650)
                     w=base*context
-                    pools[side,f,l,t]=w/w.sum()
+                    cdf=np.cumsum(w/w.sum());cdf[-1]=1.
+                    pools[side,f,l,t]=cdf
     score=np.zeros((n,2));metrics=np.zeros((n,2,5));quarter=np.zeros((n,4,2))
     first=rng.integers(0,2,n); maxlead=np.zeros((n,2))
     for half in range(2):
@@ -156,7 +157,7 @@ def simulate(drives,home,away,season,week,n=3000,seed=42,home_qb=None,away_qb=No
             keys=np.column_stack([side,f,l,t])
             for key in np.unique(keys,axis=0):
                 m=(keys==key).all(axis=1)
-                sampled[m]=rng.choice(len(h),size=int(m.sum()),p=pools[tuple(key)])
+                sampled[m]=np.searchsorted(pools[tuple(key)],rng.random(int(m.sum())),side='right')
             d=arr[sampled];duration=np.maximum(d[:,2],1)
             fraction=np.minimum(1,clock[active]/duration)
             finished=fraction>=1

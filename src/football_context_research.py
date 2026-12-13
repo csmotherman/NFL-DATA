@@ -146,6 +146,7 @@ def main():
     f=pd.concat(facts,ignore_index=True);pace=pd.concat(pace,ignore_index=True)
     pace.to_parquet(out/"pace_facts.parquet",index=False)
     panel,specs=paired_context(f,schedule,pace)
+    panel.to_parquet(out/"context_panel.parquet",index=False)
     predictors=[f"{name}_{w}" for name,*_ in specs for w in (3,8)]
     predictors += ["opp_def_"+c for c in predictors]
     targets=["points","margin","regulation_snaps","scrimmage_drives","actual_clock","actual_neutral_clock","actual_dropback_rate","actual_epa_per_play"]

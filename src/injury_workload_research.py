@@ -24,9 +24,18 @@ def known_out(inj,team,week,cutoff):
     z=inj.loc[inj.team.eq(team)&inj.week.eq(week)&inj.date_modified.le(cutoff)]
     if "season_type" in z:z=z.loc[z.season_type.eq("REG")]
     if z.empty:return set()
-    z=z.loc[z.date_modified.eq(z.groupby("gsis_id").date_modified.transform("max"))]
-    status=z.groupby("gsis_id").report_status.agg(lambda x: set(x.dropna()))
-    return {str(player) for player,values in status.items() if values=={"OUT"}}
+    # Arrow-backed string aggregations can coerce Python sets into strings.
+    # Compare plain Python scalar records, preserving unknown/conflicting updates.
+    latest={}
+    for player,dt,status in z[["gsis_id","date_modified","report_status"]].itertuples(index=False,name=None):
+        if pd.isna(player) or pd.isna(dt):continue
+        player=str(player)
+        status="UNKNOWN" if pd.isna(status) else str(status)
+        if player not in latest or dt>latest[player][0]:
+            latest[player]=(dt,{status})
+        elif dt==latest[player][0]:
+            latest[player][1].add(status)
+    return {player for player,(_,values) in latest.items() if values=={"OUT"}}
 
 def distribution(counts,ids):
     c=counts.reindex(ids,fill_value=0).to_numpy(float)+.5

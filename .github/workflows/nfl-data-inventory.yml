@@ -2,6 +2,18 @@ name: NFL Data Inventory
 on:
   push:
     branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/data_inventory.py'
+      - 'src/data_join_audit.py'
+      - 'src/football_*.py'
+      - '!src/football_boxscore_audit.py'
+      - '!src/football_count_semantics.py'
+      - 'tests/test_football_*.py'
+      - '!tests/test_football_boxscore.py'
+      - '!tests/test_football_count_semantics.py'
+      - 'tests/test_data_inventory.py'
+      - 'requirements.txt'
+      - '.github/workflows/nfl-data-inventory.yml'
   workflow_dispatch:
     inputs:
       start:
@@ -12,6 +24,9 @@ on:
         default: '2026'
 permissions:
   contents: read
+concurrency:
+  group: nfl-data-inventory-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   catalog:
     runs-on: ubuntu-latest

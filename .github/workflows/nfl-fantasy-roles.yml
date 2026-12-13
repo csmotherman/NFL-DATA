@@ -1,0 +1,42 @@
+name: NFL Fantasy Role Matchups
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/fantasy_role_matchups.py'
+      - 'tests/test_fantasy_role_matchups.py'
+      - '.github/workflows/nfl-fantasy-roles.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test roles and start-sit evaluation
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_fantasy_role_matchups.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-fantasy-matchup
+          run-id: 49134456864
+          github-token: ${{ github.token }}
+          path: reports/fantasy_matchup
+      - name: Evaluate role-specific matchup signals and start-sit decisions
+        run: python src/fantasy_role_matchups.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-fantasy-roles
+          path: reports/fantasy_roles/
+          if-no-files-found: warn

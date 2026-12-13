@@ -651,3 +651,23 @@ button {
 .week-matchup-link { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 14px; margin-top: 18px; border: 1px solid var(--gray-3); background: var(--gray-5); font-size: 11px; }
 .week-matchup-link a { display: inline-block; background: var(--black); color: var(--white); font-size: 11px; font-weight: 700; padding: 9px 12px; text-decoration: none; }
 .week-matchup-link a:hover, .week-matchup-link a:focus-visible { background: var(--gray-1); outline: 2px solid var(--gray-2); }
+
+/* Matchups-first layout. Existing research pages remain available. */
+[hidden] { display: none !important; }
+.matchup-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:14px; margin:22px 0; align-items:start; }
+.game-card { border:1px solid #e0e3e8; border-radius:12px; background:#fff; overflow:hidden; box-shadow:0 2px 8px #11111106; }
+.game-card-top { display:flex; justify-content:space-between; gap:8px; padding:11px 16px; color:#616975; font-size:11px; background:#f6f7f9; }
+.game-card-team { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; }
+.game-card-team + .game-card-team { border-top:1px solid #f0f1f3; }
+.game-card-team strong { font-size:17px; letter-spacing:.02em; }
+.game-card-team small,.game-card-market small,.qb-scenarios small { display:block; color:#616975; font-size:11px; margin-top:3px; }
+.game-card-team b { font-size:27px; font-variant-numeric:tabular-nums; }
+.game-card-market { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:12px 16px; border-top:1px solid #e0e3e8; background:#fafbfc; }
+.game-card-market strong { display:block; margin-top:4px; font-variant-numeric:tabular-nums; }
+.game-card-details { padding:12px 16px; border-top:1px solid #e0e3e8; font-size:12px; }
+.game-card-details summary { cursor:pointer; font-weight:700; }
+.game-card-details p { color:#616975; }
+.qb-scenarios { display:grid; gap:8px; }
+.qb-scenarios > div { padding:9px; border:1px solid #e0e3e8; border-radius:6px; }
+.qb-scenarios strong { display:block; margin-top:4px; }
+@media(max-width:700px){.site-header-inner{flex-wrap:wrap;gap:8px}.site-nav{overflow-x:auto;width:100%;order:3;align-self:auto}.nav-link{white-space:nowrap;padding:12px}.container{padding-top:18px}.page-header h1{font-size:26px}.game-card-top{flex-wrap:wrap}}

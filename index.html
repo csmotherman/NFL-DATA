@@ -12,9 +12,9 @@
     <div class="site-header-inner">
       <a class="brand" href="#week" data-route="week">NFL BETTING MODEL</a>
       <nav class="site-nav">
-        <button class="nav-link is-active" data-route="week">This Week</button>
-        <button class="nav-link" data-route="stats">Stats</button>
-        <button class="nav-link" data-route="matchup">Matchup</button>
+        <button class="nav-link is-active" data-route="week">Games</button>
+        <button class="nav-link" data-route="stats">Teams</button>
+        <button class="nav-link" data-route="matchup">Compare</button>
         <button class="nav-link" data-route="fantasy">Fantasy</button>
         <button class="nav-link" data-route="props">Player Props</button>
         <button class="nav-link" data-route="history">History</button>
@@ -28,17 +28,18 @@
     <section class="page is-active" id="page-week">
       <div class="page-header">
         <div>
-          <h1>This Week</h1>
-          <p>BET = model-approved play. PASS = no wager. Cover % is the model's chance that the listed side covers the spread.</p>
+          <h1>Game predictions</h1>
+          <p>Select a game to see the projected score, market comparison and quarterback scenarios.</p>
         </div>
         <div class="week-label" id="weekLabel">—</div>
       </div>
 
+      <div class="matchup-cards" id="gameCards" aria-live="polite"></div>
       <div class="week-matchup-link"><span>Want an offense-vs-defense scouting breakdown instead of betting projections?</span><a href="#matchup" data-route="matchup">Compare Two Teams →</a></div>
 
-      <div class="summary-row" id="weekSummary"></div>
+      <div class="summary-row" id="weekSummary" hidden></div>
 
-      <section class="content-section">
+      <section class="content-section legacy-week-table" hidden>
         <div class="section-header">
           <div>
             <h2>Upcoming Games</h2>

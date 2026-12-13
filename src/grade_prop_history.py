@@ -20,6 +20,7 @@ This is intentionally strict.
 """
 
 from __future__ import annotations
+from snapshot_loader import player_stats as snapshot_player_stats
 
 import argparse
 import json
@@ -100,7 +101,11 @@ def load_edge_archive(edge_dir: Path) -> pd.DataFrame:
         out.get("probability_edge", np.nan),
         errors="coerce",
     )
-    out["player_key"] = out["player_name"].map(normalize_name)
+    # Legacy name-only archives cannot be certified for identity-safe grading.
+    if not {"game_id","player_id"}.issubset(out):
+        return pd.DataFrame()
+    out = out.dropna(subset=["game_id","player_id"]).copy()
+    out["player_key"] = out["player_id"].astype(str)
 
     return out
 
@@ -147,7 +152,7 @@ def select_executable_quotes(edges: pd.DataFrame) -> pd.DataFrame:
     )
 
     return x.drop_duplicates(
-        subset=["season", "week", "player_key", "market"],
+        subset=["game_id", "player_key", "market"],
         keep="first",
     ).copy()
 
@@ -156,7 +161,7 @@ def load_actuals(seasons: list[int]) -> pd.DataFrame:
     if not seasons:
         return pd.DataFrame()
 
-    stats = nfl.load_player_stats(
+    stats = snapshot_player_stats(
         seasons=seasons,
         summary_level="week",
     ).to_pandas()
@@ -170,7 +175,13 @@ def load_actuals(seasons: list[int]) -> pd.DataFrame:
             stats.get("player_id", ""),
         )
 
-    stats["player_key"] = stats["player_display_name"].map(normalize_name)
+    from schedule_loader import load_nflverse_schedules
+    games=load_nflverse_schedules(seasons).to_pandas()
+    completed=games.loc[games.home_score.notna()&games.away_score.notna(),"game_id"]
+    stats=stats.loc[stats.game_id.isin(completed)].copy()
+    if stats.duplicated(["game_id","player_id"]).any():
+        raise ValueError("Ambiguous actual player statistics")
+    stats["player_key"] = stats["player_id"].astype(str)
 
     rows = []
     for market, target in MARKET_TARGET.items():
@@ -178,7 +189,7 @@ def load_actuals(seasons: list[int]) -> pd.DataFrame:
             continue
 
         part = stats[
-            ["season", "week", "player_key", "player_display_name", target]
+            ["game_id", "season", "week", "player_key", "player_display_name", target]
         ].copy()
         part["market"] = market
         part["actual"] = pd.to_numeric(part[target], errors="coerce")
@@ -195,7 +206,7 @@ def grade_quotes(edges: pd.DataFrame, actuals: pd.DataFrame) -> pd.DataFrame:
 
     g = edges.merge(
         actuals,
-        on=["season", "week", "player_key", "market"],
+        on=["game_id", "season", "week", "player_key", "market"],
         how="inner",
         suffixes=("", "_actual"),
     )

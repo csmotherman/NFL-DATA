@@ -1,5 +1,6 @@
 """Resilient schedule reads without silently publishing stale data."""
 from __future__ import annotations
+from snapshot_loader import schedules as snapshot_schedules
 
 import logging
 import time
@@ -26,7 +27,7 @@ def load_nflverse_schedules(seasons):
     """Retry transient release-asset failures; propagate the final failure."""
     for attempt in range(len(RETRY_DELAYS) + 1):
         try:
-            return nfl.load_schedules(seasons)
+            return snapshot_schedules(seasons)
         except (ConnectionError, TimeoutError, requests.RequestException) as error:
             if attempt == len(RETRY_DELAYS) or not _retryable(error):
                 raise

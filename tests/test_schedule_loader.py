@@ -1,4 +1,5 @@
 import unittest
+import os
 from unittest.mock import patch
 
 import requests
@@ -15,6 +16,12 @@ def wrapped_http_error(status):
 
 
 class ScheduleLoaderTests(unittest.TestCase):
+    def setUp(self):
+        # Retry behavior is tested independently of the real parquet snapshot.
+        env = patch.dict(os.environ, {"NFL_SNAPSHOT_DIR":""})
+        env.start()
+        self.addCleanup(env.stop)
+
     @patch("schedule_loader.time.sleep")
     @patch("schedule_loader.nfl.load_schedules")
     def test_missing_release_asset_recovers(self, load, sleep):

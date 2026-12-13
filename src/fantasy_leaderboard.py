@@ -26,6 +26,7 @@ Scoring uses nflverse fantasy_points_ppr:
 """
 
 from __future__ import annotations
+from snapshot_loader import player_stats as snapshot_player_stats
 
 import argparse
 from pathlib import Path
@@ -83,7 +84,7 @@ def fantasy_points_ppr(players: pd.DataFrame) -> pd.Series:
 
 def load_current_season(season: int) -> pd.DataFrame:
     print(f"Loading weekly player stats for {season}...")
-    players = nfl.load_player_stats(
+    players = snapshot_player_stats(
         seasons=season,
         summary_level="week",
     ).to_pandas()

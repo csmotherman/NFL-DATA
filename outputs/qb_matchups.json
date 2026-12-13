@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T05:19:03.233483+00:00",
+  "generated_at": "2026-12-13T14:07:16.260094+00:00",
   "season": 2026,
   "week": 14,
   "source_error": null,
@@ -32,12 +32,12 @@
     "2023": {
       "target_margin": {
         "games": 272,
-        "baseline_mae": 10.836313464140266,
+        "baseline_mae": 10.836313464140268,
         "qb_conditional_mae": 10.596618474530786
       },
       "target_total": {
         "games": 272,
-        "baseline_mae": 10.562772459013921,
+        "baseline_mae": 10.56277245901392,
         "qb_conditional_mae": 10.469116597664886
       }
     },
@@ -50,7 +50,7 @@
       "target_total": {
         "games": 272,
         "baseline_mae": 10.065085176944272,
-        "qb_conditional_mae": 10.039015385819953
+        "qb_conditional_mae": 10.039015385819955
       }
     },
     "2025": {
@@ -61,7 +61,7 @@
       },
       "target_total": {
         "games": 272,
-        "baseline_mae": 10.694686351929995,
+        "baseline_mae": 10.694686351929994,
         "qb_conditional_mae": 10.705616198502568
       }
     },
@@ -69,12 +69,12 @@
       "target_margin": {
         "games": 193,
         "baseline_mae": 9.908589368102875,
-        "qb_conditional_mae": 9.78705766794552
+        "qb_conditional_mae": 9.787057667945522
       },
       "target_total": {
         "games": 193,
         "baseline_mae": 11.676317239315322,
-        "qb_conditional_mae": 11.405799646759434
+        "qb_conditional_mae": 11.405799646759432
       }
     }
   },
@@ -236,7 +236,7 @@
           "id": "00-0041194",
           "name": "Jack Strand",
           "status": "UNKNOWN",
-          "rank": 2
+          "rank": 3
         }
       ],
       "scenarios": [

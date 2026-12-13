@@ -15,6 +15,9 @@ from nfl_edge import configure_cache,normalize_schedule
 from schedule_loader import load_nflverse_schedules
 
 def prepare_depth(d):
+    required={"team","dt","pos_rank","pos_abb","gsis_id"}
+    if required-set(d):
+        raise ValueError(f"Timestamped depth schema unavailable: {sorted(required-set(d))}; observed={sorted(d.columns)}")
     d=normalize_teams(d.copy())
     d["dt"]=pd.to_datetime(d.dt,utc=True,errors="coerce",format="mixed")
     d["pos_rank"]=pd.to_numeric(d.pos_rank,errors="coerce")
@@ -35,7 +38,10 @@ def select_candidates(depth,inj,team,week,cutoff,max_age_days=7):
     d=d.loc[d.dt.eq(t)].sort_values(["pos_rank","gsis_id"]).drop_duplicates("gsis_id")
     i=inj.loc[inj.team.eq(team)&inj.week.eq(week)&inj.date_modified.le(cutoff)].copy()
     if "season_type" in i:i=i.loc[i.season_type.eq("REG")]
-    i=i.sort_values("date_modified").drop_duplicates("gsis_id",keep="last")
+    # Conflicting statuses at the same latest timestamp remain unknown.
+    i=i.loc[i.date_modified.eq(i.groupby("gsis_id").date_modified.transform("max"))]
+    ambiguous=i.groupby("gsis_id").report_status.nunique(dropna=False)
+    i=i.loc[~i.gsis_id.isin(ambiguous.index[ambiguous.gt(1)])].drop_duplicates("gsis_id")
     status=i.set_index("gsis_id").report_status.to_dict()
     out=[]
     for r in d.itertuples(index=False):
@@ -82,13 +88,21 @@ def main():
     panel=pd.read_parquet(a.panel);frames=[];coverage=[]
     for year in range(2023,a.end+1):
         s=normalize_schedule(load_nflverse_schedules([year]).to_pandas());s=s.loc[s.game_type.eq("REG")&s.home_score.notna()&s.away_score.notna()]
-        d=prepare_depth(nfl.load_depth_charts([year]).to_pandas())
+        raw_depth=nfl.load_depth_charts([year]).to_pandas()
+        depth_error=None
+        try:d=prepare_depth(raw_depth)
+        except ValueError as e:
+            depth_error=str(e)
+            d=pd.DataFrame({"team":pd.Series(dtype=str),"dt":pd.Series(dtype="datetime64[ns, UTC]"),"pos_rank":pd.Series(dtype=float),"gsis_id":pd.Series(dtype=str)})
         err=None
         try:i=prepare_injuries(nfl.load_injuries([year]).to_pandas())
         except Exception as e:
             err=str(e)[:200];i=pd.DataFrame({"team":pd.Series(dtype=str),"week":pd.Series(dtype=int),"gsis_id":pd.Series(dtype=str),"date_modified":pd.Series(dtype="datetime64[ns, UTC]"),"report_status":pd.Series(dtype=str)})
-        z=scenarios(panel.loc[panel.season.eq(year)],s,d,i);frames.append(z)
-        coverage.append({"season":year,"depth_rows":len(d),"injury_rows":len(i),"injury_error":err})
+        z=scenarios(panel.loc[panel.season.eq(year)],s,d,i)
+        if depth_error:z["status"]="timestamped_depth_schema_unavailable"
+        frames.append(z)
+        coverage.append({"season":year,"depth_rows":len(d),"raw_depth_rows":len(raw_depth),"depth_error":depth_error,"depth_columns":list(raw_depth.columns),"injury_rows":len(i),"injury_error":err})
+    print("QB_ASOF_COVERAGE",json.dumps(coverage),flush=True)
     x=pd.concat(frames,ignore_index=True);r=summary(x)
     x.to_parquet(out/"asof_candidates.parquet",index=False)
     pd.DataFrame(r).to_csv(out/"accuracy.csv",index=False)

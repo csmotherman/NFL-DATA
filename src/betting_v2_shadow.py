@@ -117,18 +117,27 @@ def audit(stats, schedule, today):
                          ("spread_line","total_line","home_spread_odds","away_spread_odds",
                           "over_odds","under_odds") if c in final}}
 
-def feature_rows(team_games, schedule, raw_features, target_season, target_week):
+def feature_rows(team_games, schedule, raw_features, target_season, target_week, rate_weights=None):
     """Build week-frozen features; no games from the target week enter live features."""
     tg = team_games.sort_values(["team","season","week","gameday","game_id"]).copy()
     if tg.duplicated(["team","season","week"]).any():
         raise ValueError("Multiple team games in one season/week; review schedule")
     # Use all seasons for rolling continuity; separate short and long windows.
+    from data_contract import rolling_weights, upcoming_games
+    rate_weights = rate_weights or {}
+    def weights(frame, col):
+        if col in rate_weights:
+            w = frame[rate_weights[col]]
+        else:
+            w = rolling_weights(col, frame)
+        return w.where(frame[col].notna() & w.gt(0))
     states = []
     for window in (3, 8):
         for col in raw_features:
             name = f"w{window}_{col}"
-            tg[name] = tg.groupby("team")[col].transform(
-                lambda x: x.shift().rolling(window,min_periods=3).mean())
+            w = weights(tg,col)
+            roll = lambda x: x.shift().rolling(window,min_periods=3).sum()
+            tg[name] = (tg[col]*w).groupby(tg.team).transform(roll) / w.groupby(tg.team).transform(roll)
             states.append(name)
     tg["history_games"] = tg.groupby("team").cumcount()
     def attach(games, left, right):
@@ -152,12 +161,18 @@ def feature_rows(team_games, schedule, raw_features, target_season, target_week)
         r={"team":team,"history_games":len(g)}
         for w in (3,8):
             for c in raw_features:
-                v=g[c].tail(w)
-                r[f"w{w}_{c}"]=v.mean() if v.count()>=3 else np.nan
+                recent=g.tail(w)
+                v=recent[c]
+                ww=weights(recent,c)
+                r[f"w{w}_{c}"]=(v*ww).sum()/ww.sum() if ww.count()>=3 else np.nan
         rows.append(r)
     state=pd.DataFrame(rows,columns=["team","history_games"]+states)
-    live=attach(schedule.loc[(schedule.season==target_season)&(schedule.week==target_week)
-                             &schedule.home_score.isna()&schedule.away_score.isna()],state,state)
+    candidates=schedule.loc[(schedule.season==target_season)&(schedule.week==target_week)
+                             &schedule.home_score.isna()&schedule.away_score.isna()]
+    # Historical synthetic tests without kickoff fields retain their explicit fixtures.
+    if "gametime" in schedule:
+        candidates=upcoming_games(candidates)
+    live=attach(candidates,state,state)
     live=live.loc[live.home_history_games.ge(3)&live.away_history_games.ge(3)].copy()
     features=[f"{s}_{c}" for s in ("home","away") for c in states]+["week","rest_diff","neutral","spread_line","total_line"]
     return hist,live,features
@@ -254,6 +269,7 @@ def main():
     p.add_argument("--week",type=int,required=True)
     p.add_argument("--start-season",type=int,default=2014)
     p.add_argument("--output-dir",default="outputs/shadow_v2")
+    p.add_argument("--pbp-dir",type=Path,default=None,help="Validated team-game Parquet partitions; optional for baseline comparison")
     args=p.parse_args()
     configure_cache(Path(".nfl_cache"))
     stats,schedule=load_data(list(range(args.start_season,args.season+1)))
@@ -262,13 +278,27 @@ def main():
     today=datetime.now(ZoneInfo("America/Detroit")).date()
     checked,final,audit_report=audit(stats,schedule,today)
     tg=build_team_game_stats(checked,final)
-    hist,live,features=feature_rows(tg,schedule,RAW_FEATURES,args.season,args.week)
+    raw_features=list(RAW_FEATURES)
+    rate_weights={}
+    pbp=None
+    if args.pbp_dir is not None:
+        from pregame_pbp import join_play_features, rate_specs, add_adjusted_features
+        partitions=[args.pbp_dir/f"team_game_{year}.parquet" for year in range(args.start_season,args.season+1)]
+        pbp=pd.concat([pd.read_parquet(path) for path in partitions],ignore_index=True)
+        tg=join_play_features(tg,pbp)
+        rate_weights=rate_specs()
+        raw_features+=list(rate_weights)
+    hist,live,features=feature_rows(tg,schedule,raw_features,args.season,args.week,rate_weights)
+    if pbp is not None:
+        hist,live,adjusted=add_adjusted_features(hist,live,pbp)
+        features+=adjusted
     # Historical reruns cannot train on or evaluate games beyond the requested week.
     hist=hist.loc[(hist.season<args.season)|((hist.season==args.season)&(hist.week<args.week))]
     output=Path(args.output_dir)
     output.mkdir(parents=True,exist_ok=True)
     report={"audit":audit_report,"as_of":str(today),"season":args.season,"week":args.week,
             "historical_games":len(hist),"upcoming_games":len(live),
+            "feature_count":len(features),"pbp_features_enabled":pbp is not None,
             "limitations":["Historical closing lines are not timestamp-matched to live quotes.",
                            "No point-in-time injury, weather, QB availability or prop odds archive.",
                            "Source reconciliation is internal to nflverse; not independent box-score verification.",

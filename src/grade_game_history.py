@@ -283,39 +283,36 @@ def can_lock_week(board: pd.DataFrame) -> bool:
 
 
 def archive_board(board: pd.DataFrame, archive_dir: Path) -> Path | None:
+    """Lock each game at most once, only before verified kickoff."""
     if board.empty:
         return None
-
-    season = int(board.iloc[0]["season"])
-    week = int(board.iloc[0]["week"])
-    path = archive_dir / f"{season}_week_{week:02d}_game_bets.csv"
-    archive_dir.mkdir(parents=True, exist_ok=True)
-
-    if path.exists():
-        print(f"Game ledger already locked: {path}")
-        return path
-
-    if not can_lock_week(board):
-        print(
-            "Not locking current game board because at least one target-week "
-            "game already has a final score. This prevents hindsight leakage."
-        )
+    from data_contract import kickoff_utc
+    now = pd.Timestamp.now(tz="UTC")
+    if "gametime" not in board:
+        print("No verified kickoff times; refusing to lock game quotes")
         return None
-
-    locked = board.copy()
-    # Refuse to lock newly generated quotes with missing or past kickoff.
-    if "gametime" in locked.columns:
-        from data_contract import kickoff_utc
-        kick = kickoff_utc(locked)
-        if not kick.gt(pd.Timestamp.now(tz="UTC")).all():
-            print("Not locking: at least one kickoff is past or unknown")
-            return None
-    locked["locked_at_utc"] = datetime.now(timezone.utc).isoformat(
-        timespec="seconds"
-    )
-    locked.to_csv(path, index=False)
-    print(f"Locked forward game ledger: {path}")
-    return path
+    eligible = board.loc[kickoff_utc(board).gt(now) & board.home_score.isna() & board.away_score.isna()].copy()
+    if eligible.empty:
+        return None
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    last_path = None
+    for (season, week), rows in eligible.groupby(["season","week"]):
+        path = archive_dir / f"{int(season)}_week_{int(week):02d}_game_bets.csv"
+        prior = pd.read_csv(path) if path.exists() else pd.DataFrame()
+        if not prior.empty:
+            rows = rows.loc[~rows.game_id.isin(prior.game_id)].copy()
+        if rows.empty:
+            continue
+        rows["locked_at_utc"] = now.isoformat()
+        locked = pd.concat([prior,rows],ignore_index=True)
+        if locked.game_id.duplicated().any():
+            raise ValueError("Duplicate locked game ID")
+        temp=path.with_suffix(".tmp")
+        locked.to_csv(temp,index=False)
+        temp.replace(path)
+        last_path=path
+        print(f"Locked {len(rows)} new pregame rows: {path}")
+    return last_path
 
 
 def seasons_from_archives(archive_dir: Path) -> set[int]:

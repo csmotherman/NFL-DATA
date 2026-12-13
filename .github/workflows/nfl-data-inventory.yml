@@ -73,6 +73,12 @@ jobs:
           START: ${{ inputs.start || '2014' }}
           END: ${{ inputs.end || '2026' }}
         run: python src/football_adjusted_context.py --start "$START" --end "$END"
+      - name: Test sample-aware tactical contrasts
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_targeted.py' -v
+      - name: Evaluate targeted football component predictions
+        env:
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_targeted_research.py --end "$END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -85,4 +91,5 @@ jobs:
             reports/football_comparisons/
             reports/drive_audit/
             reports/football_adjusted/
+            reports/targeted_research/
           if-no-files-found: warn

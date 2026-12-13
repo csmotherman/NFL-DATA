@@ -4,6 +4,8 @@ on:
     branches: ['audit/full-data-catalog']
     paths:
       - 'src/qb_matchup_research.py'
+      - 'src/qb_availability_research.py'
+      - 'tests/test_qb_availability.py'
       - 'src/football_charting_drift.py'
       - 'tests/test_qb_and_charting.py'
       - '.github/workflows/nfl-personnel-charting.yml'
@@ -33,6 +35,10 @@ jobs:
         run: python src/football_charting_drift.py --end 2026
       - name: Evaluate QB identity and conditional forecasts
         run: python src/qb_matchup_research.py --end 2026
+      - name: Test timestamp-qualified personnel selection
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_qb_availability.py' -v
+      - name: Compare historical QB candidate coverage at 24h and 1h before kickoff
+        run: python src/qb_availability_research.py --end 2026
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -40,4 +46,5 @@ jobs:
           path: |
             reports/charting_drift/
             reports/qb_matchup_research/
+            reports/qb_availability/
           if-no-files-found: warn

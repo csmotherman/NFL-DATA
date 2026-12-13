@@ -2,8 +2,8 @@ name: NFL Betting V2 Shadow Audit
 on:
   pull_request:
     paths:
-      - 'src/betting_v2_shadow.py'
-      - 'tests/test_betting_v2_shadow.py'
+      - 'src/**'
+      - 'tests/**'
       - '.github/workflows/betting-v2-shadow.yml'
   workflow_dispatch:
     inputs:
@@ -20,7 +20,9 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
+    env:
+      NFL_SNAPSHOT_DIR: ${{ runner.temp }}/nfl-snapshot
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,12 +30,16 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - name: Shadow audit regression tests
-        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_betting_v2_shadow.py' -v
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Live-source reconciliation and walk-forward backtest
         env:
           SEASON: ${{ inputs.season || '2026' }}
           WEEK: ${{ inputs.week || '14' }}
         run: python src/betting_v2_shadow.py --season "$SEASON" --week "$WEEK"
+      - name: Play-by-play feature coverage
+        env:
+          SEASON: ${{ inputs.season || '2026' }}
+        run: python src/pbp_features.py --season "$SEASON" --output-dir outputs/shadow_v2/pbp
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,5 +1,7 @@
 name: NFL Betting V2 Shadow Audit
 on:
+  push:
+    branches: ['audit/betting-v2-point-in-time']
   pull_request:
     paths:
       - 'src/**'
@@ -52,6 +54,10 @@ jobs:
         run: |
           python src/betting_v2_shadow.py --season "$SEASON" --week "$WEEK" --pbp-dir .pbp_features --output-dir outputs/shadow_v2/enhanced
           cp .pbp_features/pbp_report.json outputs/shadow_v2/
+      - name: Independent scoreboard cross-check
+        env:
+          SEASON: ${{ inputs.season || '2026' }}
+        run: python src/independent_score_audit.py --season "$SEASON"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

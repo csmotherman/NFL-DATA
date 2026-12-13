@@ -26,6 +26,18 @@ WEIGHTS = (0., .25, .5, .75, 1.)
 MARKETS = {"spread": ("target_margin", "spread_line", "home_spread_odds", "away_spread_odds"),
            "total": ("target_total", "total_line", "over_odds", "under_odds")}
 
+FRANCHISE_ALIASES = {"STL":"LA", "SD":"LAC", "OAK":"LV"}
+
+def normalize_franchises(stats, schedule):
+    """Use stable franchise keys without rewriting the source game IDs."""
+    stats, schedule = stats.copy(), schedule.copy()
+    for frame, fields in ((stats, ("team","opponent_team")),
+                          (schedule, ("home_team","away_team"))):
+        for field in fields:
+            if field in frame:
+                frame[field] = frame[field].replace(FRANCHISE_ALIASES)
+    return stats, schedule
+
 def audit(stats, schedule, today):
     """Fail closed rather than silently replacing unknown stats with zero."""
     required = {"game_id", "season", "week", "team", "opponent_team", *CORE}
@@ -246,6 +258,7 @@ def main():
     configure_cache(Path(".nfl_cache"))
     stats,schedule=load_data(list(range(args.start_season,args.season+1)))
     schedule=normalize_schedule(schedule)
+    stats,schedule=normalize_franchises(stats,schedule)
     today=datetime.now(ZoneInfo("America/Detroit")).date()
     checked,final,audit_report=audit(stats,schedule,today)
     tg=build_team_game_stats(checked,final)

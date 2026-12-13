@@ -7,6 +7,11 @@ class InjuryWorkloadTests(unittest.TestCase):
         i=pd.DataFrame({"team":["A"]*3,"week":[1]*3,"gsis_id":["P","P","Q"],"date_modified":pd.to_datetime(["2025-09-01T12:00:00Z","2025-09-05T12:00:00Z","2025-09-01T12:00:00Z"],utc=True),"report_status":["OUT","QUESTIONABLE","DOUBTFUL"]})
         self.assertEqual(known_out(i,"A",1,pd.Timestamp("2025-09-04T12:00:00Z")),{"P"})
         self.assertEqual(known_out(i,"A",1,pd.Timestamp("2025-09-06T12:00:00Z")),set())
+    def test_arrow_backed_unknown_and_conflicting_statuses(self):
+        i=pd.DataFrame({"team":["A"]*4,"week":[1]*4,"gsis_id":["P","Q","Q","R"],"date_modified":pd.to_datetime(["2025-09-01T12:00:00Z"]*4,utc=True),"report_status":["OUT","OUT","QUESTIONABLE",None]})
+        i["gsis_id"]=i.gsis_id.astype("string[pyarrow]")
+        i["report_status"]=i.report_status.astype("string[pyarrow]")
+        self.assertEqual(known_out(i,"A",1,pd.Timestamp("2025-09-04T12:00:00Z")),{"P"})
     def test_redistribution_and_role_history(self):
         base=distribution(pd.Series({"P":80,"Q":20}),["P","Q"])
         removed=np.array([True,False,False])

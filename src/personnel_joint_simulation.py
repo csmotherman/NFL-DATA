@@ -110,10 +110,10 @@ def main():
     ql={(g,a):counts(v) for (g,a),v in qb.groupby(["game_id","team"],sort=False)}
     fl={g:v.sort_values("draw") for g,v in f.groupby("game_id",sort=False)}
     rank_rows=[];results=[];audits=[];saved=[]
-    for (year,week),games in s.loc[s.game_id.isin(fl)].groupby(["season","week"]):
-        cut=games.gameday.min();h=prior(l,year,week,cut)
+    for (year,week),games in s.loc[s.game_id.isin(fl)&s.season.ge(2025)].groupby(["season","week"]):
+        cut=games.gameday.min();h=prior(l,year,week,cut);h=h.loc[h.season.ge(year-1)]
         rh=pd.DataFrame(rank_rows,columns=["season","week","gameday","population","position","rank","share"])
-        if len(rh):rh=prior(rh,year,week,cut)
+        if len(rh):rh=prior(rh,year,week,cut);rh=rh.loc[rh.season.ge(year-1)]
         models={TARGET:Execution(prior(t,year,week,cut)),RUN:Execution(prior(r,year,week,cut))}
         ep=Pools(prior(e,year,week,cut))
         for match in games.itertuples(index=False):
@@ -157,7 +157,8 @@ def main():
                 variants={}
                 for name,arr in (("historical",base),("personnel",new)):
                     support,ex=simulate(as_long(ids,arr),team,opp,models,np.random.default_rng(seed+1),True)
-                    pid,points,short=scoring(support,ex,arr,team,opp,totals,ep,np.random.default_rng(seed+2))
+                    aligned={role:arr[role][:,[ids[role].index(pid) for pid in support[role]]] for role in ROLES}
+                    pid,points,short=scoring(support,ex,aligned,team,opp,totals,ep,np.random.default_rng(seed+2))
                     variants[name]=(pid,points)
                     audits.append(dict(season=int(year),game_id=key[0],team=team,variant=name,chart_status=status,new_candidates=len(new_players),unallocated_pass=float(w@short[:,0]),unallocated_run=float(w@short[:,1])))
                 if variants["historical"][0]!=variants["personnel"][0]:raise ValueError("Different support")
@@ -181,6 +182,11 @@ def main():
                             saved.append(pd.DataFrame(dict(game_id=key[0],team=team,actor_id=a,draw=np.arange(64),points=x,weight=w)))
         print("PERSONNEL_JOINT_WEEK",year,week,len(games),flush=True)
     x=pd.DataFrame(results);a=pd.DataFrame(audits);d=pd.concat(saved,ignore_index=True)
+    expected=direct.loc[direct.index.get_level_values("game_id").isin(x.game_id.unique())]
+    observed=x.loc[x.cohort.eq("direct")&x.variant.eq("historical")].set_index(KEY)
+    missing=expected.index.difference(observed.index)
+    print("PERSONNEL_JOINT_COHORT",json.dumps({"direct_expected":len(expected),"direct_matched":len(observed),"direct_missing":len(missing)}),flush=True)
+    if len(missing):expected.loc[missing].reset_index().to_csv(out/"missing_direct_candidates.csv",index=False)
     rows=[];rng=np.random.default_rng(42)
     for (year,pos,cohort),g in x.groupby(["season","position","cohort"]):
         p=g.pivot(index=KEY,columns="variant",values=["mae","crps"])

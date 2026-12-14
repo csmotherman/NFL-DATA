@@ -1,0 +1,60 @@
+name: NFL Joint PPR Audit
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/joint_ppr_audit.py'
+      - 'tests/test_joint_ppr_audit.py'
+      - '.github/workflows/nfl-joint-ppr-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Verify scoring and calibration contracts
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_joint_ppr_audit.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-touchdown-allocation
+          run-id: 49131512795
+          github-token: ${{ github.token }}
+          path: reports/td_allocation
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-script-execution
+          run-id: 49128800110
+          github-token: ${{ github.token }}
+          path: reports/script_execution
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-script-player
+          run-id: 49126826906
+          github-token: ${{ github.token }}
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-fantasy-matchup
+          run-id: 49134456864
+          github-token: ${{ github.token }}
+          path: reports/fantasy_matchup
+      - name: Audit joint scoring paths against direct PPR predictions
+        run: python src/joint_ppr_audit.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-joint-ppr-audit
+          path: reports/joint_ppr_audit/
+          if-no-files-found: warn

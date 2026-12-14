@@ -161,6 +161,9 @@ def rank_current(a,ngs,year,names):
     out=out.join(ratings(two,"yards")[["adjusted"]].rename(columns={"adjusted":"two_year_adjusted_yards"}))
     for penalty in (50.,200.):
         out=out.join(ratings(x,"yards",penalty)[["adjusted"]].rename(columns={"adjusted":"adjusted_penalty_"+str(int(penalty))}))
+    same_game=x.copy();same_game["offense"]=same_game.game_id+"_"+same_game.team
+    game_effect,_,_=fit_effects(same_game,"yards",player_penalty=100.,team_penalty=25.)
+    out["same_game_adjusted_yards"]=out.index.map(game_effect).astype(float)
     out=out.join(ngs_rates(ngs.loc[ngs.season.eq(year)]))
     out["team"]=x.groupby("player_id").team.agg(lambda v:",".join(sorted(v.unique())))
     out["name"]=out.index.map(names)
@@ -191,14 +194,35 @@ def main():
         except Exception as e:report["pfr_error"]=str(e)[:300]
         try:
             f=nfl.load_ftn_charting([year]).to_pandas()
-            report["ftn"]={"rows":len(f),"box_known":int(f.n_defense_box.notna().sum()) if "n_defense_box" in f else 0}
+            keys=["game_id","play_id"]
+            f=f.rename(columns={"nflverse_game_id":"game_id","nflverse_play_id":"play_id"})
+            if not set(keys+["n_defense_box"]).issubset(f):raise ValueError("Incomplete FTN join schema")
+            z=f[keys+["n_defense_box"]].copy();k=p[keys].copy()
+            for col in keys:
+                z[col]=z[col].astype("string").str.replace(r"\.0$","",regex=True);k[col]=k[col].astype("string").str.replace(r"\.0$","",regex=True)
+            duplicates=int(z.duplicated(keys,keep=False).sum());z=z.loc[z[keys].notna().all(axis=1)&~z.duplicated(keys,keep=False)]
+            j=k.merge(z,on=keys,how="left",validate="one_to_one",indicator=True)
+            report["ftn"]={"rows":len(f),"duplicate_key_rows":duplicates,"matched_rb_runs":int(j._merge.eq("both").sum()),"rb_runs_box_known":int(j.n_defense_box.notna().sum())}
         except Exception as e:report["ftn_error"]=str(e)[:300]
         coverage.append(report);print("RB_SOURCE",json.dumps(report),flush=True)
     x=pd.concat(plays,ignore_index=True)
     n=pd.concat(tracking,ignore_index=True) if tracking else pd.DataFrame(columns=KEY+["rush_attempts","rush_yards","expected_rush_yards","rush_yards_over_expected"])
     v,p=comparisons(x,n);r=rank_current(x,n,a.end,names)
+    pooled=[]
+    for (label,metric),g in p.groupby(["split","metric"]):
+        for cohort,h in (("all",g),("movers",g.loc[g.mover])):
+            for predictor in ("raw_old","raw_shrunk_old","adjusted_old"):
+                for outcome in ("raw_new","adjusted_new","ryoe_new") if metric=="yards" else ("raw_new","adjusted_new"):
+                    z=h[["year",predictor,outcome,"ngs_n_new"]].dropna(subset=[predictor,outcome]).copy()
+                    if outcome=="ryoe_new":z=z.loc[z.ngs_n_new.ge(50 if label=="half" else 80)]
+                    if len(z)<10:continue
+                    # Within-year rank centering avoids comparing scoring eras.
+                    ranks=z.groupby("year")[[predictor,outcome]].rank(pct=True)-.5
+                    pooled.append(dict(split=label,metric=metric,cohort=cohort,predictor=predictor,outcome=outcome,n=len(z),years=int(z.year.nunique()),rho=corr(ranks[predictor],ranks[outcome])))
+    pd.DataFrame(pooled).to_csv(out/"pooled_repeatability.csv",index=False)
+    print("RB_POOLED",json.dumps([v for v in pooled if v["metric"]=="yards"]),flush=True)
     x.to_parquet(out/"plays.parquet",index=False);n.to_parquet(out/"ngs_matched.parquet",index=False);p.to_parquet(out/"validation_pairs.parquet",index=False);v.to_csv(out/"repeatability.csv",index=False);r.to_csv(out/"rankings.csv",index=False)
-    (out/"report.json").write_text(json.dumps({"coverage":coverage,"limitations":["Joint regularized associations, not causal individual talent or isolated offensive line quality. Team-season effects absorb shared offense and scheme, opponent-season effects capture shared opposition. Player and team confounded, especially one dominant back. Fixed 100 carry-equivalent player penalty, 250 team/defense penalty, 20 context penalty; sensitivity 50/200, no tuning.","Run direction and gap are observed play labels, not necessarily intended assignments; no direct blocking grades or tracking per play. FTN and PFR schema audit only. NGS weekly qualifying rows, matched exact official rush attempts/yards with expected yards identity tolerance 1.1; missing not zero. PBP analytical designed rushes differ from official carries.","Separate half-season and next-season fits for retrospective repeatability, not forecasts of unseen carry outcomes. Movers defined single team in each slice, minimum 50/80 carries both periods. Outcome-side adjusted effects are retrospective estimates; common scheme and role selection confounding remains. Correlations descriptive, small mover samples; no composite or production rating. 2026 partial season, rank eligible 100 designed rushes."]},indent=2)+"\n")
+    (out/"report.json").write_text(json.dumps({"coverage":coverage,"limitations":["Joint regularized associations, not causal individual talent or isolated offensive line quality. Team-season effects absorb shared offense and scheme, opponent-season effects capture shared opposition. Player and team confounded, especially one dominant back. Fixed 100 carry-equivalent player penalty, 250 team/defense penalty, 20 context penalty; sensitivity 50/200 and same-team-game offense effect (penalty 25), no tuning.","Run direction and gap are observed play labels, not necessarily intended assignments; no direct blocking grades or tracking per play. FTN and PFR schema audit only. NGS weekly qualifying rows, matched exact official rush attempts/yards with expected yards identity tolerance 1.1; missing not zero. PBP analytical designed rushes differ from official carries.","Separate half-season and next-season fits for retrospective repeatability, not forecasts of unseen carry outcomes. Movers defined single team in each slice, minimum 50/80 carries both periods. Outcome-side adjusted effects are retrospective estimates; common scheme and role selection confounding remains. Correlations descriptive, small mover samples; no composite or production rating. 2026 partial season, rank eligible 100 designed rushes."]},indent=2)+"\n")
     print("RB_RANKINGS",r.loc[r.eligible].head(25).to_json(orient="records"),flush=True)
     print("RB_VALIDATION",v.loc[v.metric.eq("yards")&v.split.eq("next_year")&v.cohort.isin(["all","movers"])].to_json(orient="records"),flush=True)
 if __name__=="__main__":main()

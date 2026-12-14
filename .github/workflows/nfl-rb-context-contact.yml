@@ -1,0 +1,42 @@
+name: PRIME RB Context Contact Research
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/rb_context_contact.py'
+      - 'tests/test_rb_context_contact.py'
+      - '.github/workflows/nfl-rb-context-contact.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test exact source reconciliation
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_rb_context_contact.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-rb-talent
+          run-id: 49381750496
+          github-token: ${{ github.token }}
+          path: reports/rb_talent
+      - name: Evaluate box and contact metrics
+        run: python src/rb_context_contact.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-rb-context-contact
+          path: reports/rb_context_contact/
+          if-no-files-found: warn

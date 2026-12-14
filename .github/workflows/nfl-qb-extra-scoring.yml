@@ -1,0 +1,60 @@
+name: NFL QB Extra Scoring
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/qb_extra_scoring.py'
+      - 'tests/test_qb_extra_scoring.py'
+      - '.github/workflows/nfl-qb-extra-scoring.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test QB event allocation
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_qb_extra_scoring.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-touchdown-allocation
+          run-id: 49131512795
+          github-token: ${{ github.token }}
+          path: reports/td_allocation
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-script-execution
+          run-id: 49128800110
+          github-token: ${{ github.token }}
+          path: reports/script_execution
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-script-player
+          run-id: 49126826906
+          github-token: ${{ github.token }}
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-joint-ppr-audit
+          run-id: 49288626089
+          github-token: ${{ github.token }}
+          path: reports/joint_ppr_audit
+      - name: Evaluate QB missing scoring components
+        run: python src/qb_extra_scoring.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-qb-extra-scoring
+          path: reports/qb_extra_scoring/
+          if-no-files-found: warn

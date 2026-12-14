@@ -60,7 +60,7 @@ def contact_join(raw,players,box):
     if b.duplicated(key).any():raise ValueError("Duplicate official stats")
     a=a[key+["carries"]+CONTACT].merge(b,on=key,validate="one_to_one")
     for col in ["carries","official_carries","rushing_yards"]+CONTACT:a[col]=pd.to_numeric(a[col],errors="coerce")
-    good=a[CONTACT].notna().all(axis=1)&a.carries.eq(a.official_carries)&(a[CONTACT[0]]+a[CONTACT[1]]-a.rushing_yards).abs().le(1)&a[CONTACT[2]].between(0,a.carries)
+    good=a[CONTACT].notna().all(axis=1)&a.carries.eq(a.official_carries)&(a[CONTACT[0]]+a[CONTACT[1]]-a.rushing_yards).abs().le(1)&a[CONTACT[2]].ge(0)
     return a.loc[good].copy(),dict(official_carries=float(b.official_carries.sum()),matched_carries=float(a.loc[good,"carries"].sum()),matched_games=int(good.sum()),mapped_rows=len(a))
 
 def contact_rates(a):
@@ -78,6 +78,9 @@ def profile(p,n,c):
     g["ftn_team"]=effects(p,expanded,["offense","defense"])
     q=p.assign(off_game=p.game_id+"_"+p.team)
     g["ftn_same_game"]=effects(q,expanded,["off_game","defense"],env_penalty=25.)
+    g["heavy_box_share"]=p.assign(heavy=p.box.ge(8)).groupby("player_id").heavy.mean()
+    g["heavy_box_ypc"]=p.loc[p.box.ge(8)].groupby("player_id").yards.mean()
+    g["heavy_box_n"]=p.loc[p.box.ge(8)].groupby("player_id").yards.size()
     g["team"]=p.groupby("player_id").team.agg(lambda z:z.value_counts().index[0])
     g["team_n"]=p.groupby("player_id").team.nunique()
     return g.join(ngs_rates(n)).join(contact_rates(c))

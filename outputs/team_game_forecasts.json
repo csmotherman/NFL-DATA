@@ -2,7 +2,7 @@
   "schema_version": 1,
   "season": 2026,
   "week": 15,
-  "generated_at_utc": "2026-12-16T02:05:49+00:00",
+  "generated_at_utc": "2026-12-16T02:09:34+00:00",
   "method": "Independent team model (ridge + gradient boosting)",
   "training_games": 3311,
   "completed_current_season_games": 208,

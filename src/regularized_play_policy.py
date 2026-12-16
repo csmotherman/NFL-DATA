@@ -148,6 +148,21 @@ def record(q,p,target,low,high,task,name):
     r["segment"]=np.where(q.half.eq(2)&q.time_state.le(1),np.where(q.score_state.lt(4),"late_trailing",np.where(q.score_state.gt(4),"late_leading","late_tied")),"other")
     return r.groupby(["game_id","season","week","model","task","segment"],sort=False).agg(n=("loss","size"),loss_sum=("loss","sum"),secondary_sum=("secondary","sum"),correct_sum=("correct","sum")).reset_index()
 
+def team_calibration(q,p,task,name,low,high):
+    # Marginal calibration by actual offense and game-state group, not merely
+    # league-wide average loss; include action distributions and support.
+    frame=q[["team","opponent_team","season","week","half","score_state","time_state"]].copy()
+    target=TASKS[task][0]
+    frame["model"]=name;frame["task"]=task;frame["n"]=1
+    if task=="call":
+        for i,action in enumerate(["dropback","rush","punt","field_goal","kneel","spike"]):
+            frame["pred_"+action]=p[:,i];frame["actual_"+action]=q[target].eq(i).astype(float)
+    else:
+        frame["pred_mean"]=p@np.arange(low,high+1)
+        frame["actual_mean"]=q[target].astype(float)
+    keys=["team","opponent_team","season","week","half","score_state","time_state","model","task"]
+    return frame.groupby(keys,observed=True,sort=False).sum(numeric_only=True).reset_index()
+
 def fit_task(h,q,year,week,task):
     target,low,high,edges,extra=TASKS[task]
     if task!="call":h=h.loc[h.action.lt(2)];q=q.loc[q.action.lt(2)]
@@ -157,8 +172,11 @@ def fit_task(h,q,year,week,task):
     n=int(mapping.max()+1)
     shape=lift(h,q,target,low,high,mapping,extra)
     x,z,t=encode(h,q,task)
-    rows=[record(q,league_hist(h,q,target,low,high,extra),target,low,high,task,"hist_frozen")]
-    times=[]
+    rows=[];cal=[];times=[]
+    def save(name,p):
+        rows.append(record(q,p,target,low,high,task,name))
+        cal.append(team_calibration(q,p,task,name,low,high))
+    save("hist_frozen",league_hist(h,q,target,low,high,extra))
     w=recent_weight(h,year,week)
     for name,kind,scale,rec in LINEAR:
         start=time.perf_counter()
@@ -171,7 +189,7 @@ def fit_task(h,q,year,week,task):
             model=LogisticRegression(C=.3,solver="lbfgs",max_iter=200,tol=1e-4)
             model.fit(a,labels,sample_weight=w if rec else None)
         prob=probability_expand(model.predict_proba(b),model.classes_,n)
-        rows.append(record(q,prob[:,mapping]*shape,target,low,high,task,name))
+        save(name,prob[:,mapping]*shape)
         times.append(dict(model=name,task=task,season=int(year),week=int(week),seconds=time.perf_counter()-start,
                           iterations=int(model.n_iter_.max()),convergence_warnings=sum(issubclass(v.category,ConvergenceWarning) for v in ws)))
     # Trees for policy decisions only; comparable league and team variants.
@@ -183,9 +201,9 @@ def fit_task(h,q,year,week,task):
                 l2_regularization=10.,categorical_features=cat,early_stopping=False,random_state=42)
             model.fit(a,labels)
             prob=probability_expand(model.predict_proba(b),model.classes_,n)
-            rows.append(record(q,prob[:,mapping]*shape,target,low,high,task,name))
+            save(name,prob[:,mapping]*shape)
             times.append(dict(model=name,task=task,season=int(year),week=int(week),seconds=time.perf_counter()-start))
-    return pd.concat(rows,ignore_index=True),times
+    return pd.concat(rows,ignore_index=True),times,pd.concat(cal,ignore_index=True)
 
 def evaluate(p,s,out):
     p=p.copy();p["refit_week"]=((p.week-1)//4)*4+1
@@ -194,11 +212,12 @@ def evaluate(p,s,out):
         ids=release_history(s,year,week);h=p.loc[p.game_id.isin(ids)]
         if set(h.game_id)&set(q.game_id):raise ValueError("Future leakage")
         if not h.season.lt(year).where(h.season.ne(year),h.week.lt(week)).all():raise ValueError("Nonprior fold")
-        start=time.perf_counter();results=[]
+        start=time.perf_counter();results=[];cal=[]
         for task in TASKS:
-            a,t=fit_task(h,q,year,week,task);results.append(a);times.extend(t)
+            a,t,c=fit_task(h,q,year,week,task);results.append(a);times.extend(t);cal.append(c)
         v=pd.concat(results,ignore_index=True);frames.append(v)
         v.to_parquet(out/f"fold_{year}_{week:02d}.parquet",index=False)
+        pd.concat(cal,ignore_index=True).to_parquet(out/f"calibration_{year}_{week:02d}.parquet",index=False)
         print("REGULARIZED_POLICY_FOLD",json.dumps(dict(season=int(year),week=int(week),train=len(h),test=len(q),seconds=time.perf_counter()-start)),flush=True)
     return pd.concat(frames,ignore_index=True),times
 
@@ -245,6 +264,12 @@ def main():
     key=["game_id","season","week","model","task","segment"]
     if x.duplicated(key).any():raise ValueError("Duplicate scores")
     rows=summarize(x)
+    # Sum by team, season and actual urgency. Denominator retained; small
+    # counts are reported rather than interpreted as reliable identities.
+    cc=pd.concat([pd.read_parquet(f) for f in sorted(out.glob("calibration_*.parquet"))],ignore_index=True)
+    cc["urgency"]=np.where(cc.half.eq(2)&cc.time_state.le(1),np.where(cc.score_state.lt(4),"late_trailing",np.where(cc.score_state.gt(4),"late_leading","late_tied")),"other")
+    keys=["team","season","model","task","urgency"]
+    cc.drop(columns=["week","half","score_state","time_state"]).groupby(keys,observed=True).sum(numeric_only=True).reset_index().to_csv(out/"team_calibration.csv",index=False)
     pd.DataFrame(rows).to_csv(out/"comparisons.csv",index=False)
     pd.DataFrame(t).to_csv(out/"runtime.csv",index=False)
     x.to_parquet(out/"conditional_scores.parquet",index=False)

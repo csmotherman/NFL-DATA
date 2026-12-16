@@ -78,3 +78,14 @@ Code: src/chronology_audit.py. Workflow: .github/workflows/prime-chronology-audi
 - Synthetic tests cover postponed games, simultaneous kickoff, unavailable outcomes and invalid timestamps.
 - Gate remains open until CI results are verified. Confirm actual completion/publication timestamps and source revisions independently; do not label assumed delays point-in-time certification.
 - Next: build corrected state-space and rolling features on an explicit prediction cutoff and release ledger, rerun matched forward folds, then compare compact and wide models and freeze the Week 15 shadow forecast. No production changes.
+
+
+## Continuation: chronology gate results and event-time model
+Verified run: https://github.com/csmotherman/NFL-DATA/actions/runs/49702124746 (success).
+- Full schedule 4,383 games; existing regulation model panel 4,335 games.
+- For both scopes, potential earlier-week exposure counts at scheduled kickoff plus assumed release delays 0/4/6/24/48 hours: 0/0/0/0/3 games and pairs. At 48h: two games in 2024 and one in 2026; none shares a team with the implicated prior game.
+- Weekly and chronological final-score Elo features are identical across all 4,383 schedule games for 4, 6 and 24-hour delays.
+- Retrieved schedule parquet SHA256: 6a53913fe3206cd1a503904f0927ea23fa2bf98cb565e875d473913825c34c4d. Current vintage only.
+- The timestamp parser regression was corrected; all three unit tests and full audit passed. No evidence of scheduled cross-week exposure at <=24 hours **at scheduled kickoff**, not proof of actual finish/publication timestamps, historical source vintage, or every feature's availability. The audit used kickoff cutoffs; the new forecast experiment uses one hour before kickoff.
+
+Implemented src/chronological_model_research.py and .github/workflows/prime-chronological-model.yml. Six controlled point candidates: nominal-week baseline, release-gated weekly controls (6/24h), event-time Kalman/Elo and rolling score features (6/24/48h). Each has unconditional and conditional paired empirical residual distributions (12 variants total). All share panel scope, annual ridge folds and earlier OOS error histories; comparisons use margin+total CRPS, MAE, Brier, log loss, coverage and paired week bootstrap. Unit tests enforce strict cutoff, simultaneous kickoff, delay, order invariance and release-gated weekly behavior. Historical source availability remains assumed; current-year 2026 is exploratory. CI pending for expanded experiment; no results or deployment claim. Keep main unchanged.

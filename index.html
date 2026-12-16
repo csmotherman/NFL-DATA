@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="NFL betting picks, cover probabilities, model edges, player props and tracked results.">
-  <title>NFL Betting Model</title>
+  <meta name="description" content="PRIME NFL analytics: team efficiency, game projections, fantasy football and model research.">
+  <title>PRIME NFL | Football Analytics</title>
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="brand" href="#week" data-route="week">NFL BETTING MODEL</a>
+      <a class="brand" href="#dashboard" data-route="dashboard">PRIME <span class="brand-accent">NFL</span></a>
       <nav class="site-nav">
-        <button class="nav-link is-active" data-route="week">Games</button>
-        <button class="nav-link" data-route="stats">Teams</button>
-        <button class="nav-link" data-route="matchup">Compare</button>
+        <button class="nav-link is-active" data-route="dashboard">Overview</button>
+        <button class="nav-link" data-route="week">Games</button>
+        <button class="nav-link" data-route="stats">Team Ratings</button>
+        <button class="nav-link" data-route="matchup">Matchups</button>
         <button class="nav-link" data-route="fantasy">Fantasy</button>
+        <button class="nav-link" data-route="special">K / D/ST</button>
         <button class="nav-link" data-route="props">Player Props</button>
         <button class="nav-link" data-route="history">History</button>
         <button class="nav-link" data-route="model">Model</button>
@@ -25,7 +27,51 @@
   </header>
 
   <main class="container">
-    <section class="page is-active" id="page-week">
+    <section class="page is-active" id="page-dashboard">
+      <div class="dashboard-hero">
+        <div><p class="dashboard-kicker">PRIME NFL / ANALYTICS</p><h1>Understand the game.</h1><p>Team efficiency, matchup intelligence, weekly projections and transparent model validation.</p></div>
+        <div class="dashboard-snapshot"><span>Published game board</span><strong id="dashWeek">Loading…</strong><small id="dashBoardDate"></small><a href="#week" data-route="week">Open game board →</a></div>
+      </div>
+      <div id="dashHealth" class="dashboard-health" role="status" aria-live="polite">Checking published datasets…</div>
+      <div id="dashSummary" class="dashboard-summary" aria-live="polite"></div>
+      <div class="dashboard-columns">
+        <section class="dashboard-panel">
+          <div class="dashboard-panel-head"><div><p class="dashboard-kicker">TEAM INTELLIGENCE</p><h2>Efficiency leaders</h2></div><a href="#stats" data-route="stats">All teams →</a></div>
+          <p class="dashboard-muted">Opponent-adjusted EPA per play. Higher on offense, lower on defense.</p>
+          <div class="dashboard-leader-grid"><div><h3>Offense</h3><div id="dashOffense">Loading…</div></div><div><h3>Defense</h3><div id="dashDefense">Loading…</div></div></div>
+        </section>
+        <section class="dashboard-panel">
+          <div class="dashboard-panel-head"><div><p class="dashboard-kicker">FANTASY INTELLIGENCE</p><h2>Weekly K / D/ST</h2></div><a href="#special" data-route="special">All projections →</a></div>
+          <p id="dashSpecialMeta" class="dashboard-muted">Checking research snapshot…</p>
+          <div class="dashboard-leader-grid"><div><h3>Kickers</h3><div id="dashKickers">Loading…</div></div><div><h3>Defenses</h3><div id="dashDefenses">Loading…</div></div></div>
+        </section>
+      </div>
+      <section class="dashboard-panel dashboard-workspace">
+        <div class="dashboard-panel-head"><div><p class="dashboard-kicker">EXPLORE PRIME</p><h2>Research workspace</h2></div></div>
+        <div class="dashboard-tools">
+          <a href="#week" data-route="week"><strong>Game projections</strong><small>Published scores, market comparisons and QB scenarios</small><span>Explore →</span></a>
+          <a href="#matchup" data-route="matchup"><strong>Matchup center</strong><small>Compare passing and rushing efficiency against the opposing defense</small><span>Explore →</span></a>
+          <a href="#fantasy" data-route="fantasy"><strong>Fantasy leaderboard</strong><small>Historical opponent-adjusted PPR production, not weekly projections</small><span>Explore →</span></a>
+          <a href="#props" data-route="props"><strong>Player projections</strong><small>Published stat projections and available market comparisons</small><span>Explore →</span></a>
+          <a href="#history" data-route="history"><strong>Tracked results</strong><small>Separate forward records from retrospective backtests</small><span>Explore →</span></a>
+          <a href="#model" data-route="model"><strong>Model validation</strong><small>Holdout error, accuracy and evidence of model limitations</small><span>Explore →</span></a>
+        </div>
+      </section>
+      <section class="dashboard-panel dashboard-research"><div><p class="dashboard-kicker">IN DEVELOPMENT</p><h2>Next-generation research</h2><p class="dashboard-muted">Game-script simulation, personnel-adjusted PPR distributions and running-back talent ratings are under validation. They are not yet live product feeds.</p></div><a href="https://github.com/csmotherman/NFL-DATA/pull/6" target="_blank" rel="noopener noreferrer">Research branch ↗</a></section>
+    </section>
+
+    <section class="page" id="page-special">
+      <div class="page-header"><div><h1>Kicker &amp; D/ST projections</h1><p>Research-only team kicking and defense forecasts.</p></div><div class="week-label" id="specialWeekLabel">—</div></div>
+      <div class="notice" id="specialNotice" role="status">Loading research snapshot…</div>
+      <section class="content-section">
+        <div class="section-header"><div><h2>Weekly rankings</h2><p>Ranked by estimated fantasy points. Last-five-game context is descriptive.</p></div><div class="filters"><label class="filter"><span>Position</span><select id="specialPosition"><option value="kickers">Kicker</option><option value="defenses">D/ST</option></select></label><label class="filter"><span>Search</span><input id="specialSearch" type="search" placeholder="Player or team"></label></div></div>
+        <div id="specialCount" class="table-count"></div><div class="table-scroll"><table class="data-table"><thead id="specialHead"></thead><tbody id="specialBody"></tbody></table></div>
+        <div id="specialEmpty" class="empty-message" hidden>No matching projections.</div>
+      </section>
+      <section class="content-section"><div class="section-header"><div><h2>Historical accuracy</h2><p>Mean absolute fantasy point error. Lower is better; no guarantee of a matchup advantage.</p></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Season</th><th>Position</th><th>Model</th><th>Team-games</th><th>MAE</th></tr></thead><tbody id="specialAccuracy"></tbody></table></div></section>
+    </section>
+
+    <section class="page" id="page-week">
       <div class="page-header">
         <div>
           <h1>Game predictions</h1>
@@ -365,7 +411,7 @@
   </main>
 
   <footer class="footer">
-    <span>NFL Betting Model</span>
+    <span>PRIME NFL</span>
     <span id="refreshStamp"></span>
   </footer>
 

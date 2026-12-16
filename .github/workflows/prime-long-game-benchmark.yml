@@ -1,0 +1,41 @@
+name: PRIME long-history game benchmark
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/long_game_benchmark.py'
+      - 'tests/test_long_game_benchmark.py'
+      - '.github/workflows/prime-long-game-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_long_game_benchmark.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-hybrid-script
+          run-id: 49125266883
+          github-token: ${{ github.token }}
+          path: reports/hybrid_script
+      - name: Compare annual held-out forecasts and paired distributions
+        run: python src/long_game_benchmark.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: long-game-benchmark
+          path: reports/long_game_benchmark/
+          if-no-files-found: warn

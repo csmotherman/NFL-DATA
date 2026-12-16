@@ -138,3 +138,23 @@ All retrospective period winners' paired intervals against compact cross zero. F
 - Combined experiment implemented in src/combined_feature_tournament.py, workflow .github/workflows/prime-combined-feature-tournament.yml. Reuses pinned artifacts from both successful ablations and long benchmark; verifies game IDs/truth and records input hashes.
 - Seven compact feature combinations at ridge penalties 100, 300, 1000 (21 new point models) plus eight archived candidates. 58 fixed distribution variants, one prior-only selector, equal and shrunk prior-OOS CRPS convex pools of eight archived candidates. Pool mixes full paired score supports, not independently sampled margins/totals. Prior three OOS seasons only for fitted weights; half shrinkage to equal weights. Candidate families motivated by earlier results, so retrospective selection remains exploratory, even with chronological fits.
 - CI/results pending. Next: grade compact pools vs baseline and wider ensemble on common games, recency/decay and matchup increment tests, final-score calibration, historical simulation validation and frozen future forecasts. Main unchanged.
+
+
+## Continuation: combined results and recency/regularization controls
+Verified combined run https://github.com/csmotherman/NFL-DATA/actions/runs/49708546987 (success).
+Combined regulation CRPS (2017–24 n2111; 2025 n272; 2026 n208):
+| Variant | 2017–24 | 2025 | 2026 | Game-weighted all 2591 |
+|---|---:|---:|---:|---:|
+| Compact | 14.99687 | 14.69006 | 14.85812 | 14.95352 |
+| Yards + raw play EPA alpha1000 local | 14.95125 | 14.67248 | 14.85967 | 14.91463 |
+| Yards + raw play EPA alpha1000 | 14.95297 | 14.68697 | 14.84913 | 14.91671 |
+| Yards + adjusted explosives alpha1000 local | 14.95867 | 14.66656 | 14.91430 | 14.92444 |
+| Box efficiency alpha100 local | 15.03451 | 14.60672 | 14.84681 | 14.97453 |
+| First downs + situational alpha100 | 15.05274 | 14.67903 | 14.75558 | 14.98965 |
+| Equal pool | 14.97963 | 14.65169 | 14.81670 | 14.93212 |
+| Learned pool | 14.98005 | 14.65147 | 14.81649 | 14.93242 |
+| Prior selector | 14.99183 | 14.67248 | 14.85967 | 14.94770 |
+
+Top pooled historical candidate yards+EPA alpha1000 local improves compact by 0.2601% across the three periods; 2017–24 nominal paired interval [-.08345,-.00571], recent intervals cross zero. Four alpha1000 variants nominally improve 2017–24; no multiplicity correction. Equal vs learned pooling differs negligibly. Situational alpha100 improves 2026 CRPS but worsens 2017–24 and has worse 2026 Brier than compact. No confirmed champion or production promotion. All historical periods repeatedly examined.
+
+Implemented src/recency_research.py and .github/workflows/prime-recency-research.yml: six controls (compact/original yards+EPA at alpha100/300/1000), plus eleven weighting rules each applied to score-only, rich score+efficiency, and efficiency-only (39 point candidates, 78 distribution variants plus prior selector). Fixed 3/5/8/12/16-game windows; 3/5/8/12-game exponential half-lives, capped at 32 games/current+prior season; asymmetric offense/defense 3/8 and 8/3. Denominator weighting; strict shared earliest-week cutoff minus 7h (one-hour forecast plus six-hour assumed release); missing data remain unknown. Three-game score anchor and dynamic rating state fixed while replacing long scoring window. Reuse pinned source and prior forecast artifacts; exact regression checks for compact alpha100 and original rich alpha1000; direct comparisons vs compact alpha1000 isolate shrinkage vs information. New fixed8 differs from original mixed-cutoff rich inputs. CI pending; no results claim. No changes to main.

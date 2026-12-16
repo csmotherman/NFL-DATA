@@ -17,7 +17,7 @@ from team_play_policy_research import release_history
 N=128
 # Fixed state buckets are candidates, not assigned team tendencies.
 def state_keys(d,t,f,m,c,h):
-    d=np.asarray(d,dtype=np.int64)
+    d=np.asarray(d,dtype=np.int64);h=np.asarray(h,dtype=np.int64)
     db=np.digitize(t,[3,6,10,16])
     fb=np.digitize(f,[6,11,21,41,61,81,96])
     mb=np.digitize(m,[-14,-7,-3,0,1,4,8,15])
@@ -49,6 +49,10 @@ def add_marks(p,raw,s):
     chk=p.groupby(["game_id","half"])[["home_mark","away_mark"]].sum().reset_index().merge(before,on=["game_id","half"],validate="one_to_one").merge(truth,on=["game_id","half"],suffixes=("_before","_truth"),validate="one_to_one")
     for side in ("home","away"):
         if not (chk[side+"_mark"]+chk[side+"_before"]).eq(chk[side+"_truth"]).all():raise ValueError("Score marks fail reconciliation")
+    source=r.groupby("game_id")[["home_delta","away_delta"]].sum().sort_index()
+    allocated=chk.groupby("game_id")[["home_truth","away_truth"]].sum().sort_index()
+    if not source.index.equals(allocated.index):raise ValueError("Missing regulation ledger games")
+    np.testing.assert_array_equal(source.to_numpy(),allocated.to_numpy())
     p=p.merge(s[["game_id","home_team","away_team"]],on="game_id",validate="many_to_one")
     p=normalize_teams(p)
     if not (p.team.eq(p.home_team)|p.team.eq(p.away_team)).all():raise ValueError("Team alignment")
@@ -59,7 +63,7 @@ def add_marks(p,raw,s):
     prev=group[["half","team","fixed_drive"]].shift(1)
     start=~(p.half.eq(prev.half)&p.team.eq(prev.team)&p.fixed_drive.notna()&p.fixed_drive.eq(prev.fixed_drive))
     p["block"]=start.groupby(p.game_id).cumsum().astype(int)
-    nxt=group[["half","team","block","half_seconds_remaining","yardline_100","down","ydstogo","posteam_timeouts_remaining","defteam_timeouts_remaining"]].shift(-1)
+    nxt=p.groupby("game_id",sort=False)[["half","team","block","half_seconds_remaining","yardline_100","down","ydstogo","posteam_timeouts_remaining","defteam_timeouts_remaining"]].shift(-1)
     samehalf=p.half.eq(nxt.half)
     p["terminal"]=~p.block.eq(nxt.block)
     p["half_end"]=~samehalf
@@ -313,6 +317,7 @@ def main():
     for yr,g in p.groupby("season",sort=True):
         raw=nfl.load_pbp([int(yr)]).select(LEDGER_COLS).to_pandas()
         z,d,b,a=add_marks(g,raw,s);a["season"]=int(yr);audit.append(a);rows.append(z);drives.append(d);be.append(b)
+        (out/"source_progress.json").write_text(json.dumps(audit,indent=2)+"\n")
         print("DRIVE_TRANSITION_SOURCE",json.dumps(a),flush=True)
     p=pd.concat(rows,ignore_index=True);d=pd.concat(drives,ignore_index=True);before=pd.concat(be,ignore_index=True)
     d.to_parquet(out/"observed_drive_intervals.parquet",index=False)
@@ -325,7 +330,7 @@ def main():
     report=dict(source=audit,results=r,paths_per_start=N,sha256={str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in (src,schedule)},
       limitations=["Drive interval is consecutive eligible actions in same fixed drive, offense and half; interval ends at next eligible action or half end, not official drive time of possession. Points include conversion/return events before next eligible action, not solely offense production. Prestart scoring kept separately; exact regulation ledger allocation checked.",
       "Matched sampled historical starts (up to one per game/team/half), 128 paths per model. Actual starting state is conditional input, not pregame information. Four-week frozen prior-only training, assumed release delay, historical corrected source.",
-      "Whole-drive analog may have impossible elapsed time; report explicitly. Sequential engine jointly samples observed action, scoring and clock marks, clean transition arithmetic or observed displacement for exceptions, legal state bounds, timeout budget. Terminal events empirical, not explicit field goal/TD/penalty/return rules. No complete next-drive kickoff/field-position or player attribution.",
+      "Whole-drive analog may have impossible elapsed time; report explicitly. Sequential engine jointly samples observed action, scoring and clock marks, clean transition arithmetic or observed displacement for exceptions, legal state bounds, timeout budget. Terminal events empirical, not explicit field goal/TD/penalty/return rules. No complete next-drive kickoff/field-position or player attribution. Timeout budget updates are constrained, but timeout counts do not yet condition donor selection.",
       "Reject incompatible donor transitions, up to 24 draws per step and 64 steps; flag unresolved paths, require >=95% completion for matched start in all six variants. Coverage and rejection rates mandatory, potential selection bias. No forced points/clock repair. No production or prospective accuracy claims.",
       "Team and opponent conditional donor pools shrink toward league using fixed support-based weights; no manual team-specific probabilities. Bucket choices and prior windows are experimental. Analog and snap results do not establish full-game predictive accuracy."])
     (out/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")

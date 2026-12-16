@@ -12,8 +12,24 @@ from nfl_edge import (START_SEASON,configure_cache,load_data,normalize_schedule,
     build_historical_dataset,BlendRegressor,build_upcoming_features,matchup_metrics,infer_target_week)
 from data_contract import before_week
 
+def publish_existing(out):
+    """Use the already-produced independent predictions, without retraining."""
+    report=json.loads((out/"model_report.json").read_text())
+    g=pd.read_csv(out/"latest_predictions.csv")
+    season=int(report["current_season"]);week=int(report["target_week"])
+    if g.empty or g.game_id.duplicated().any() or not (g.season.eq(season)&g.week.eq(week)).all():raise ValueError("Inconsistent published prediction snapshot")
+    g["model_home_score"]=(g.independent_total+g.independent_home_margin)/2
+    g["model_away_score"]=(g.independent_total-g.independent_home_margin)/2
+    g["model_total"]=g.independent_total;g["model_home_margin"]=g.independent_home_margin
+    if not np.isfinite(g[["model_home_score","model_away_score"]]).all().all() or (g[["model_home_score","model_away_score"]]<0).any().any():raise ValueError("Invalid published scores")
+    fields=["game_id","season","week","gameday","gametime","home_team","away_team","model_home_score","model_away_score","model_home_margin","model_total"]
+    result=dict(schema_version=1,season=season,week=week,generated_at_utc=report["generated_at_utc"],method="Independent team model (ridge + gradient boosting)",training_games=report["historical_training_games_final_fit"],limitations="Prior-week completed games only; no injury, QB availability or weather adjustment. Expected scores, not simulated probabilities.",games=json.loads(g[[k for k in fields if k in g]].to_json(orient="records")))
+    tmp=out/"team_game_forecasts.json.tmp";tmp.write_text(json.dumps(result,indent=2,allow_nan=False)+"\n");tmp.replace(out/"team_game_forecasts.json")
+
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--season",type=int,required=True);p.add_argument("--week",type=int);p.add_argument("--output-dir",default="outputs");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--season",type=int);p.add_argument("--from-published",action="store_true");p.add_argument("--week",type=int);p.add_argument("--output-dir",default="outputs");a=p.parse_args()
+    if a.from_published:publish_existing(Path(a.output_dir));return
+    if a.season is None:p.error("--season is required unless --from-published is used")
     configure_cache(Path(".nfl_cache"))
     stats,schedules=load_data(list(range(START_SEASON,a.season+1)))
     schedules=normalize_schedule(schedules)

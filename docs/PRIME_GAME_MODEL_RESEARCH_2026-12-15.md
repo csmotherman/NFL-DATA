@@ -42,3 +42,39 @@ Do not promote 10,000-path regulation simulation as the default score predictor.
 5. Bridge calibrated score distributions to coherent path weights; validate half scores, snaps, player-stat conservation, and effective sample size.
 6. Rerun larger historical samples at 512/2,500/10k; measure both forecast quality and cost. Do not tune repeatedly on 2026 and call it untouched.
 7. Frozen shadow forecasts before kickoff, actual results graded once, with explicit promotion criteria.
+
+
+## Continuation: completed experiments and chronological audit
+
+### QB increment and final-score reference (verified run 49701129752)
+Final score, common market-available games (2025 n=272; 2026 n=208), combined margin+total CRPS:
+| Candidate | 2025 | 2026 |
+|---|---:|---:|
+| Team dynamic | 14.7693 | 14.9568 |
+| Previous QB | 14.7525 | 14.9957 |
+| Timestamp-qualified chart QB | 14.7630 | 15.0007 |
+| Actual dominant QB (oracle only) | 14.6485 | 14.8315 |
+| Historical market reference | 14.3562 | 14.3264 |
+
+Chart QB accuracy among available team-game charts: 485/544 in 2025, 355/388 in 2026. Neither deployable QB variant shows reliable improvement in combined CRPS over team dynamic; the chart delta intervals cross zero in both years. Previous-QB delta intervals also cross zero overall and are positive in the retrospective QB-change cohort in both years. No promotion. Market reference beats team dynamic on combined CRPS (paired week-bootstrap 95% intervals 2025 [-.664,-.172], 2026 [-.863,-.406]); quote timing remains unverified. Do not conflate final and regulation targets.
+
+### Whole-path CDF bridge (verified run 49701301131)
+Common regulation games (2025 n=272; 2026 n=194), combined CRPS:
+| Candidate | 2025 | 2026 |
+|---|---:|---:|
+| Direct champion | 14.7282 | 14.7999 |
+| CDF match, penalty 1 | 14.8879 | 14.9032 |
+| Original hybrid | 15.1204 | 15.2372 |
+| Raw simulator | 15.6308 | 15.6585 |
+
+CDF match improves on original hybrid in both periods (paired delta 95% intervals [-.425,-.036], [-.584,-.102]). Mean ESS 56.72/64 and 57.16/64, half-margin CRPS 5.542 and 5.265 (original 5.621 and 5.393). Remains behind direct forecasts, finite 64-path archive, no prospective proof. Keep as research candidate for larger-support experiments. The tested summary paths do not certify player-level conservation after reweighting.
+
+### Gate 1: chronological availability audit (implemented; CI not yet verified)
+Code: src/chronology_audit.py. Workflow: .github/workflows/prime-chronology-audit.yml.
+- Compare nominal earlier weeks against scheduled kickoff in UTC, with 0, 4, 6, 24 and 48-hour assumed delays.
+- Distinguish full schedule scope for Elo from the existing matched panel scope for weekly Kalman; count affected games, source-target pairs and shared-team exposure.
+- Preserve retrieved schedule snapshot and SHA256. This is a current source vintage, not a historical as-of snapshot.
+- Compare original weekly Elo features with delayed chronological Elo features; chronology also changes same-week updates so differences are not solely attributable to leakage.
+- Synthetic tests cover postponed games, simultaneous kickoff, unavailable outcomes and invalid timestamps.
+- Gate remains open until CI results are verified. Confirm actual completion/publication timestamps and source revisions independently; do not label assumed delays point-in-time certification.
+- Next: build corrected state-space and rolling features on an explicit prediction cutoff and release ledger, rerun matched forward folds, then compare compact and wide models and freeze the Week 15 shadow forecast. No production changes.

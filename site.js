@@ -31,7 +31,9 @@
     modelReport: {},
     propReport: {},
     propForward: {},
-    historyType: 'games'
+    historyType: 'games',
+    special: {},
+    specialLoading: true
   };
 
   const $ = (id) => document.getElementById(id);
@@ -1124,16 +1126,115 @@
     }).join('') : '<tr><td colspan="5">No player validation report available.</td></tr>';
   }
 
+
+  function specialValid() {
+    const v = state.special;
+    return v.schema_version === 1 && Number.isInteger(v.week) && Number.isInteger(v.season) &&
+      Array.isArray(v.kickers) && Array.isArray(v.defenses) && Array.isArray(v.backtest) &&
+      v.kickers.length > 0 && v.defenses.length > 0 &&
+      v.kickers.concat(v.defenses).every(r => r.team && r.opponent && num(r.projection) !== null);
+  }
+
+  function dateET() {
+    return new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+  }
+
+  function specialLabel() {
+    if (!specialValid()) return 'Research snapshot unavailable';
+    const v = state.special;
+    return v.season + ' · Week ' + v.week + ' · As of ' + v.as_of;
+  }
+
+  function specialRanked(kind) {
+    if (!specialValid()) return [];
+    return state.special[kind].slice().sort((a,b) => num(b.projection)-num(a.projection) || String(a.team).localeCompare(String(b.team)));
+  }
+
+  function dashboardLeaders(id, rows, label, metric, formatter) {
+    $(id).innerHTML = rows.length ? rows.slice(0,5).map((r,i) =>
+      '<div class="dashboard-leader"><span class="dashboard-rank">' + (i+1) + '</span><div>' + esc(label(r)) +
+      '</div><strong>' + esc(formatter(r[metric])) + '</strong></div>'
+    ).join('') : '<p class="dashboard-muted">No published data available.</p>';
+  }
+
+  function renderDashboard() {
+    const board=state.board, teams=state.teamStats, fantasy=state.fantasy;
+    const snapshots=Array.from(new Set(board.map(r=>String(r.season)+' · Week '+String(r.week))));
+    $('dashWeek').textContent=snapshots.length===1?snapshots[0]:snapshots.length?'Mixed-week snapshot':'Unavailable';
+    const timestamps=board.map(r=>r.snapshot_at_utc).filter(Boolean).sort();
+    const last=timestamps[timestamps.length-1];
+    $('dashBoardDate').textContent=last?'Board snapshot: '+last:'No board timestamp published.';
+    const dates=board.map(r=>r.gameday).filter(Boolean).sort();
+    const maxDate=dates[dates.length-1];
+    const today=dateET();
+    const research= specialValid();
+    const messages=[];
+    if (!board.length) messages.push('Game board unavailable.');
+    else if (maxDate && maxDate < today) messages.push('Game board dates have passed; do not treat this as the current week.');
+    if (research && !snapshots.includes(state.special.season+' · Week '+state.special.week)) messages.push('Research projections and the published game board cover different weeks.');
+    if (!teams.length) messages.push('Team ratings unavailable.');
+    if (!fantasy.length) messages.push('Historical fantasy leaderboard unavailable.');
+    if (!research && !state.specialLoading) messages.push('K / D/ST snapshot unavailable.');
+    $('dashHealth').textContent=messages.length?messages.join(' '):'Published data snapshots loaded. Dates and model limitations are shown on each page.';
+    $('dashHealth').classList.toggle('is-warning',messages.length>0);
+    const model=state.modelReport.independent_model||{};
+    $('dashSummary').innerHTML=summaryCard('Published games',board.length?board.length:'—','Board rows, not live fixtures')+
+      summaryCard('Team ratings',teams.length?new Set(teams.map(r=>r.team)).size:'—','Published team dataset')+
+      summaryCard('Fantasy players',fantasy.length?new Set(fantasy.map(r=>r.player_id)).size:'—','Historical PPR leaderboard')+
+      summaryCard('Winner accuracy',pct(model.winner_accuracy,1),'Holdout '+(state.modelReport.holdout_season||'unavailable'));
+    const rank=(k,dir)=>teams.filter(r=>num(r[k])!==null).slice().sort((a,b)=>dir*(num(a[k])-num(b[k])));
+    dashboardLeaders('dashOffense',rank('adj_off_epa_per_play',-1),r=>r.team,'adj_off_epa_per_play',v=>signed(v,3));
+    dashboardLeaders('dashDefense',rank('adj_def_epa_per_play_allowed',1),r=>r.team,'adj_def_epa_per_play_allowed',v=>signed(v,3));
+    $('dashSpecialMeta').textContent=state.specialLoading?'Checking research snapshot…':specialLabel()+' · Frozen research, not a live feed';
+    dashboardLeaders('dashKickers',specialRanked('kickers'),r=>(r.kicker_player_name||r.team)+' · '+r.team,'projection',v=>fmt(v,2));
+    dashboardLeaders('dashDefenses',specialRanked('defenses'),r=>r.team,'projection',v=>fmt(v,2));
+  }
+
+  function renderSpecial() {
+    const v=state.special, kind=$('specialPosition').value;
+    $('specialWeekLabel').textContent=specialValid()?specialLabel():'—';
+    $('specialNotice').textContent=state.specialLoading?'Loading research snapshot…':specialValid()?
+      'Frozen research snapshot. '+v.scoring+' '+v.limitations:
+      'No valid research snapshot is available. No estimates are substituted.';
+    if(specialValid() && /^https:\/\/github\.com\/csmotherman\/NFL-DATA\/actions\/runs\/\d+$/.test(v.source_run||'')){
+      const a=document.createElement('a');a.href=v.source_run;a.target='_blank';a.rel='noopener noreferrer';a.textContent=' View source backtest ↗';$('specialNotice').appendChild(a);
+    }
+    const query=$('specialSearch').value.trim().toLowerCase();
+    const kick=kind==='kickers';
+    const rows=specialRanked(kind).map((r,i)=>({...r,rank:i+1})).filter(r=>[r.team,r.opponent,kick?r.kicker_player_name:''].join(' ').toLowerCase().includes(query));
+    const cols=kick?['Rank','Team kicker (last observed)','Team','Matchup','Projection','Last 5 team K PPG','Last 5 FG attempts/game']:
+      ['Rank','Defense','Matchup','Projection','Last 5 sacks/game','Opponent sacks allowed/game','Opponent giveaways/game','Opponent PPG'];
+    $('specialHead').innerHTML='<tr>'+cols.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr>';
+    $('specialBody').innerHTML=rows.map(r=>{
+      const matchup=(Number(r.home)===1?'vs ':'@ ')+r.opponent;
+      const cells=kick?[r.rank,r.kicker_player_name||'Unverified',r.team,matchup,fmt(r.projection,2),fmt(r.own_kpts_5),fmt(r.own_fga_5)]:
+        [r.rank,r.team,matchup,fmt(r.projection,2),fmt(r.own_opp_sacks_5),fmt(r.opp_sacks_5),
+        num(r.opp_ints_5)===null||num(r.opp_fum_5)===null?'—':fmt(num(r.opp_ints_5)+num(r.opp_fum_5)),fmt(r.opp_pf_5)];
+      return '<tr>'+cells.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>';
+    }).join('');
+    $('specialCount').textContent=rows.length+' of '+specialRanked(kind).length+' projections';
+    $('specialEmpty').hidden=rows.length>0||state.specialLoading;
+    $('specialAccuracy').innerHTML=specialValid()?v.backtest.map(r=>'<tr>'+[r.season,r.target==='kpts'?'Kicker':'D/ST',r.variant,r.n,fmt(r.mae,2)].map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="5">No backtest data available.</td></tr>';
+  }
+
+  async function loadSpecial() {
+    state.special=await fetchJson('outputs/research/week15_special_teams.json');
+    state.specialLoading=false;
+    renderSpecial();renderDashboard();
+  }
+
   function setRoute(route) {
-    const valid = ['week', 'stats', 'matchup', 'fantasy', 'props', 'history', 'model'];
-    if (!valid.includes(route)) route = 'week';
+    const valid = ['dashboard', 'week', 'stats', 'matchup', 'fantasy', 'special', 'props', 'history', 'model'];
+    if (!valid.includes(route)) route = 'dashboard';
 
     document.querySelectorAll('.page').forEach((page) => {
       page.classList.toggle('is-active', page.id === 'page-' + route);
     });
 
     document.querySelectorAll('[data-route]').forEach((button) => {
-      button.classList.toggle('is-active', button.getAttribute('data-route') === route);
+      const active = button.getAttribute('data-route') === route;
+      button.classList.toggle('is-active', active);
+      if (button.closest('.site-nav')) { if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); }
     });
 
     if (window.location.hash !== '#' + route) {
@@ -1227,6 +1328,8 @@
       });
     });
 
+    $('specialPosition').addEventListener('change', renderSpecial);
+    $('specialSearch').addEventListener('input', renderSpecial);
     $('weekFilter').addEventListener('change', renderUpcoming);
     $('statsSearch').addEventListener('input', renderStats);
     $('fantasyPosition').addEventListener('change', renderFantasy);
@@ -1322,6 +1425,7 @@
     state.propReport = propReport;
     state.propForward = propForward;
 
+    renderDashboard();
     renderWeekSummary();
     renderGameCards({});
     fetchJson('outputs/qb_matchups.json').then(renderGameCards).catch(() => {});
@@ -1348,12 +1452,16 @@
       ? 'Data refresh: ' + String(generatedAt).replace('T', ' ').replace('+00:00', ' UTC').replace('Z', ' UTC')
       : '';
 
-    $('loadState').classList.add('ok');
-    $('loadState').textContent = 'Updated';
+    const ready = board.length && teamStats.length;
+    $('loadState').classList.toggle('ok', Boolean(ready));
+    $('loadState').classList.toggle('error', !ready);
+    $('loadState').textContent = ready ? 'Snapshots loaded' : 'Partial data';
+    loadSpecial().catch(error=>{ console.error(error); state.specialLoading=false; renderSpecial(); renderDashboard(); });
   }
 
   bindEvents();
-  setRoute((window.location.hash || '#week').slice(1));
+  setRoute((window.location.hash || '#dashboard').slice(1));
+  window.addEventListener('hashchange', () => setRoute((window.location.hash || '#dashboard').slice(1)));
 
   load().catch((error) => {
     console.error(error);

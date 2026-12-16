@@ -2,10 +2,9 @@
   "schema_version": 1,
   "season": 2026,
   "week": 15,
-  "generated_at_utc": "2026-12-16T02:09:34+00:00",
+  "generated_at_utc": "2026-12-16T02:12:21Z",
   "method": "Independent team model (ridge + gradient boosting)",
   "training_games": 3311,
-  "completed_current_season_games": 208,
   "limitations": "Prior-week completed games only; no injury, QB availability or weather adjustment. Expected scores, not simulated probabilities.",
   "games": [
     {
@@ -19,13 +18,7 @@
       "model_home_score": 18.5909797493,
       "model_away_score": 28.7452279393,
       "model_home_margin": -10.15424819,
-      "model_total": 47.3362076886,
-      "home_pass_matchup": -1.2700014958,
-      "away_pass_matchup": 3.2085482988,
-      "home_run_matchup": -0.8614066245,
-      "away_run_matchup": 2.6707567563,
-      "home_proj_plays": 60.1875,
-      "away_proj_plays": 62.625
+      "model_total": 47.3362076886
     },
     {
       "game_id": "2026_15_SEA_PHI",
@@ -38,13 +31,7 @@
       "model_home_score": 16.2814815605,
       "model_away_score": 24.2458485941,
       "model_home_margin": -7.9643670336,
-      "model_total": 40.5273301546,
-      "home_pass_matchup": -3.0398250484,
-      "away_pass_matchup": 1.4201198888,
-      "home_run_matchup": -0.6878250148,
-      "away_run_matchup": 1.4456706766,
-      "home_proj_plays": 57.875,
-      "away_proj_plays": 64.5625
+      "model_total": 40.5273301546
     },
     {
       "game_id": "2026_15_CHI_BUF",
@@ -57,13 +44,7 @@
       "model_home_score": 26.9111727074,
       "model_away_score": 20.6533857409,
       "model_home_margin": 6.2577869665,
-      "model_total": 47.5645584483,
-      "home_pass_matchup": -0.7786137964,
-      "away_pass_matchup": -0.8974933409,
-      "home_run_matchup": 1.5113277178,
-      "away_run_matchup": -0.25536033,
-      "home_proj_plays": 64.5625,
-      "away_proj_plays": 60.5
+      "model_total": 47.5645584483
     },
     {
       "game_id": "2026_15_CIN_CAR",
@@ -76,13 +57,7 @@
       "model_home_score": 23.8810571166,
       "model_away_score": 27.0306191702,
       "model_home_margin": -3.1495620536,
-      "model_total": 50.9116762868,
-      "home_pass_matchup": -0.2930076025,
-      "away_pass_matchup": 2.382236919,
-      "home_run_matchup": 3.2137417089,
-      "away_run_matchup": -0.6580857387,
-      "home_proj_plays": 62.375,
-      "away_proj_plays": 62.5625
+      "model_total": 50.9116762868
     },
     {
       "game_id": "2026_15_MIA_GB",
@@ -95,13 +70,7 @@
       "model_home_score": 25.9780446849,
       "model_away_score": 19.7595733904,
       "model_home_margin": 6.2184712945,
-      "model_total": 45.7376180753,
-      "home_pass_matchup": 2.1132136216,
-      "away_pass_matchup": -1.2447859104,
-      "home_run_matchup": -1.4058391141,
-      "away_run_matchup": -1.8215898402,
-      "home_proj_plays": 60.375,
-      "away_proj_plays": 63.375
+      "model_total": 45.7376180753
     },
     {
       "game_id": "2026_15_JAX_HOU",
@@ -114,13 +83,7 @@
       "model_home_score": 21.8505190442,
       "model_away_score": 22.9025982059,
       "model_home_margin": -1.0520791618,
-      "model_total": 44.7531172501,
-      "home_pass_matchup": -0.772011872,
-      "away_pass_matchup": 0.2698444743,
-      "home_run_matchup": -2.4254630328,
-      "away_run_matchup": 1.6233178048,
-      "home_proj_plays": 62.5,
-      "away_proj_plays": 61.9375
+      "model_total": 44.7531172501
     },
     {
       "game_id": "2026_15_CLE_NYG",
@@ -133,13 +96,7 @@
       "model_home_score": 20.548580073,
       "model_away_score": 22.6524255775,
       "model_home_margin": -2.1038455045,
-      "model_total": 43.2010056506,
-      "home_pass_matchup": -0.4745786085,
-      "away_pass_matchup": 0.50687137,
-      "home_run_matchup": -0.6408161953,
-      "away_run_matchup": -0.4611095069,
-      "home_proj_plays": 61.6875,
-      "away_proj_plays": 63.3125
+      "model_total": 43.2010056506
     },
     {
       "game_id": "2026_15_BAL_PIT",
@@ -152,13 +109,7 @@
       "model_home_score": 24.095284239,
       "model_away_score": 16.7060660204,
       "model_home_margin": 7.3892182186,
-      "model_total": 40.8013502594,
-      "home_pass_matchup": 0.2614032527,
-      "away_pass_matchup": -1.3171942895,
-      "home_run_matchup": -0.7592840243,
-      "away_run_matchup": -2.6437013051,
-      "home_proj_plays": 62.375,
-      "away_proj_plays": 60.4375
+      "model_total": 40.8013502594
     },
     {
       "game_id": "2026_15_NO_TB",
@@ -171,13 +122,7 @@
       "model_home_score": 25.6859834166,
       "model_away_score": 16.9002671167,
       "model_home_margin": 8.7857162999,
-      "model_total": 42.5862505333,
-      "home_pass_matchup": -0.3056981177,
-      "away_pass_matchup": -1.2379806408,
-      "home_run_matchup": 0.4289365967,
-      "away_run_matchup": -0.1197132125,
-      "home_proj_plays": 65.5,
-      "away_proj_plays": 61.5
+      "model_total": 42.5862505333
     },
     {
       "game_id": "2026_15_IND_TEN",
@@ -190,13 +135,7 @@
       "model_home_score": 23.5839224478,
       "model_away_score": 22.8783517891,
       "model_home_margin": 0.7055706587,
-      "model_total": 46.4622742369,
-      "home_pass_matchup": -0.1935991426,
-      "away_pass_matchup": -0.1659759707,
-      "home_run_matchup": 0.0221027507,
-      "away_run_matchup": 1.4956388564,
-      "home_proj_plays": 59.625,
-      "away_proj_plays": 63.8125
+      "model_total": 46.4622742369
     },
     {
       "game_id": "2026_15_ATL_WAS",
@@ -209,13 +148,7 @@
       "model_home_score": 25.3053283317,
       "model_away_score": 16.8591272206,
       "model_home_margin": 8.4462011111,
-      "model_total": 42.1644555523,
-      "home_pass_matchup": 1.0169646769,
-      "away_pass_matchup": -1.7503670981,
-      "home_run_matchup": 0.6290149873,
-      "away_run_matchup": 0.1367144167,
-      "home_proj_plays": 61.625,
-      "away_proj_plays": 62.0625
+      "model_total": 42.1644555523
     },
     {
       "game_id": "2026_15_NYJ_ARI",
@@ -228,13 +161,7 @@
       "model_home_score": 20.7678958169,
       "model_away_score": 23.2425164593,
       "model_home_margin": -2.4746206424,
-      "model_total": 44.0104122762,
-      "home_pass_matchup": -0.2368623044,
-      "away_pass_matchup": 1.09465575,
-      "home_run_matchup": 0.9555691405,
-      "away_run_matchup": 0.2031142332,
-      "home_proj_plays": 61.6875,
-      "away_proj_plays": 61.9375
+      "model_total": 44.0104122762
     },
     {
       "game_id": "2026_15_DAL_LA",
@@ -247,13 +174,7 @@
       "model_home_score": 24.0246474552,
       "model_away_score": 20.9724704663,
       "model_home_margin": 3.0521769889,
-      "model_total": 44.9971179214,
-      "home_pass_matchup": 0.649127435,
-      "away_pass_matchup": 0.3166178961,
-      "home_run_matchup": 2.7880784094,
-      "away_run_matchup": -1.1498411032,
-      "home_proj_plays": 62.9375,
-      "away_proj_plays": 62.5
+      "model_total": 44.9971179214
     },
     {
       "game_id": "2026_15_DEN_LV",
@@ -266,13 +187,7 @@
       "model_home_score": 18.0399903344,
       "model_away_score": 24.7584512052,
       "model_home_margin": -6.7184608708,
-      "model_total": 42.7984415396,
-      "home_pass_matchup": -0.4893392714,
-      "away_pass_matchup": 1.7595500315,
-      "home_run_matchup": -2.4708560812,
-      "away_run_matchup": 1.7797916138,
-      "home_proj_plays": 62.9375,
-      "away_proj_plays": 63.0
+      "model_total": 42.7984415396
     },
     {
       "game_id": "2026_15_DET_MIN",
@@ -285,13 +200,7 @@
       "model_home_score": 18.3186753419,
       "model_away_score": 22.3320266362,
       "model_home_margin": -4.0133512943,
-      "model_total": 40.6507019781,
-      "home_pass_matchup": -1.0355933297,
-      "away_pass_matchup": 0.2259843775,
-      "home_run_matchup": -1.3004023237,
-      "away_run_matchup": 0.2378536511,
-      "home_proj_plays": 60.4375,
-      "away_proj_plays": 62.625
+      "model_total": 40.6507019781
     },
     {
       "game_id": "2026_15_NE_KC",
@@ -304,13 +213,7 @@
       "model_home_score": 25.7562365489,
       "model_away_score": 19.6447675493,
       "model_home_margin": 6.1114689996,
-      "model_total": 45.4010040982,
-      "home_pass_matchup": 1.7918292295,
-      "away_pass_matchup": -1.5140393822,
-      "home_run_matchup": -1.2665717801,
-      "away_run_matchup": -0.2137640928,
-      "home_proj_plays": 62.8125,
-      "away_proj_plays": 59.9375
+      "model_total": 45.4010040982
     }
   ]
 }

@@ -1,8 +1,8 @@
 """Advanced forecasting tournament, using the audited 2010–26 panel.
 Fixed candidates inspired by state-space, regularization, nonlinear learning,
 analog forecasting and CRPS stacking. No random CV or current-year tuning.
-Regulation and final-game targets evaluated separately; closing market reference
-is diagnostic only, never a predictor. Research only.
+Regulation target; final-game and closing-market diagnostics are separate.
+Research only.
 """
 from pathlib import Path
 import json,time
@@ -76,7 +76,9 @@ def point_candidates(d,base):
     for year in range(2013,2027):
         tr=d.loc[d.season.lt(year)];te=d.loc[d.season.eq(year)]
         if len(tr)<500 or te.empty:continue
-        models={"kalman":te[["kal_home","kal_away"]].to_numpy(float)}
+        models={"kalman":np.maximum(0,te[["kal_home","kal_away"]].to_numpy(float)),
+                "kalman_slow":np.maximum(0,te[["kal_home_slow","kal_away_slow"]].to_numpy(float)),
+                "kalman_fast":np.maximum(0,te[["kal_home_fast","kal_away_fast"]].to_numpy(float))}
         for name,(cols,fac) in factories.items():
             t=time.perf_counter();models[name]=fit(tr,te,cols,fac)
             timings.append(dict(year=year,model=name,seconds=time.perf_counter()-t,train=len(tr)))

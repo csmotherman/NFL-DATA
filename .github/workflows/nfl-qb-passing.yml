@@ -1,0 +1,54 @@
+name: NFL QB Passing Execution
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/qb_passing_execution.py'
+      - 'tests/test_qb_passing_execution.py'
+      - '.github/workflows/nfl-qb-passing.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test QB passing consistency
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_qb_passing_execution.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-personnel-charting-research
+          run-id: 49075932073
+          github-token: ${{ github.token }}
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-script-player
+          run-id: 49126826906
+          github-token: ${{ github.token }}
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-qb-workload
+          run-id: 49130974510
+          github-token: ${{ github.token }}
+          path: reports/qb_workload
+      - name: Evaluate separate workload and execution effects
+        run: python src/qb_passing_execution.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-qb-passing
+          path: reports/qb_passing/
+          if-no-files-found: warn

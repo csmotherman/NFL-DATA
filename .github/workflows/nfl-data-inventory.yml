@@ -1,0 +1,110 @@
+name: NFL Data Inventory
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/data_inventory.py'
+      - 'src/data_join_audit.py'
+      - 'src/football_*.py'
+      - '!src/football_boxscore_audit.py'
+      - '!src/football_count_semantics.py'
+      - 'tests/test_football_*.py'
+      - '!tests/test_football_boxscore.py'
+      - '!tests/test_football_count_semantics.py'
+      - 'tests/test_data_inventory.py'
+      - 'requirements.txt'
+      - '.github/workflows/nfl-data-inventory.yml'
+  workflow_dispatch:
+    inputs:
+      start:
+        description: First PBP season
+        default: '2014'
+      end:
+        description: Last PBP season
+        default: '2026'
+permissions:
+  contents: read
+concurrency:
+  group: nfl-data-inventory-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Inventory regression tests
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_data_inventory.py' -v
+      - name: Profile full source schemas and historical availability
+        env:
+          START: ${{ inputs.start || '2014' }}
+          END: ${{ inputs.end || '2026' }}
+        run: python src/data_inventory.py --start "$START" --end "$END"
+      - name: Cross-source key and applicable-play coverage audit
+        run: python src/data_join_audit.py --years 2022 2023 2024 2025 2026
+      - name: Football fact contract tests
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_facts.py' -v
+      - name: Build historical team and player fact tables
+        env:
+          START: ${{ inputs.start || '2014' }}
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_facts.py --start "$START" --end "$END"
+      - name: Measure chronological stability and future-game associations
+        env:
+          START: ${{ inputs.start || '2014' }}
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_research.py --start "$START" --end "$END"
+      - name: Test pace and context definitions
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_context.py' -v
+      - name: Research opponent, pace and quarterback context
+        env:
+          START: ${{ inputs.start || '2014' }}
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_context_research.py --start "$START" --end "$END"
+      - name: Test matched-sample feature comparisons
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_feature_comparison.py' -v
+      - name: Audit structural missingness and charting value semantics
+        env:
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_field_semantics.py --end "$END"
+      - name: Compare feature families on chronological game folds
+        env:
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_feature_comparison.py --end "$END"
+      - name: Test scoring and adjusted rating contracts
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_foundation.py' -v
+      - name: Audit drive records and scoring events
+        env:
+          START: ${{ inputs.start || '2014' }}
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_drive_audit.py --start "$START" --end "$END"
+      - name: Build opponent-adjusted tactical research profiles
+        env:
+          START: ${{ inputs.start || '2014' }}
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_adjusted_context.py --start "$START" --end "$END"
+      - name: Test sample-aware tactical contrasts
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_football_targeted.py' -v
+      - name: Evaluate targeted football component predictions
+        env:
+          END: ${{ inputs.end || '2026' }}
+        run: python src/football_targeted_research.py --end "$END"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-data-inventory
+          path: |
+            reports/data_inventory/
+            reports/football_facts/
+            reports/football_research/
+            reports/football_context/
+            reports/football_comparisons/
+            reports/drive_audit/
+            reports/football_adjusted/
+            reports/targeted_research/
+          if-no-files-found: warn

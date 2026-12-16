@@ -1,0 +1,45 @@
+name: NFL Drive Outcome Research
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/drive_outcome_research.py'
+      - 'src/drive_residual_research.py'
+      - 'tests/test_drive_residual_research.py'
+      - 'src/football_drive_audit.py'
+      - 'src/data_join_audit.py'
+      - 'tests/test_drive_outcome_research.py'
+      - '.github/workflows/nfl-drive-outcomes.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nfl-drive-outcomes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test conditional probability calculations
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_drive_outcome_research.py' -v
+      - name: Evaluate drive-start profiles and prior-season outcome estimates
+        run: python src/drive_outcome_research.py --start 2014 --end 2026
+      - name: Test context-preserving team residuals
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_drive_residual_research.py' -v
+      - name: Compare weekly drive probability estimates and calibration
+        run: python src/drive_residual_research.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-drive-outcome-research
+          path: |
+            reports/drive_outcome_research/
+            reports/drive_residual_research/
+          if-no-files-found: warn

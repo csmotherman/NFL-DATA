@@ -1,0 +1,41 @@
+name: NFL Directional Matchup Research
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/directional_matchup_research.py'
+      - 'src/tactical_matchup_research.py'
+      - 'src/play_matchup_research.py'
+      - 'src/data_join_audit.py'
+      - 'tests/test_directional_matchup.py'
+      - '.github/workflows/nfl-directional-matchup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nfl-directional-matchup-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test directional matchup contracts
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_directional_matchup.py' -v
+      - name: Compare directional outcome distributions and conditional team-game EPA
+        run: python src/directional_matchup_research.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-directional-matchup-research
+          path: reports/directional_matchup/
+          if-no-files-found: warn

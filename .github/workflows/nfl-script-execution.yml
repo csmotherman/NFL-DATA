@@ -1,0 +1,42 @@
+name: NFL Script Player Execution
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/script_player_execution.py'
+      - 'tests/test_script_player_execution.py'
+      - '.github/workflows/nfl-script-execution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test opportunity and player stat conservation
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_script_player_execution.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-script-player
+          run-id: 49126826906
+          github-token: ${{ github.token }}
+          path: reports
+      - name: Evaluate player execution on archived game scripts
+        run: python src/script_player_execution.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-script-execution
+          path: reports/script_execution/
+          if-no-files-found: warn

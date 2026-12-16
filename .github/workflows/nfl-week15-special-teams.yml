@@ -1,0 +1,29 @@
+name: NFL Week 15 Special Teams Fantasy
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/week15_special_teams.py'
+      - '.github/workflows/nfl-week15-special-teams.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/week15_special_teams.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nfl-week15-special-teams
+          path: reports/week15_special_teams/

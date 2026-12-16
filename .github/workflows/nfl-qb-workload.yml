@@ -1,0 +1,48 @@
+name: NFL QB Workload Scenarios
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/qb_workload_scenarios.py'
+      - 'tests/test_qb_workload_scenarios.py'
+      - '.github/workflows/nfl-qb-workload.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test QB workload conservation
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_qb_workload_scenarios.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-personnel-charting-research
+          run-id: 49075932073
+          github-token: ${{ github.token }}
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-script-player
+          run-id: 49126826906
+          github-token: ${{ github.token }}
+          path: reports
+      - name: Evaluate point-in-time QB scenarios
+        run: python src/qb_workload_scenarios.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-qb-workload
+          path: reports/qb_workload/
+          if-no-files-found: warn

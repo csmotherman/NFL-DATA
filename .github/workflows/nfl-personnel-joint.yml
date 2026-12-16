@@ -1,0 +1,60 @@
+name: NFL Personnel Joint Simulation
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/personnel_joint_simulation.py'
+      - 'tests/test_personnel_joint_simulation.py'
+      - '.github/workflows/nfl-personnel-joint.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test opportunity conservation and scoring
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_personnel_joint_simulation.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-touchdown-allocation
+          run-id: 49131512795
+          github-token: ${{ github.token }}
+          path: reports/td_allocation
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-script-player
+          run-id: 49126826906
+          github-token: ${{ github.token }}
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-qb-workload
+          run-id: 49130974510
+          github-token: ${{ github.token }}
+          path: reports/qb_workload
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-fantasy-matchup
+          run-id: 49134456864
+          github-token: ${{ github.token }}
+          path: reports/fantasy_matchup
+      - name: Evaluate integrated personnel-aware player paths
+        run: python src/personnel_joint_simulation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-personnel-joint
+          path: reports/personnel_joint/
+          if-no-files-found: warn

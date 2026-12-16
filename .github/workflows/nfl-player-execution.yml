@@ -1,0 +1,40 @@
+name: NFL Player Execution Research
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/player_execution_research.py'
+      - 'tests/test_player_execution.py'
+      - 'src/play_matchup_research.py'
+      - 'src/tactical_matchup_research.py'
+      - '.github/workflows/nfl-player-execution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nfl-player-execution-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test historical player execution inputs
+        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_player_execution.py' -v
+      - name: Evaluate conditional player execution histories
+        run: python src/player_execution_research.py --end 2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-player-execution
+          path: reports/player_execution/
+          if-no-files-found: warn

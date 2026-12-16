@@ -33,7 +33,9 @@
     propForward: {},
     historyType: 'games',
     teamForecast: {},
-    teamForecastLoading: true
+    teamForecastLoading: true,
+    portraits: {},
+    qbReport: {}
   };
 
   const $ = (id) => document.getElementById(id);
@@ -1183,6 +1185,33 @@
       Array.isArray(v.games) && v.games.length && v.games.every(g=>g.home_team && g.away_team && g.game_id && g.gameday && num(g.model_home_score)!==null && num(g.model_away_score)!==null));
   }
 
+
+  const TEAM_BRANDS = {ARI:['Cardinals','ari'],ATL:['Falcons','atl'],BAL:['Ravens','bal'],BUF:['Bills','buf'],CAR:['Panthers','car'],CHI:['Bears','chi'],CIN:['Bengals','cin'],CLE:['Browns','cle'],DAL:['Cowboys','dal'],DEN:['Broncos','den'],DET:['Lions','det'],GB:['Packers','gb'],HOU:['Texans','hou'],IND:['Colts','ind'],JAX:['Jaguars','jax'],KC:['Chiefs','kc'],LA:['Rams','lar'],LAR:['Rams','lar'],LAC:['Chargers','lac'],LV:['Raiders','lv'],MIA:['Dolphins','mia'],MIN:['Vikings','min'],NE:['Patriots','ne'],NO:['Saints','no'],NYG:['Giants','nyg'],NYJ:['Jets','nyj'],PHI:['Eagles','phi'],PIT:['Steelers','pit'],SEA:['Seahawks','sea'],SF:['49ers','sf'],TB:['Buccaneers','tb'],TEN:['Titans','ten'],WAS:['Commanders','wsh']};
+  function teamLogo(team){
+    const brand=TEAM_BRANDS[team];
+    return brand?'<span class="team-logo"><img class="sports-image" loading="lazy" width="44" height="44" alt="" src="https://a.espncdn.com/i/teamlogos/nfl/500/'+brand[1]+'.png"><span class="image-fallback" hidden>'+esc(team)+'</span></span>':'<span class="team-logo">'+esc(team)+'</span>';
+  }
+  function safePortrait(value){
+    try {const u=new URL(value);return u.protocol==='https:'&&['a.espncdn.com','cdn.espn.com','static.www.nfl.com','static.nfl.com','www.nfl.com','resources.nfl.com'].includes(u.hostname)?u.href:'';} catch(e){return '';}
+  }
+  function portraitFor(team,row){
+    const p=state.portraits;
+    if(!p||p.schema_version!==1||Number(p.season)!==Number(row.season)||Number(p.week)!==Number(row.week))return null;
+    const q=p.teams?.[team];
+    return Array.isArray(q)&&q.length&&q[0].name?q[0]:null;
+  }
+  function headshot(q){
+    const url=q&&safePortrait(q.headshot_url);
+    return url?'<span class="qb-portrait"><img class="sports-image" loading="lazy" width="64" height="48" src="'+esc(url)+'" alt="'+esc(q.name)+'"><span class="image-fallback" hidden>QB</span></span>':'';
+  }
+  function teamIdentity(team,row,scenario){
+    const q=portraitFor(team,row);
+    // Do not assign a headshot to a differently named conditional QB.
+    const matched=q&&(!scenario||scenario.name===q.name)?q:null;
+    const name=scenario?.name||matched?.name;
+    return '<div class="game-team-identity">'+teamLogo(team)+'<div class="game-team-name"><strong>'+esc(TEAM_BRANDS[team]?.[0]||team)+'</strong><small>'+esc(team)+(name?' · '+esc(name)+' (QB candidate)':'')+'</small></div>'+headshot(matched)+'</div>';
+  }
+
   function renderDashboardGames() {
     const v=state.teamForecast;
     const fresh=teamForecastValid();
@@ -1206,8 +1235,8 @@
       const matchup=(a,d,key)=>{const x=num(a?.['adj_off_epa_per_'+key]),y=num(d?.['adj_def_epa_per_'+key+'_allowed']);return x===null||y===null?'—':signed(x,3)+' / '+signed(y,3);};
       const away=state.teamStats.find(t=>t.team===row.away_team),home=state.teamStats.find(t=>t.team===row.home_team);
       return '<article class="game-card"><div class="game-card-top"><span>'+esc(dateLabel(row.gameday)+' '+(row.gametime||''))+'</span><span>'+esc(isFinal(row)?'Final':past?'Archived projection':fresh?'Team forecast':'Legacy projection')+'</span></div>'+
-        '<div class="game-card-team"><strong>'+esc(row.away_team)+'</strong><b>'+esc(isFinal(row)?row.away_score:fmt(as,1))+'</b></div>'+
-        '<div class="game-card-team"><strong>'+esc(row.home_team)+'</strong><b>'+esc(isFinal(row)?row.home_score:fmt(hs,1))+'</b></div>'+
+        '<div class="game-card-team">'+teamIdentity(row.away_team,row)+'<b>'+esc(isFinal(row)?row.away_score:fmt(as,1))+'</b></div>'+
+        '<div class="game-card-team">'+teamIdentity(row.home_team,row)+'<b>'+esc(isFinal(row)?row.home_score:fmt(hs,1))+'</b></div>'+
         '<div class="game-card-market"><div><small>Projected margin</small><strong>'+esc(winner)+'</strong></div><div><small>Projected total</small><strong>'+esc(fmt(hs===null||as===null?null:hs+as,1))+'</strong></div></div>'+
         '<div class="dashboard-matchup-rates"><small>Published adjusted EPA · offense / opposing defense allowed</small>'+
         '<div><span>'+esc(row.away_team)+' pass</span><b>'+esc(matchup(away,home,'pass'))+'</b></div><div><span>'+esc(row.home_team)+' pass</span><b>'+esc(matchup(home,away,'pass'))+'</b></div>'+
@@ -1314,6 +1343,7 @@
   }
 
   function bindEvents() {
+    document.addEventListener('error',event=>{const img=event.target;if(img instanceof HTMLImageElement&&img.classList.contains('sports-image')){img.hidden=true;const fallback=img.nextElementSibling;if(fallback)fallback.hidden=false;}},true);
     document.addEventListener('click', (event) => {
       const compare = event.target.closest('[data-compare-away]');
       if(compare){const a=$('matchupTeamA'),b=$('matchupTeamB'); const away=compare.dataset.compareAway,home=compare.dataset.compareHome; if(Array.from(a.options).some(o=>o.value===away)&&Array.from(b.options).some(o=>o.value===home)){a.value=away;b.value=home;a.dispatchEvent(new Event('change'));} setRoute('matchup');return;}
@@ -1372,8 +1402,8 @@
       };
       const scenarios = q && q.scenarios || [];
       return '<article class="game-card"><div class="game-card-top"><span>'+esc(dateLabel(row.gameday))+' '+esc(row.gametime||'')+'</span><span>'+esc(label)+'</span></div>'+
-        '<div class="game-card-team"><div><strong>'+esc(row.away_team)+'</strong><small>'+esc(qbLabel('away'))+'</small></div><b>'+esc(final?row.away_score:primary?fmt(primary.away_score,1):awayScore)+'</b></div>'+
-        '<div class="game-card-team"><div><strong>'+esc(row.home_team)+'</strong><small>'+esc(qbLabel('home'))+'</small></div><b>'+esc(final?row.home_score:primary?fmt(primary.home_score,1):homeScore)+'</b></div>'+
+        '<div class="game-card-team">'+teamIdentity(row.away_team,row,q?.away?.[0])+'<b>'+esc(final?row.away_score:primary?fmt(primary.away_score,1):awayScore)+'</b></div>'+
+        '<div class="game-card-team">'+teamIdentity(row.home_team,row,q?.home?.[0])+'<b>'+esc(final?row.home_score:primary?fmt(primary.home_score,1):homeScore)+'</b></div>'+
         '<div class="game-card-market"><div><small>Market spread</small><strong>'+esc(marketSpread(row))+'</strong></div><div><small>Market total</small><strong>'+esc(fmt(row.total_line,1))+'</strong></div><div><small>Model total</small><strong>'+esc(fmt(primary?primary.total:total,1))+'</strong></div></div>'+
         '<details class="game-card-details"><summary>Matchup details</summary><p>Team-model margin: '+esc(signed(margin,1))+' (home). QB scenarios are conditional research projections, not confirmed starters or validated betting picks.</p>'+
         (primary ? '<div class="qb-scenarios">'+scenarios.map(x=>'<div><small>'+esc(x.away_qb)+' vs '+esc(x.home_qb)+'</small><strong>'+esc(row.away_team)+' '+esc(fmt(x.away_score,1))+' – '+esc(fmt(x.home_score,1))+' '+esc(row.home_team)+'</strong><small>Total '+esc(fmt(x.total,1))+'</small></div>').join('')+'</div>' : '<p>No verified depth-chart QB scenario is available for this game.</p>')+
@@ -1426,7 +1456,7 @@
     renderDashboard();
     renderWeekSummary();
     renderGameCards({});
-    fetchJson('outputs/qb_matchups.json').then(renderGameCards).catch(() => {});
+    fetchJson('outputs/qb_matchups.json').then(report=>{state.qbReport=report;renderGameCards(report);}).catch(() => {});
     renderUpcoming();
     renderCompleted();
     renderStats();
@@ -1461,6 +1491,7 @@
   setRoute((window.location.hash || '#dashboard').slice(1));
   window.addEventListener('hashchange', () => setRoute((window.location.hash || '#dashboard').slice(1)));
 
+  fetchJson('outputs/qb_portraits.json').then(p=>{state.portraits=p||{};renderDashboardGames();renderGameCards(state.qbReport);}).catch(()=>{});
   loadTeamForecast().catch(error=>{ console.error(error); state.teamForecastLoading=false; state.teamForecast={}; renderDashboard(); });
   load().catch((error) => {
     console.error(error);

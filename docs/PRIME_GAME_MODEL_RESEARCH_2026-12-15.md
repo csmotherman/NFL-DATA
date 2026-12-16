@@ -158,3 +158,24 @@ Combined regulation CRPS (2017–24 n2111; 2025 n272; 2026 n208):
 Top pooled historical candidate yards+EPA alpha1000 local improves compact by 0.2601% across the three periods; 2017–24 nominal paired interval [-.08345,-.00571], recent intervals cross zero. Four alpha1000 variants nominally improve 2017–24; no multiplicity correction. Equal vs learned pooling differs negligibly. Situational alpha100 improves 2026 CRPS but worsens 2017–24 and has worse 2026 Brier than compact. No confirmed champion or production promotion. All historical periods repeatedly examined.
 
 Implemented src/recency_research.py and .github/workflows/prime-recency-research.yml: six controls (compact/original yards+EPA at alpha100/300/1000), plus eleven weighting rules each applied to score-only, rich score+efficiency, and efficiency-only (39 point candidates, 78 distribution variants plus prior selector). Fixed 3/5/8/12/16-game windows; 3/5/8/12-game exponential half-lives, capped at 32 games/current+prior season; asymmetric offense/defense 3/8 and 8/3. Denominator weighting; strict shared earliest-week cutoff minus 7h (one-hour forecast plus six-hour assumed release); missing data remain unknown. Three-game score anchor and dynamic rating state fixed while replacing long scoring window. Reuse pinned source and prior forecast artifacts; exact regression checks for compact alpha100 and original rich alpha1000; direct comparisons vs compact alpha1000 isolate shrinkage vs information. New fixed8 differs from original mixed-cutoff rich inputs. CI pending; no results claim. No changes to main.
+
+
+## Continuation: recency results and matchup interactions
+Verified recency run https://github.com/csmotherman/NFL-DATA/actions/runs/49711189109 (success; all tests, pinned-input downloads and exact point forecast regression checks passed).
+Combined regulation CRPS (2017–24 n2111; 2025 n272; 2026 n208):
+| Variant | 2017–24 | 2025 | 2026 | All 2591 weighted |
+|---|---:|---:|---:|---:|
+| Compact alpha100 | 14.99687 | 14.69006 | 14.85812 | 14.95352 |
+| Compact alpha300 | 14.98565 | 14.69709 | 14.85823 | 14.94513 |
+| Compact alpha1000 | 14.97749 | 14.71082 | 14.87165 | 14.94100 |
+| Original rich alpha1000 local | 14.95125 | 14.67248 | 14.85967 | 14.91463 |
+| Rich half3 local | 14.94916 | 14.66752 | 14.83431 | 14.91038 |
+| Rich half3 | 14.94921 | 14.68010 | 14.82495 | 14.91098 |
+| Rich off3 def8 local | 14.95326 | 14.66328 | 14.82237 | 14.91231 |
+| Efficiency fixed5 local | 14.96723 | 14.63685 | 14.88017 | 14.92555 |
+| Efficiency half12 | 14.97149 | 14.70503 | 14.80018 | 14.92977 |
+| Prior selector | 14.97036 | 14.67248 | 14.85967 | 14.93020 |
+
+Rich half3 local retrospectively leads across 2591 games, 0.2885% improvement against original compact, 0.2050% vs equally regularized compact, but improves previous rich local only ~0.0285%. Nominal 2017–24 paired 95% CI vs original compact [-.08931,-.00435], vs equally regularized compact [-.07059,.01178]. No candidate significantly improves strong compact in any evaluation period. 2026 rich half3 local Brier .49197 vs original compact .48652, so score-distribution gains do not imply better winner probabilities. No multiplicity correction or untouched holdout; retain compact, rich half3 and asymmetric challengers, no definitive selection.
+
+Implemented src/matchup_interactions.py and .github/workflows/prime-matchup-interactions.yml. Five feature designs (efficiency, style, situational, full, recent efficiency), each with exactly matched additive main effects and three interaction-specific penalties (1000, 3000, 10000); 20 point candidates plus four archived controls, 48 distribution variants and prior-only selector. Products match each offense with opposing defense allowed; training-only median imputation and scaling; independent shrinkage of interaction block while main ridge alpha fixed at 1000. Direct within-design paired comparisons separately for conditional/unconditional residual support; archived original-rich and recent-rich exact point regression checks. Pinned artifacts, no new source-vintage claims. Style is broad pass-rate proxy, not actual coverage or scheme data; interactions cannot establish causal exploitation. CI pending. Next prioritize final-score/OT and frozen prospective forecasts over marginal retrospective tuning. Main unchanged.

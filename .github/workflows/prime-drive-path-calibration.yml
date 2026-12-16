@@ -1,0 +1,52 @@
+name: PRIME full drive path calibration
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/drive_path_calibration.py'
+      - '.github/workflows/prime-drive-path-calibration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/drive_path_calibration.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: drive-transition-recovered
+          run-id: 49925177442
+          github-token: ${{ github.token }}
+          path: reports/drive_transition_research
+      - uses: actions/download-artifact@v4
+        with:
+          name: clock-feasible-drive
+          run-id: 49925665407
+          github-token: ${{ github.token }}
+          path: reports/clock_feasible_drive
+      - uses: actions/download-artifact@v4
+        with:
+          name: feature-family-ablation
+          run-id: 49702785971
+          github-token: ${{ github.token }}
+          path: reports/feature_family_ablation
+      - run: python src/drive_path_calibration.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: drive-path-calibration
+          path: reports/drive_path_calibration/
+          if-no-files-found: warn

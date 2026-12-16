@@ -1,0 +1,521 @@
+{
+  "schema_version": 1,
+  "season": 2026,
+  "week": 15,
+  "generated_at_utc": "2026-12-16T02:08:09.031440+00:00",
+  "source": "nflverse weekly roster, depth chart and player ID crosswalk",
+  "teams": {
+    "ARI": [
+      {
+        "id": "00-0041561",
+        "name": "Carson Beck",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/yvybqpgnezk75h9rpobv",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0039577",
+        "name": "Kedon Slovis",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/nm8a2s0az2xryr4l2aho",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "ATL": [
+      {
+        "id": "00-0027973",
+        "name": "Andy Dalton",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sfsneh0bn46e2kwve7sr",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0041194",
+        "name": "Jack Strand",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/oadw9h9otuauaiv1vxvz",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "BAL": [
+      {
+        "id": "00-0033119",
+        "name": "Jacoby Brissett",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/hcfyuh47s3um8k7gwq7z",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0040981",
+        "name": "Joe Fagnano",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/p8uqfsnpx153mn3gjtd3",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "BUF": [
+      {
+        "id": "00-0034857",
+        "name": "Josh Allen",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/ynrhq9iv30ysjpwmrfdv",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0034577",
+        "name": "Kyle Allen",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/vyvlij4jmnf2vuegexfc",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "CAR": [
+      {
+        "id": "00-0039150",
+        "name": "Bryce Young",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/vcvhmxvxw2a3armle0af",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0038102",
+        "name": "Kenny Pickett",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/gw6lyiuevyuspfkglnmj",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "CHI": [
+      {
+        "id": "00-0039918",
+        "name": "Caleb Williams",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/h4qs11kutwiw7whekmyt",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0038416",
+        "name": "Tyson Bagent",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/shhpyhrz7zl8s2t3jy0l",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "CIN": [
+      {
+        "id": "00-0036442",
+        "name": "Joe Burrow",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/gnnvcgui1cijybukk2w7",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0026158",
+        "name": "Joe Flacco",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/dre1d2f2d6dxqohzn5l2",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "CLE": [
+      {
+        "id": "00-0040668",
+        "name": "Shedeur Sanders",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/joe08hz6to2madpko8zl",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0040704",
+        "name": "Dillon Gabriel",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/szpyvusef9jvoctbnkbk",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "DAL": [
+      {
+        "id": "00-0033077",
+        "name": "Dak Prescott",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/yvscmqq1qki8zfsemmcd",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0037077",
+        "name": "Sam Howell",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sx77bippywnl0dx6m8q9",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "DEN": [
+      {
+        "id": "00-0039732",
+        "name": "Bo Nix",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/zvo9xatffmqn9lnukpgk",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0035264",
+        "name": "Jarrett Stidham",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/uzdn86skeienyyqxyiuw",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "DET": [
+      {
+        "id": "00-0033106",
+        "name": "Jared Goff",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/kaicbot8qhzrvddilbtp",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0033949",
+        "name": "Joshua Dobbs",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/ncp2use4rj3s9jgfppep",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "GB": [
+      {
+        "id": "00-0036264",
+        "name": "Jordan Love",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/thz8stjkbjwddxqnozi5",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0028118",
+        "name": "Tyrod Taylor",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/whpztm9akd7yefplp37r",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "HOU": [
+      {
+        "id": "00-0039163",
+        "name": "C.J. Stroud",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/tt4zrtxlhifaljhj0rn7",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0036898",
+        "name": "Davis Mills",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/tqp08nwo3jmhbu7al0ey",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "IND": [
+      {
+        "id": "00-0039164",
+        "name": "Anthony Richardson Sr.",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/wrddeyklfcgk9qybgofq",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0040206",
+        "name": "Riley Leonard",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/z6ecset4vk5h9gtr7z0a",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "JAX": [
+      {
+        "id": "00-0036971",
+        "name": "Trevor Lawrence",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/k9uzdernqkx7oquy7dkg",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0040234",
+        "name": "Quinn Ewers",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/bbcwyjuhyijtqe7jo274",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "KC": [
+      {
+        "id": "00-0033873",
+        "name": "Patrick Mahomes",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/wdckwtob1lybvkmxnf7p",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0036945",
+        "name": "Justin Fields",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/npjrombgxkc5vjkctcgy",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "LA": [
+      {
+        "id": "00-0026498",
+        "name": "Matthew Stafford",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/jwpkjfrkzufdyh8u1mg7",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0039107",
+        "name": "Stetson Bennett IV",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/s0eo3fstv6rkitzbefzu",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "LAC": [
+      {
+        "id": "00-0036355",
+        "name": "Justin Herbert",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/jnkspnntgebegzp4ghve",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0040464",
+        "name": "DJ Uiagalelei",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/uxkbvrw5eu41udzsesnu",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "LV": [
+      {
+        "id": "00-0041562",
+        "name": "Fernando Mendoza",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/umygvel2pumkyvxt3jm9",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0038579",
+        "name": "Aidan O'Connell",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/bcejxo7ofgk5pszhup12",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "MIA": [
+      {
+        "id": "00-0040014",
+        "name": "Kyle McCord",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/dyekrxw6yeuspzik5pg3",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0040398",
+        "name": "Brady Cook",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/cnek1ugisgarhb16fusi",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "MIN": [
+      {
+        "id": "00-0029604",
+        "name": "Kirk Cousins",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/flrd5rbq2tiqee9qoddi",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0035228",
+        "name": "Kyler Murray",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/qzoa3bglbgxpxcvjqzo1",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "NE": [
+      {
+        "id": "00-0038476",
+        "name": "Tommy DeVito",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/kpw2uxlkjkqxd7ksychq",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0041123",
+        "name": "Behren Morton",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/l1v5gn8liujl05ji6trm",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "NO": [
+      {
+        "id": "00-0040743",
+        "name": "Tyler Shough",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/vu51ogqu4i3abbwpj2fl",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0039376",
+        "name": "Spencer Rattler",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/tmqufmj0wwwnl5zr4w7a",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "NYG": [
+      {
+        "id": "00-0039923",
+        "name": "J.J. McCarthy",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/eeecyzrxuih3pv2sywvx",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0031503",
+        "name": "Jameis Winston",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/e5qyxnibbyawi0pvfpjl",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "NYJ": [
+      {
+        "id": "00-0030565",
+        "name": "Geno Smith",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/q8wfqvmy7cwxdi35dtby",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0041056",
+        "name": "Cade Klubnik",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/wjng4c61gqtlf3ah2mgi",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "PHI": [
+      {
+        "id": "00-0039398",
+        "name": "Joe Milton III",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/q1lvxvmbqvuugstosnv1",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0038400",
+        "name": "Tanner McKee",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/oveivzhzv13jrfvkp8zg",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "PIT": [
+      {
+        "id": "00-0034771",
+        "name": "Mason Rudolph",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/oadtxde6hxz1jgrs618o",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0040203",
+        "name": "Will Howard",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/wzt7xj9ownxfit5igpcd",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "SEA": [
+      {
+        "id": "00-0034869",
+        "name": "Sam Darnold",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/fyay8vruj0cqmhopufzk",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0040673",
+        "name": "Jalen Milroe",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/hohqoqpdyquxn1sr1fm2",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "SF": [
+      {
+        "id": "00-0037834",
+        "name": "Brock Purdy",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/xs2fyj1sqdgwvt9ihbri",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0036972",
+        "name": "Mac Jones",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/mbdwfwiuhl0ib5ajtmzq",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "TB": [
+      {
+        "id": "00-0034855",
+        "name": "Baker Mayfield",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/gjb8e69jtt1ffqf1afue",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0041251",
+        "name": "Jalon Daniels",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/hwhfl6i5drktwjvslfpn",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "TEN": [
+      {
+        "id": "00-0040676",
+        "name": "Cam Ward",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/l7iuimdeqgmmhdzdhl67",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0033869",
+        "name": "Mitchell Trubisky",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/j0qtdgphb0ufvfglf34b",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ],
+    "WAS": [
+      {
+        "id": "00-0039910",
+        "name": "Jayden Daniels",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/gfz8k5onuqjrche9ogqc",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0032268",
+        "name": "Marcus Mariota",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/grx6m1fmu1odltjo3y31",
+        "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      }
+    ]
+  }
+}

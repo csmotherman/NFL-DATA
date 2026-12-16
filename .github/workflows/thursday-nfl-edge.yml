@@ -79,6 +79,18 @@ jobs:
           fi
           python src/nfl_edge.py "${ARGS[@]}"
 
+      - name: Publish independent team forecasts and player portrait metadata
+        shell: bash
+        run: |
+          python src/publish_team_forecasts.py --from-published --output-dir outputs
+          read -r SEASON WEEK < <(python -c 'import json; r=json.load(open("outputs/model_report.json")); print(r["current_season"],r["target_week"])')
+          # A failed photo refresh must not block the football model or show a stale identity.
+          rm -f outputs/qb_portraits.json
+          if ! python src/publish_qb_portraits.py --season "$SEASON" --week "$WEEK"; then
+            echo "::warning::Player portrait metadata unavailable; team marks and scores remain available."
+            rm -f outputs/qb_portraits.json
+          fi
+
       - name: Build quarterback matchup scenarios
         run: |
           read -r SEASON WEEK < <(python -c 'import json; r=json.load(open("outputs/model_report.json")); print(r["current_season"],r["target_week"])')

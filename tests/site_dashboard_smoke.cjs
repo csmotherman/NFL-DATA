@@ -14,6 +14,15 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#dashDefense .dashboard-leader').count(),5);
     assert.equal(await page.locator('#dashSummary .summary-card').count(),4);
     assert.equal(await page.locator('#page-special, [data-route="special"]').count(),0);
+    await page.waitForFunction(()=>document.querySelectorAll('#dashGameCards .qb-portrait img').length===32);
+    assert.equal(await page.locator('#dashGameCards .team-logo img').count(),32);
+    assert.equal(await page.locator('#dashGameCards .qb-portrait img').count(),32);
+    assert.ok(await page.locator('#dashGameCards .game-team-name small').first().innerText().then(v=>v.includes('QB candidate')));
+    // Simulate image failure separately: names and scores must stay visible.
+    const img=page.locator('#dashGameCards .team-logo img').first();
+    await img.evaluate(el=>el.dispatchEvent(new Event('error')));
+    assert.ok(await img.evaluate(el=>el.hidden));
+    assert.ok(await img.evaluate(el=>!el.nextElementSibling.hidden));
     const compare=page.locator('#dashGameCards [data-compare-away]').first();
     const away=await compare.getAttribute('data-compare-away'),home=await compare.getAttribute('data-compare-home');
     await compare.click();

@@ -89,3 +89,26 @@ Verified run: https://github.com/csmotherman/NFL-DATA/actions/runs/49702124746 (
 - The timestamp parser regression was corrected; all three unit tests and full audit passed. No evidence of scheduled cross-week exposure at <=24 hours **at scheduled kickoff**, not proof of actual finish/publication timestamps, historical source vintage, or every feature's availability. The audit used kickoff cutoffs; the new forecast experiment uses one hour before kickoff.
 
 Implemented src/chronological_model_research.py and .github/workflows/prime-chronological-model.yml. Six controlled point candidates: nominal-week baseline, release-gated weekly controls (6/24h), event-time Kalman/Elo and rolling score features (6/24/48h). Each has unconditional and conditional paired empirical residual distributions (12 variants total). All share panel scope, annual ridge folds and earlier OOS error histories; comparisons use margin+total CRPS, MAE, Brier, log loss, coverage and paired week bootstrap. Unit tests enforce strict cutoff, simultaneous kickoff, delay, order invariance and release-gated weekly behavior. Historical source availability remains assumed; current-year 2026 is exploratory. CI pending for expanded experiment; no results or deployment claim. Keep main unchanged.
+
+
+## Continuation: completed chronological tournament and feature-family ablation
+Verified expanded run: https://github.com/csmotherman/NFL-DATA/actions/runs/49702417015 (success).
+Matched regulation CRPS sums (2017–24 n=2111; 2025 n=272; 2026 n=208):
+| Model | 2017–24 | 2025 | 2026 |
+|---|---:|---:|---:|
+| Weekly matched | 14.99687 | 14.69006 | 14.85812 |
+| Weekly matched local | 14.99324 | 14.68008 | 14.86628 |
+| Release-gated weekly 6h / 24h | 14.99687 | 14.69006 | 14.85812 |
+| Release-gated weekly 6h / 24h local | 14.99324 | 14.68008 | 14.86628 |
+| Event-time 6h | 14.99852 | 14.69408 | 14.87360 |
+| Event-time 6h local | 14.99507 | 14.68367 | 14.88164 |
+| Event-time 24h | 14.99811 | 14.69404 | 14.87024 |
+| Event-time 24h local | 14.99445 | 14.68373 | 14.87819 |
+| Event-time 48h | 14.99754 | 14.68888 | 14.87405 |
+| Event-time 48h local | 14.99424 | 14.67877 | 14.88240 |
+
+All event-time paired week-bootstrap intervals vs weekly matched cross zero. Release-gated controls reproduce nominal-week scores (to numerical precision) with a one-hour forecast cutoff and assumed 6/24h release delay. Retain simpler weekly 6h release-gated base for next research, not production promotion; no actual archived source vintage available.
+
+### Feature ablation, phase A (implemented, results pending)
+Code: src/feature_family_ablation.py. Workflow: .github/workflows/prime-feature-family-ablation.yml. Revised run: https://github.com/csmotherman/NFL-DATA/actions/runs/49702785971.
+18 point candidates (compact, seven single additions, all, two grouped additions, seven drop-one), each scored with unconditional and local distributions (36 fixed distribution candidates). A 37th prior-only selector chooses among the fixed variants using three previous OOS seasons. Base changed from event-time 6h to release-gated weekly 6h after chronology results, before inspecting ablation results. Extra rate features are independently rebuilt with denominator weights over eight released team games, at least three valid observations, six-hour assumed availability and strict one-hour cutoff. Actual target games never enter their own features; current retrieved data snapshots are hashed, not historical vintages. Additional features use game-specific rather than weekly cutoffs; imperfect isolation of timing effects. Families: EPA, yards, completion/CPOE, first downs, sacks, turnovers, pace/pass rate. First downs and sacks are not actual success rate or tracking pressure. No play-level explosives/red zone/weather/player additions in this phase. Future phase: opponent-adjusted play-level success/explosive/red-zone splits and incremental testing on matched cohorts; historical 10k path backtests and prospective frozen forecast still required. No production changes.

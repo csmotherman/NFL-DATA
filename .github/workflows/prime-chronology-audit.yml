@@ -1,0 +1,39 @@
+name: PRIME chronological availability audit
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/chronology_audit.py'
+      - '.github/workflows/prime-chronology-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/chronology_audit.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: long-game-benchmark
+          run-id: 49700140194
+          github-token: ${{ github.token }}
+          path: reports/long_game_benchmark
+      - run: python src/chronology_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chronology-audit
+          path: reports/chronology_audit/
+          if-no-files-found: warn

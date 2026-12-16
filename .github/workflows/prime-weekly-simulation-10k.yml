@@ -1,0 +1,115 @@
+name: PRIME weekly 10k simulation
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/weekly_simulation_10k.py'
+      - 'tests/test_weekly_simulation_10k.py'
+      - '.github/workflows/prime-weekly-simulation-10k.yml'
+  workflow_dispatch:
+    inputs:
+      season:
+        type: string
+        default: '2026'
+      week:
+        type: string
+        default: '15'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: prime-10k-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_weekly_simulation_10k.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-half-boundary
+          run-id: 49077659506
+          github-token: ${{ github.token }}
+          path: reports/half_boundary
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-script-player
+          run-id: 49126826906
+          github-token: ${{ github.token }}
+          path: reports
+      - name: Freeze prior-week evidence and schedule
+        env:
+          SEASON: ${{ inputs.season || '2026' }}
+          WEEK: ${{ inputs.week || '15' }}
+        run: python src/weekly_simulation_10k.py prepare --season "$SEASON" --week "$WEEK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-simulation-inputs
+          path: reports/weekly_sim_inputs/
+  simulate:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: weekly-simulation-inputs
+          path: reports/weekly_sim_inputs
+      - name: Run independent full-path simulations
+        run: python src/weekly_simulation_10k.py simulate --draws 10000 --shard ${{ matrix.shard }} --shards 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-simulation-shard-${{ matrix.shard }}
+          path: reports/weekly_simulation/shard_${{ matrix.shard }}/
+  combine:
+    needs: simulate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: weekly-simulation-inputs
+          path: reports/weekly_sim_inputs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: weekly-simulation-shard-*
+          path: reports/downloaded_shards
+      - name: Combine exact schedule coverage
+        run: |
+          mkdir -p reports/weekly_simulation
+          for i in 0 1 2 3; do
+            mv "reports/downloaded_shards/weekly-simulation-shard-$i" "reports/weekly_simulation/shard_$i"
+          done
+          python src/weekly_simulation_10k.py combine --shards 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-simulation-report
+          path: |
+            reports/weekly_simulation/report.json
+            reports/weekly_simulation/forecasts.csv

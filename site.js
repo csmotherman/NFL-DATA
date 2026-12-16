@@ -562,6 +562,7 @@
     } finally {
       state.fantasyLoading = false;
       renderFantasy();
+      renderDashboard();
     }
   }
 
@@ -1129,14 +1130,16 @@
 
   function specialValid() {
     const v = state.special;
-    return v.schema_version === 1 && Number.isInteger(v.week) && Number.isInteger(v.season) &&
+    return v && v.schema_version === 1 && Number.isInteger(v.week) && Number.isInteger(v.season) &&
       Array.isArray(v.kickers) && Array.isArray(v.defenses) && Array.isArray(v.backtest) &&
       v.kickers.length > 0 && v.defenses.length > 0 &&
       v.kickers.concat(v.defenses).every(r => r.team && r.opponent && num(r.projection) !== null);
   }
 
   function dateET() {
-    return new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+    const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date());
+    const part = k => parts.find(p => p.type === k).value;
+    return part('year')+'-'+part('month')+'-'+part('day');
   }
 
   function specialLabel() {
@@ -1168,6 +1171,10 @@
     const maxDate=dates[dates.length-1];
     const today=dateET();
     const research= specialValid();
+    const boardWarning = !board.length ? 'No published game board available.' : maxDate && maxDate < today ? 'Archived game-board snapshot: the listed game dates have passed. These projections are not current upcoming fixtures; scores may not have been graded.' : '';
+    $('boardFreshness').textContent=boardWarning;
+    $('boardFreshness').hidden=!boardWarning;
+    $('boardFreshness').classList.toggle('is-warning',Boolean(boardWarning));
     const messages=[];
     if (!board.length) messages.push('Game board unavailable.');
     else if (maxDate && maxDate < today) messages.push('Game board dates have passed; do not treat this as the current week.');
@@ -1366,7 +1373,7 @@
       const homeScore = margin === null || total === null ? '—' : fmt((total+margin)/2,1);
       const awayScore = margin === null || total === null ? '—' : fmt((total-margin)/2,1);
       const primary = q && q.scenarios && q.scenarios[0];
-      const label = final ? 'Final score' : primary ? 'QB-conditional projection' : 'Team-only projection · QB unverified';
+      const label = final ? 'Final score' : row.gameday && row.gameday < dateET() ? 'Archived projection · not graded' : primary ? 'QB-conditional projection' : 'Team-only projection · QB unverified';
       const qbLabel = side => {
         const choices = q && q[side] || [];
         if (!choices.length) return 'QB unverified';
@@ -1456,13 +1463,14 @@
     $('loadState').classList.toggle('ok', Boolean(ready));
     $('loadState').classList.toggle('error', !ready);
     $('loadState').textContent = ready ? 'Snapshots loaded' : 'Partial data';
-    loadSpecial().catch(error=>{ console.error(error); state.specialLoading=false; renderSpecial(); renderDashboard(); });
+
   }
 
   bindEvents();
   setRoute((window.location.hash || '#dashboard').slice(1));
   window.addEventListener('hashchange', () => setRoute((window.location.hash || '#dashboard').slice(1)));
 
+  loadSpecial().catch(error=>{ console.error(error); state.specialLoading=false; state.special={}; renderSpecial(); renderDashboard(); });
   load().catch((error) => {
     console.error(error);
     $('loadState').classList.add('error');

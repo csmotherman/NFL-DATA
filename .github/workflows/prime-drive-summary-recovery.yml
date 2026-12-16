@@ -1,0 +1,38 @@
+name: PRIME drive transition summary recovery
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - '.github/workflows/prime-drive-summary-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/drive_transition_research.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: drive-transition-research
+          run-id: 49924220941
+          github-token: ${{ github.token }}
+          path: reports/drive_transition_research
+      - run: python src/drive_transition_research.py --summarize-existing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: drive-transition-recovered
+          path: reports/drive_transition_research/
+          if-no-files-found: warn

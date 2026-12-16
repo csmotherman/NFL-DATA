@@ -1,0 +1,46 @@
+name: PRIME Team Forecast Preview
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/publish_team_forecasts.py'
+      - '.github/workflows/prime-team-forecast.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prime-team-forecast-preview
+  cancel-in-progress: true
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Generate Week 15 team-only projections
+        run: python src/publish_team_forecasts.py --season 2026 --week 15 --output-dir outputs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: team-forecast-preview
+          path: |
+            outputs/team_game_forecasts.json
+            outputs/team_stats.csv
+            outputs/team_state.csv
+      - name: Publish preview data only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs/team_game_forecasts.json outputs/team_stats.csv outputs/team_state.csv
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "data: publish team-only Week 15 preview forecasts"
+          git fetch origin audit/full-data-catalog
+          git rebase origin/audit/full-data-catalog
+          git push origin HEAD:audit/full-data-catalog

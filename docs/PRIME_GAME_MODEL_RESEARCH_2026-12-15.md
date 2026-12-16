@@ -121,3 +121,20 @@ Implemented src/play_feature_ablation.py and .github/workflows/prime-play-featur
 - Raw and adjusted rates use identical prior evidence, with opportunity denominators, current/prior-season weights 1/.2, min 30 observed opportunities, additive offense/defense ridge alpha 8. Defensive output is production allowed. Earliest weekly scheduled kickoff minus one-hour forecast horizon and assumed six-hour availability. No same-week outcomes.
 - Reconcile panel schedule scores and kickoff fields; verify every team-game has success facts, record metric-specific source coverage by season, preserve aggregated source facts and schedule hashes. Current corrected data only; no archived publication or vintage claim.
 - Synthetic tests for shrinkage, missing evidence and unreleased games. Results pending. QB hits/sacks are not tracking pressure. The study tests incremental signal vs compact scoring model, not vs the yet-unverified phase A winner. A combined feature-family tournament must precede recency optimization, historical 10k path calibration and prospective promotion. No production changes.
+
+
+## Continuation: completed feature ablations and combined tournament
+Verified phase A: https://github.com/csmotherman/NFL-DATA/actions/runs/49702785971. Verified phase B: https://github.com/csmotherman/NFL-DATA/actions/runs/49703069626. Both successful. Phase B processed 4,383 games and 773,331 raw play records, with minimum annual observed metric coverage above 99.99% for the defined eligible populations (not proof of source semantic accuracy).
+Combined margin+total regulation CRPS (2017–24 n=2111; 2025 n=272; 2026 n=208):
+| Variant | 2017–24 | 2025 | 2026 |
+|---|---:|---:|---:|
+| Compact baseline | 14.99687 | 14.69006 | 14.85812 |
+| Best box-score per period | 14.98797 (yards local) | 14.60672 (efficiency local) | 14.80755 (first downs) |
+| Best play-level per period | 14.98343 (raw EPA local) | 14.67537 (adjusted explosives local) | 14.78795 (raw situational) |
+| Prior-only box selector | 14.99026 | 14.64692 | 14.88584 |
+| Prior-only play selector | 15.03135 | 14.70241 | 14.85149 |
+
+All retrospective period winners' paired intervals against compact cross zero. Full adjusted play model 2017–24 CRPS 15.16242, difference 95% [.08670,.24330]; full box model 15.08937, interval [.02911,.16119]. Prior-only play selector significantly worse in 2017–24, interval [.00525,.06568]. Feature selection instability is evidence against a large hard-selected model. No claim that opponent adjustment consistently improves predictions. No promotion.
+- Combined experiment implemented in src/combined_feature_tournament.py, workflow .github/workflows/prime-combined-feature-tournament.yml. Reuses pinned artifacts from both successful ablations and long benchmark; verifies game IDs/truth and records input hashes.
+- Seven compact feature combinations at ridge penalties 100, 300, 1000 (21 new point models) plus eight archived candidates. 58 fixed distribution variants, one prior-only selector, equal and shrunk prior-OOS CRPS convex pools of eight archived candidates. Pool mixes full paired score supports, not independently sampled margins/totals. Prior three OOS seasons only for fitted weights; half shrinkage to equal weights. Candidate families motivated by earlier results, so retrospective selection remains exploratory, even with chronological fits.
+- CI/results pending. Next: grade compact pools vs baseline and wider ensemble on common games, recency/decay and matchup increment tests, final-score calibration, historical simulation validation and frozen future forecasts. Main unchanged.

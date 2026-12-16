@@ -8,6 +8,7 @@ import json,hashlib,time,unittest,zlib
 import numpy as np
 import pandas as pd
 import nflreadpy as nfl
+from sklearn.isotonic import IsotonicRegression
 from data_contract import normalize_teams
 from data_join_audit import play_masks
 from football_drive_audit import scoring_ledger
@@ -19,7 +20,7 @@ from structured_score_research import FIELDS,mix
 
 N=10000
 MODEL="rich_half3"
-COLS=list(dict.fromkeys(FIELDS+["game_seconds_remaining"]))
+COLS=list(dict.fromkeys(FIELDS+["game_seconds_remaining","quarter_seconds_remaining"]))
 # Arrays: duration, own score, opponent score, eligible scrimmage snaps,
 # next block on same team (rather than always assuming alternating possession).
 ATTR=["seconds","own_points","opp_points","snaps","same_next"]
@@ -27,6 +28,46 @@ def clock_band(t):
     return np.where(t<=120,0,np.where(t<=300,1,2))
 def score_band(m):
     return np.digitize(m,[-8,0,1,9])
+
+def repair_clock(game_clock,quarter_clock,qtr,half):
+    """Audit raw clocks; fallback, bounded interpolation, monotone repair.
+    Unreliable halves excluded from transition pools, not evaluation truth.
+    """
+    qtr=np.asarray(qtr,int)
+    raw=np.asarray(game_clock,float)-(1800 if half==1 else 0)
+    qraw=np.asarray(quarter_clock,float)
+    low=np.where(qtr%2==1,900.,0.);high=low+900.
+    if len(raw)==0 or (np.diff(qtr)<0).any() or not np.isin(qtr,[2*half-1,2*half]).all():
+        raise ValueError("Invalid ordered quarter labels")
+    good=np.isfinite(raw)&(raw>=low)&(raw<=high)
+    qgood=np.isfinite(qraw)&(qraw>=0)&(qraw<=900)
+    alternative=qraw+low
+    conflict=good&qgood&(np.abs(raw-alternative)>1)
+    chosen=np.where(good,raw,np.where(qgood,alternative,np.nan))
+    missing=~np.isfinite(chosen)
+    ix=np.arange(len(raw))
+    filled=np.interp(ix,np.r_[-1,ix[~missing],len(raw)],
+                    np.r_[1800.,chosen[~missing],0.])
+    filled=np.clip(filled,low,high)
+    repaired=IsotonicRegression(increasing=False,y_min=0,y_max=1800).fit_transform(ix,filled)
+    repaired=np.clip(np.rint(repaired),low,high).astype(int)
+    if (np.diff(repaired)>0).any():raise ValueError("Clock repair violated chronology")
+    shift=np.abs(repaired-filled)
+    eligible=bool(missing.sum()<=2 and not missing.all() and not conflict.any() and shift.max()<=30)
+    metrics=dict(raw_missing=int((~np.isfinite(raw)).sum()),
+                 raw_out_of_quarter=int((np.isfinite(raw)&~good).sum()),
+                 raw_increases=int((np.diff(raw)>0).sum()),
+                 quarter_fallback=int((~good&qgood).sum()),clock_conflicts=int(conflict.sum()),
+                 interpolated=int(missing.sum()),monotone_adjusted=int((shift>0).sum()),
+                 max_monotone_shift=float(shift.max()),clock_eligible=int(eligible))
+    changed=~good|conflict|missing|(shift>0)
+    details=[dict(block=int(i),raw_game_half_clock=None if not np.isfinite(raw[i]) else float(raw[i]),
+                  quarter_clock=None if not np.isfinite(qraw[i]) else float(qraw[i]),
+                  repaired_clock=int(repaired[i]),quarter=int(qtr[i]),
+                  fallback=bool(not good[i] and qgood[i]),conflict=bool(conflict[i]),
+                  interpolated=bool(missing[i]),monotone_shift=float(shift[i]))
+             for i in np.flatnonzero(changed)]
+    return repaired,metrics,details
 
 def reconstruct(raw,d):
     p=normalize_teams(raw.loc[raw.season_type.eq("REG")&raw.game_id.isin(d.game_id)].copy())
@@ -37,7 +78,7 @@ def reconstruct(raw,d):
     p["half"]=np.where(p.qtr<=2,1,2)
     p["scrim"]=play_masks(p)["scrimmage"]
     p["legal"]=p.scrim|p.play_type.isin(["punt","field_goal","qb_kneel","qb_spike"])
-    out=[];audit=[];truth=[]
+    out=[];audit=[];truth=[];clock_audit=[];clock_details=[]
     for gid,g in p.groupby("game_id",sort=False):
         hp=ap=0;halfscore=None;first=None;block_count=np.zeros(2,int);snap_count=np.zeros(2,int)
         pre=0;zero=0;missing=0
@@ -50,8 +91,10 @@ def reconstruct(raw,d):
             z["block"]=change.cumsum()-1
             start=z.groupby("block",sort=True).head(1)
             ids=start.play_id.to_numpy();home=start.posteam.eq(start.home_team).to_numpy()
-            clock=start.game_seconds_remaining.to_numpy(float)-(1800 if half==1 else 0)
-            if not np.isfinite(clock).all() or (clock<0).any() or (clock>1800).any() or (np.diff(clock)>0).any():raise ValueError("Invalid block clock")
+            clock,metrics,details=repair_clock(start.game_seconds_remaining,start.quarter_seconds_remaining,start.qtr,half)
+            clock_audit.append(dict(game_id=gid,half=int(half),**metrics))
+            for item in details:
+                clock_details.append(dict(game_id=gid,half=int(half),play_id=int(ids[item["block"]]),**item))
             # Allocate all scoring events between consecutive legal starts.
             # Opening kickoff scores are assigned to the first block, and
             # the initial block starts at half kickoff. Explicitly audit.
@@ -71,7 +114,7 @@ def reconstruct(raw,d):
                 margin=hp-ap if home[i] else ap-hp
                 out.append(dict(game_id=gid,half=int(half),side=side,remaining=int(clock[i]),
                     margin=int(margin),seconds=int(max(1,duration[i])),own_points=int(own),opp_points=int(opp),
-                    snaps=int(snaps[i]),same_next=int(i+1<len(ids) and home[i]==home[i+1])))
+                    snaps=int(snaps[i]),same_next=int(i+1<len(ids) and home[i]==home[i+1]),clock_eligible=metrics["clock_eligible"]))
                 hp+=int(ph[i]);ap+=int(pa[i]);block_count[side]+=1;snap_count[side]+=snaps[i]
             if half==1:halfscore=(hp,ap)
         if halfscore is None:raise ValueError("Missing first half")
@@ -81,11 +124,11 @@ def reconstruct(raw,d):
     b=pd.DataFrame(out);t=pd.DataFrame(truth);a=pd.DataFrame(audit)
     if set(t.game_id)!=set(d.game_id):raise ValueError("Missing source games")
     np.testing.assert_array_equal(t.set_index("game_id").loc[d.game_id,Y],d[Y])
-    return b,t,a
+    return b,t,a,pd.DataFrame(clock_audit),pd.DataFrame(clock_details,columns=["game_id","half","play_id","block","raw_game_half_clock","quarter_clock","repaired_clock","quarter","fallback","conflict","interpolated","monotone_shift"])
 
 def build_pools(b,t,d,yr):
     games=set(d.loc[d.season.between(yr-3,yr-1),"game_id"])
-    x=b.loc[b.game_id.isin(games)].copy();hist=t.loc[t.game_id.isin(games)]
+    x=b.loc[b.game_id.isin(games)&b.clock_eligible.eq(1)].copy();hist=t.loc[t.game_id.isin(games)]
     if len(hist)<250:raise ValueError("Insufficient prior data")
     x["clock"]=clock_band(x.remaining.to_numpy());x["state"]=score_band(x.margin.to_numpy())
     # Terminal same_next is irrelevant at halftime. Condition on clock
@@ -196,6 +239,20 @@ def evaluate(d,p,b,t):
     return pd.DataFrame(reg),pd.DataFrame(final),pd.DataFrame(scripts),runtime
 
 class Tests(unittest.TestCase):
+    def test_clock_repair_fallback(self):
+        c,m,detail=repair_clock([3600,np.nan,2400,2100],[900,800,600,300],[1,1,2,2],1)
+        np.testing.assert_array_equal(c,[1800,1700,600,300])
+        self.assertEqual(m["quarter_fallback"],1);self.assertEqual(m["clock_eligible"],1)
+    def test_clock_repair_increase(self):
+        c,m,detail=repair_clock([1000,800,810,20],[100,800,810,20],[3,4,4,4],2)
+        self.assertTrue((np.diff(c)<=0).all());self.assertEqual(m["raw_increases"],1)
+        self.assertEqual(m["clock_eligible"],1)
+    def test_clock_quarantine(self):
+        c,m,detail=repair_clock([1700,1000,1600,20],[800,100,700,20],[3,3,3,4],2)
+        self.assertTrue((np.diff(c)<=0).all());self.assertEqual(m["clock_eligible"],0)
+        c,m,detail=repair_clock([np.nan,np.nan],[np.nan,np.nan],[1,2],1)
+        self.assertEqual(m["clock_eligible"],0)
+
     def test_clock_and_score(self):
         a=np.array([[300,3,0,5,0]])
         pools={(s,c,k):(a,np.ones(1)) for s in (0,1) for c in range(3) for k in range(-1,5)}
@@ -218,14 +275,16 @@ def main():
     panel=root/"long_game_benchmark/panel.parquet";points=root/"recency_research/point_forecasts.parquet"
     d=pd.read_parquet(panel);p=pd.read_parquet(points);validate(d)
     configure_cache(Path(".nfl_cache"))
-    bs=[];ts=[];audits=[];source=[]
+    bs=[];ts=[];audits=[];clock_audits=[];clock_details=[];source=[]
     for yr,g in d.groupby("season",sort=True):
         raw=nfl.load_pbp([int(yr)]).select(COLS).to_pandas()
-        b,t,a=reconstruct(raw,g);bs.append(b);ts.append(t);audits.append(a)
-        source.append(dict(season=int(yr),games=len(g),blocks=len(b),prestart_scoring=int(a.prestart_scoring.sum()),zero_duration=int(a.zero_duration.sum()),missing_legal_snaps=int(a.missing_legal_snaps.sum())))
+        b,t,a,ca,cd=reconstruct(raw,g);bs.append(b);ts.append(t);audits.append(a);clock_audits.append(ca);clock_details.append(cd)
+        source.append(dict(season=int(yr),games=len(g),blocks=len(b),prestart_scoring=int(a.prestart_scoring.sum()),zero_duration=int(a.zero_duration.sum()),missing_legal_snaps=int(a.missing_legal_snaps.sum()),clock_quarantined_halves=int(ca.clock_eligible.eq(0).sum()),clock_repair_counts={k:int(ca[k].sum()) for k in ["raw_missing","raw_out_of_quarter","raw_increases","quarter_fallback","clock_conflicts","interpolated","monotone_adjusted"]},max_monotone_shift=float(ca.max_monotone_shift.max())))
         print("CLOCK_SOURCE",json.dumps(source[-1]),flush=True)
     b=pd.concat(bs,ignore_index=True);t=pd.concat(ts,ignore_index=True);audit=pd.concat(audits,ignore_index=True)
     b.to_parquet(out/"drive_blocks.parquet",index=False);t.to_parquet(out/"game_truth.parquet",index=False);audit.to_parquet(out/"block_audit.parquet",index=False)
+    pd.concat(clock_audits,ignore_index=True).to_csv(out/"clock_half_audit.csv",index=False)
+    pd.concat(clock_details,ignore_index=True).to_csv(out/"clock_block_anomalies.csv",index=False)
     reg,final,scripts,runtime=evaluate(d,p,b,t)
     for x in (reg,final):
         if x.duplicated(["game_id","model"]).any() or x.groupby(["season","model"]).game_id.size().unstack().nunique(axis=1).gt(1).any():raise ValueError("Unmatched forecasts")
@@ -238,7 +297,7 @@ def main():
     for name,x in (("regulation_scores",reg),("final_scores",final),("script_scores",scripts)):x.to_parquet(out/(name+".parquet"),index=False)
     report=dict(regulation=rr,final=fr,vs_clock_regulation=rs,vs_clock_final=fs,script=metrics,keys=aggregate_keys(reg),source=source,runtime=runtime,
         input_sha256={str(q):hashlib.sha256(q.read_bytes()).hexdigest() for q in [panel,points,out/"drive_blocks.parquet"]},
-        limitations=["Drive blocks are chronological legal-snap fixed-drive/team/half segments. Scoring events between starts assigned to previous block (prestart to first), not official drive attribution. Exact point ledger; zero-duration padded 1s, opening interval included, source anomalies audited.",
+        limitations=["Drive blocks are chronological legal-snap fixed-drive/team/half segments. Scoring events between starts assigned to previous block (prestart to first), not official drive attribution. Exact point ledger; zero-duration padded 1s, opening interval included, source anomalies audited. Game-clock fallback to quarter clock, bounded interpolation and monotonic correction; halves with conflicting clocks, >2 missing clock starts or >30-second monotone correction excluded from transition pools only. All games retained for truth and scoring reconciliation. Repair thresholds are research assumptions, not verified official clock corrections.",
         "Clock advances by sampled block duration; if beyond half, no points and proportionally reduced snaps. Second half starts opposite initial receiving side, approximate rare exceptions. No explicit field position, timeouts, scoring-play clock, legal PAT/2pt choices, special-teams transition types, or possession-level OT.",
         "Clock-only vs clock+score state controls share prior three seasons and approximate anchor tilt; score state uses 25% broad fallback. 10k paths per game per model, deterministic seeds. Hybrid scores mix empirical and simulated supports, but script diagnostics only from raw clock paths.",
         "All historical periods examined previously; current corrected PBP not historical vintages. No player-level claims or production changes."])

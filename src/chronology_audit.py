@@ -19,9 +19,7 @@ def kickoff_utc(s):
     dates = pd.to_datetime(s.gameday, errors="coerce").dt.strftime("%Y-%m-%d")
     clock = s.gametime.astype("string").str.strip()
     valid = clock.str.fullmatch(r"(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?").fillna(False)
-    clock = clock.where(valid).str.slice(0, 5) # source convention HH:MM Eastern
-    # Normalize one-digit hours without shifting minutes.
-    clock = clock.str.zfill(5)
+    clock = clock.where(valid).str.extract(r"^(\\d{1,2}:\\d{2})", expand=False).str.zfill(5) # source convention HH:MM Eastern
     naive = pd.to_datetime(dates + " " + clock, format="%Y-%m-%d %H:%M", errors="coerce")
     return naive.dt.tz_localize("America/New_York", ambiguous="NaT", nonexistent="NaT").dt.tz_convert("UTC")
 

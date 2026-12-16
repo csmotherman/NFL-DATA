@@ -1,0 +1,45 @@
+name: PRIME QB and final score benchmark
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/qb_game_increment.py'
+      - '.github/workflows/prime-qb-game-increment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: long-game-benchmark
+          run-id: 49700140194
+          github-token: ${{ github.token }}
+          path: reports/long_game_benchmark
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-personnel-charting-research
+          run-id: 49075932073
+          github-token: ${{ github.token }}
+          path: reports
+      - name: Evaluate incremental pregame quarterback evidence
+        run: python src/qb_game_increment.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qb-game-increment
+          path: reports/qb_game_increment/
+          if-no-files-found: warn

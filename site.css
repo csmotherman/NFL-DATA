@@ -712,3 +712,13 @@ button {
 .dashboard-matchup-rates small{color:#626b79;font-size:10px;margin-bottom:3px}
 .dashboard-matchup-rates div{display:flex;justify-content:space-between;gap:10px}.dashboard-matchup-rates b{font-variant-numeric:tabular-nums}
 .dashboard-compare{width:100%;background:#f8f9fb;color:#765918;border:0;border-top:1px solid #e0e3e8;padding:12px 16px;text-align:left;font-weight:700}.dashboard-compare:hover,.dashboard-compare:focus-visible{background:#fff3dc}
+
+/* Team marks and player portraits are optional, never required to read scores. */
+.game-team-identity{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.team-logo{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#515d6a}
+.team-logo img{object-fit:contain;width:44px;height:44px}
+.game-team-name{min-width:0;flex:1}.game-team-name strong{font-size:16px}.game-team-name small{overflow-wrap:anywhere;line-height:1.25}
+.qb-portrait{width:64px;height:48px;flex:0 0 64px;display:grid;place-items:center;background:#f4f5f7;border-radius:7px;overflow:hidden}
+.qb-portrait img{object-fit:contain;width:64px;height:48px}.image-fallback{font-size:11px;font-weight:800;color:#646e7c}
+.game-card-team>b{min-width:46px;text-align:right;flex-shrink:0}
+@media(max-width:390px){.game-team-identity{gap:7px}.team-logo,.team-logo img{width:36px;height:36px}.team-logo{flex-basis:36px}.qb-portrait,.qb-portrait img{width:48px;height:36px}.qb-portrait{flex-basis:48px}.game-card-team{padding:11px 12px;gap:8px}.game-card-team>b{font-size:23px}}

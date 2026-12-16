@@ -1,0 +1,39 @@
+name: PRIME dashboard browser smoke
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'index.html'
+      - 'site.js'
+      - 'site.css'
+      - 'outputs/research/**'
+      - 'tests/site_dashboard_smoke.cjs'
+      - '.github/workflows/prime-dashboard-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check site.js && node --check matchup.js
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Build static deployment and test routes
+        run: |
+          rm -rf dist && mkdir -p dist
+          cp index.html site.css site.js matchup.js dist/
+          cp -R outputs dist/outputs
+          python -m http.server 8080 --directory dist > /tmp/prime-server.log 2>&1 &
+          node tests/site_dashboard_smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dashboard-browser-screenshots
+          path: dashboard-*.png
+          if-no-files-found: ignore

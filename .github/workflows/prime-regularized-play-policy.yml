@@ -1,0 +1,46 @@
+name: PRIME regularized team play policy
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/regularized_play_policy.py'
+      - '.github/workflows/prime-regularized-play-policy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/regularized_play_policy.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: team-play-policy
+          run-id: 49850906833
+          github-token: ${{ github.token }}
+          path: reports/team_play_policy
+      - uses: actions/download-artifact@v4
+        with:
+          name: feature-family-ablation
+          run-id: 49702785971
+          github-token: ${{ github.token }}
+          path: reports/feature_family_ablation
+      - run: python src/regularized_play_policy.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regularized-play-policy
+          path: reports/regularized_play_policy/
+          if-no-files-found: warn

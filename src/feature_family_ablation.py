@@ -8,7 +8,7 @@ import hashlib,json,time,unittest
 import numpy as np
 import pandas as pd
 from chronology_audit import kickoff_utc
-from chronological_model_research import event_features,point_folds,grade
+from chronological_model_research import safe_weekly_features,point_folds,grade
 from advanced_game_tournament import matched_summary
 from long_game_benchmark import KEY
 from nfl_edge import configure_cache,load_data,normalize_schedule,build_team_game_stats,rolling_weights
@@ -141,7 +141,7 @@ def main():
     if set(tg.game_id)!=set(s.game_id):raise ValueError("Incomplete team stats")
     for path,frame in ((out/"retrieved_team_games.parquet",tg),(out/"retrieved_schedule.parquet",s)):
         frame.to_parquet(path,index=False)
-    base=event_features(d,6);extra=released_features(tg,s,d,6)
+    base=safe_weekly_features(d,6);extra=released_features(tg,s,d,6)
     coverage={c:float(extra[c].notna().mean()) for c in extra if c!="game_id"}
     # Fail rather than let a silently missing entire feature family masquerade as a test.
     for fam,metrics in FAMILIES.items():
@@ -161,7 +161,7 @@ def main():
     result=dict(results=r,drop_one=drops,choices=choices,coverage=coverage,
       retrieved_at_utc=pd.Timestamp.now(tz="UTC").isoformat(),
       snapshots={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in out.glob("retrieved_*.parquet")},
-      limitations=["Compact event-time 6h base is a fixed research candidate, not yet a declared champion. Boxscore families are separately reconstructed with assumed 6h release and 1h cutoff; not certified historical source vintages.",
+      limitations=["Compact release-gated weekly 6h base chosen after completed chronology experiment; fixed before inspecting feature-family results. Additional rolling features use game-specific cutoffs, so timing and information increments are not perfectly isolated. Boxscore families are separately reconstructed with assumed 6h release and 1h cutoff; not certified historical source vintages.",
       "No actual play-by-play success rate, explosive play, red-zone, pressure tracking, weather or QB inputs in this study. First-down rate and sack rate are explicitly named proxies, not success or pressure rates.",
       "Predeclared additions and drop-one tests, annual folds, previous OOS error histories. Selector uses prior OOS seasons only. Multiple comparisons are exploratory; no pristine 2026 holdout or prospective claims.",
       "No production changes. Full-model drop-one comparisons use unconditional full as reference; compare local variants separately before interpretation."])

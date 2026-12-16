@@ -284,7 +284,7 @@ def summarize(x,v):
             base=z.loc[z.model.eq("analog_league"),["game_id","block","own_crps"]].rename(columns={"own_crps":"base"})
             j=g.merge(base,on=["game_id","block"],validate="one_to_one")
             j["diff"]=j.own_crps-j.base
-            q=j.groupby("game_id").diff.agg(["sum","size"])
+            q=j.groupby("game_id")["diff"].agg(["sum","size"])
             ix=np.random.default_rng(42).integers(len(q),size=(500,len(q)))
             row["own_delta95"]=np.quantile(q["sum"].to_numpy()[ix].sum(axis=1)/q["size"].to_numpy()[ix].sum(axis=1),[.025,.975]).tolist()
             rows.append(row)
@@ -298,6 +298,18 @@ class Tests(unittest.TestCase):
         v,n=i.sample([1,4],np.random.default_rng(2));self.assertIn(v[0],[0,1]);self.assertEqual(v[1],2)
     def test_crps(self):
         self.assertAlmostEqual(crps([0,2],1),.5)
+    def test_summary(self):
+        rows=[];coverage=[]
+        for year in (2017,2025,2026):
+            for model,loss in (("analog_league",1.),("snap_league",.75)):
+                key=dict(game_id=str(year),block=1,season=year,model=model)
+                rows.append(dict(**key,own_crps=loss))
+                coverage.append(dict(**key,matched=1,invalid=0.,rejection=0.))
+        a=summarize(pd.DataFrame(rows),pd.DataFrame(coverage))
+        self.assertEqual(len(a),6)
+        for row in a:
+            expected=-.25 if row["model"]=="snap_league" else 0.
+            np.testing.assert_allclose(row["own_delta95"],[expected,expected])
     def test_sequential(self):
         from types import SimpleNamespace
         r=SimpleNamespace(game_id="g",block=1,down=1,ydstogo=10,yardline_100=80,score_differential=0,half_seconds_remaining=1000,half=1,team="A",opponent_team="B",posteam_timeouts_remaining=3,defteam_timeouts_remaining=3)
@@ -335,7 +347,44 @@ def main():
       "Team and opponent conditional donor pools shrink toward league using fixed support-based weights; no manual team-specific probabilities. Bucket choices and prior windows are experimental. Analog and snap results do not establish full-game predictive accuracy."])
     (out/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     print("DRIVE_TRANSITION_RESULTS",json.dumps(r),flush=True)
+def recover_summary():
+    """Recover persisted simulation outputs without resampling any paths."""
+    out=Path("reports/drive_transition_research")
+    files=[out/"drive_scores.parquet",out/"path_coverage.parquet",out/"observed_drive_intervals.parquet",out/"source_progress.json"]
+    x=pd.read_parquet(files[0]);v=pd.read_parquet(files[1]);d=pd.read_parquet(files[2])
+    audit=json.loads(files[3].read_text())
+    key=["game_id","block","model"]
+    if x.duplicated(key).any() or v.duplicated(key).any():raise ValueError("Duplicate simulation results")
+    expected={"analog_league","analog_team","analog_matchup","snap_league","snap_team","snap_matchup"}
+    if set(v.model)!=expected or set(x.model)!=expected:raise ValueError("Missing candidates")
+    if not v.groupby(["game_id","block"]).model.nunique().eq(len(expected)).all():raise ValueError("Incomplete coverage ledger")
+    if not v.groupby(["game_id","block"]).matched.nunique().eq(1).all():raise ValueError("Inconsistent matched flags")
+    idx=pd.MultiIndex.from_frame(v.loc[v.matched.eq(1),key])
+    if not idx.sort_values().equals(pd.MultiIndex.from_frame(x[key]).sort_values()):raise ValueError("Matched score coverage differs")
+    if len(list(out.glob("fold_*.parquet")))!=49 or len(list(out.glob("coverage_*.parquet")))!=49:raise ValueError("Incomplete saved folds")
+    if v[["game_id","block"]].drop_duplicates().shape[0]!=10364 or len(idx)!=8704*len(expected):raise ValueError("Unexpected archived coverage")
+    r=summarize(x,v)
+    pd.DataFrame(r).to_csv(out/"comparisons.csv",index=False)
+    # Report how outcome-independent start sampling and model completion
+    # affect the matched evaluation population, particularly late-game starts.
+    starts=v.groupby(["game_id","block"],as_index=False).matched.first().merge(d,on=["game_id","block"],validate="one_to_one")
+    starts["urgency"]=np.where(starts.half.eq(2)&starts.half_seconds_remaining.le(300),np.where(starts.score_differential.lt(0),"late_trailing",np.where(starts.score_differential.gt(0),"late_leading","late_tied")),"other")
+    groups=[]
+    for segment,g in starts.groupby("urgency"):
+        for matched,h in g.groupby("matched"):
+            groups.append(dict(urgency=segment,matched=int(matched),starts=len(h),clock=float(h.half_seconds_remaining.mean()),own_points=float(h.own.mean()),snaps=float(h.snaps.mean()),elapsed=float(h.gap.mean())))
+    pd.DataFrame(groups).to_csv(out/"matched_selection_audit.csv",index=False)
+    report=dict(source=audit,results=r,paths_per_start=N,recovered_from_run=49924220941,
+      input_sha256={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in files},selection=groups,
+      limitations=["Recovery of original persisted draws, not a fresh run. Conditional observed starts; not pregame or full-game forecasts.",
+                   "Matched score comparisons exclude starts where any candidate completed fewer than 95% paths. Selection audit reports the resulting bias; do not claim universal drive accuracy.",
+                   "Analog infeasibility and sequential failed paths remain explicitly reported. Terminal rules and scoring marks are empirical; no production promotion."])
+    (out/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+    print("DRIVE_TRANSITION_RESULTS",json.dumps(r),flush=True)
+    print("DRIVE_TRANSITION_SELECTION",json.dumps(groups),flush=True)
+
 if __name__=="__main__":
     import sys
     if "--self-test" in sys.argv:unittest.main(argv=[sys.argv[0]])
+    elif "--summarize-existing" in sys.argv:recover_summary()
     else:main()

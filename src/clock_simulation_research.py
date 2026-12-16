@@ -37,8 +37,13 @@ def repair_clock(game_clock,quarter_clock,qtr,half):
     raw=np.asarray(game_clock,float)-(1800 if half==1 else 0)
     qraw=np.asarray(quarter_clock,float)
     low=np.where(qtr%2==1,900.,0.);high=low+900.
-    if len(raw)==0 or (np.diff(qtr)<0).any() or not np.isin(qtr,[2*half-1,2*half]).all():
-        raise ValueError("Invalid ordered quarter labels")
+    if len(raw)==0 or not np.isin(qtr,[2*half-1,2*half]).all():
+        raise ValueError("Invalid half/quarter membership")
+    # Some historical play IDs are not chronological in quarter labels.
+    # Preserve ledger order; never sort by repaired timestamps to manufacture
+    # a possession sequence. Quarantine the whole half from transition fits.
+    reversals=np.r_[False,np.diff(qtr)<0]
+    unordered=bool(reversals.any())
     good=np.isfinite(raw)&(raw>=low)&(raw<=high)
     qgood=np.isfinite(qraw)&(qraw>=0)&(qraw<=900)
     alternative=qraw+low
@@ -50,22 +55,25 @@ def repair_clock(game_clock,quarter_clock,qtr,half):
                     np.r_[1800.,chosen[~missing],0.])
     filled=np.clip(filled,low,high)
     repaired=IsotonicRegression(increasing=False,y_min=0,y_max=1800).fit_transform(ix,filled)
-    repaired=np.clip(np.rint(repaired),low,high).astype(int)
+    # Quarter-specific clipping after isotonic regression would reintroduce
+    # reversals when the source labels themselves are unordered. Use only
+    # half bounds in that case, for audit placeholders, never training.
+    repaired=np.clip(np.rint(repaired),0 if unordered else low,1800 if unordered else high).astype(int)
     if (np.diff(repaired)>0).any():raise ValueError("Clock repair violated chronology")
     shift=np.abs(repaired-filled)
-    eligible=bool(missing.sum()<=2 and not missing.all() and not conflict.any() and shift.max()<=30)
-    metrics=dict(raw_missing=int((~np.isfinite(raw)).sum()),
+    eligible=bool(not unordered and missing.sum()<=2 and not missing.all() and not conflict.any() and shift.max()<=30)
+    metrics=dict(quarter_reversals=int(reversals.sum()),raw_missing=int((~np.isfinite(raw)).sum()),
                  raw_out_of_quarter=int((np.isfinite(raw)&~good).sum()),
                  raw_increases=int((np.diff(raw)>0).sum()),
                  quarter_fallback=int((~good&qgood).sum()),clock_conflicts=int(conflict.sum()),
                  interpolated=int(missing.sum()),monotone_adjusted=int((shift>0).sum()),
                  max_monotone_shift=float(shift.max()),clock_eligible=int(eligible))
-    changed=~good|conflict|missing|(shift>0)
+    changed=~good|conflict|missing|(shift>0)|reversals
     details=[dict(block=int(i),raw_game_half_clock=None if not np.isfinite(raw[i]) else float(raw[i]),
                   quarter_clock=None if not np.isfinite(qraw[i]) else float(qraw[i]),
                   repaired_clock=int(repaired[i]),quarter=int(qtr[i]),
                   fallback=bool(not good[i] and qgood[i]),conflict=bool(conflict[i]),
-                  interpolated=bool(missing[i]),monotone_shift=float(shift[i]))
+                  interpolated=bool(missing[i]),quarter_reversal=bool(reversals[i]),monotone_shift=float(shift[i]))
              for i in np.flatnonzero(changed)]
     return repaired,metrics,details
 
@@ -124,7 +132,7 @@ def reconstruct(raw,d):
     b=pd.DataFrame(out);t=pd.DataFrame(truth);a=pd.DataFrame(audit)
     if set(t.game_id)!=set(d.game_id):raise ValueError("Missing source games")
     np.testing.assert_array_equal(t.set_index("game_id").loc[d.game_id,Y],d[Y])
-    return b,t,a,pd.DataFrame(clock_audit),pd.DataFrame(clock_details,columns=["game_id","half","play_id","block","raw_game_half_clock","quarter_clock","repaired_clock","quarter","fallback","conflict","interpolated","monotone_shift"])
+    return b,t,a,pd.DataFrame(clock_audit),pd.DataFrame(clock_details,columns=["game_id","half","play_id","block","raw_game_half_clock","quarter_clock","repaired_clock","quarter","fallback","conflict","interpolated","quarter_reversal","monotone_shift"])
 
 def build_pools(b,t,d,yr):
     games=set(d.loc[d.season.between(yr-3,yr-1),"game_id"])
@@ -253,6 +261,24 @@ class Tests(unittest.TestCase):
         c,m,detail=repair_clock([np.nan,np.nan],[np.nan,np.nan],[1,2],1)
         self.assertEqual(m["clock_eligible"],0)
 
+    def test_out_of_order_quarter_quarantine(self):
+        c,m,detail=repair_clock([3600,2200,2900,1800],[900,400,200,0],[1,2,1,2],1)
+        self.assertEqual(m["quarter_reversals"],1)
+        self.assertEqual(m["clock_eligible"],0)
+        self.assertTrue((np.diff(c)<=0).all())
+        self.assertTrue(any(v["quarter_reversal"] for v in detail))
+        self.assertTrue(((c>=0)&(c<=1800)).all())
+    def test_quarantined_half_excluded(self):
+        d=pd.DataFrame({"game_id":[str(i) for i in range(300)],"season":[2024]*300})
+        t=d[["game_id"]].assign(home_points=20,away_points=20,home_blocks=10,away_blocks=10,first_home=1)
+        rows=[]
+        for gid in d.game_id:
+            for rem in (60,240,600):
+                rows.append(dict(game_id=gid,remaining=rem,margin=0,seconds=10,own_points=3,opp_points=0,snaps=1,same_next=0,clock_eligible=1))
+        rows.append(dict(game_id="0",remaining=600,margin=0,seconds=999,own_points=99,opp_points=0,snaps=1,same_next=0,clock_eligible=0))
+        pools,*_=build_pools(pd.DataFrame(rows),t,d,2025)
+        self.assertFalse((pools[(2,-1)][:,1]==99).any())
+
     def test_clock_and_score(self):
         a=np.array([[300,3,0,5,0]])
         pools={(s,c,k):(a,np.ones(1)) for s in (0,1) for c in range(3) for k in range(-1,5)}
@@ -279,7 +305,13 @@ def main():
     for yr,g in d.groupby("season",sort=True):
         raw=nfl.load_pbp([int(yr)]).select(COLS).to_pandas()
         b,t,a,ca,cd=reconstruct(raw,g);bs.append(b);ts.append(t);audits.append(a);clock_audits.append(ca);clock_details.append(cd)
-        source.append(dict(season=int(yr),games=len(g),blocks=len(b),prestart_scoring=int(a.prestart_scoring.sum()),zero_duration=int(a.zero_duration.sum()),missing_legal_snaps=int(a.missing_legal_snaps.sum()),clock_quarantined_halves=int(ca.clock_eligible.eq(0).sum()),clock_repair_counts={k:int(ca[k].sum()) for k in ["raw_missing","raw_out_of_quarter","raw_increases","quarter_fallback","clock_conflicts","interpolated","monotone_adjusted"]},max_monotone_shift=float(ca.max_monotone_shift.max())))
+        source.append(dict(season=int(yr),games=len(g),blocks=len(b),prestart_scoring=int(a.prestart_scoring.sum()),zero_duration=int(a.zero_duration.sum()),missing_legal_snaps=int(a.missing_legal_snaps.sum()),clock_quarantined_halves=int(ca.clock_eligible.eq(0).sum()),clock_repair_counts={k:int(ca[k].sum()) for k in ["quarter_reversals","raw_missing","raw_out_of_quarter","raw_increases","quarter_fallback","clock_conflicts","interpolated","monotone_adjusted"]},max_monotone_shift=float(ca.max_monotone_shift.max())))
+        # Keep per-season diagnostics even if a later season or the
+        # evaluation fails. A failed job uploads these partial artifacts.
+        checkpoints=out/"source_checkpoints";checkpoints.mkdir(exist_ok=True)
+        ca.to_csv(checkpoints/f"clock_half_audit_{yr}.csv",index=False)
+        cd.to_csv(checkpoints/f"clock_block_anomalies_{yr}.csv",index=False)
+        (out/"source_progress.json").write_text(json.dumps(source,indent=2)+"\n")
         print("CLOCK_SOURCE",json.dumps(source[-1]),flush=True)
     b=pd.concat(bs,ignore_index=True);t=pd.concat(ts,ignore_index=True);audit=pd.concat(audits,ignore_index=True)
     b.to_parquet(out/"drive_blocks.parquet",index=False);t.to_parquet(out/"game_truth.parquet",index=False);audit.to_parquet(out/"block_audit.parquet",index=False)
@@ -297,7 +329,7 @@ def main():
     for name,x in (("regulation_scores",reg),("final_scores",final),("script_scores",scripts)):x.to_parquet(out/(name+".parquet"),index=False)
     report=dict(regulation=rr,final=fr,vs_clock_regulation=rs,vs_clock_final=fs,script=metrics,keys=aggregate_keys(reg),source=source,runtime=runtime,
         input_sha256={str(q):hashlib.sha256(q.read_bytes()).hexdigest() for q in [panel,points,out/"drive_blocks.parquet"]},
-        limitations=["Drive blocks are chronological legal-snap fixed-drive/team/half segments. Scoring events between starts assigned to previous block (prestart to first), not official drive attribution. Exact point ledger; zero-duration padded 1s, opening interval included, source anomalies audited. Game-clock fallback to quarter clock, bounded interpolation and monotonic correction; halves with conflicting clocks, >2 missing clock starts or >30-second monotone correction excluded from transition pools only. All games retained for truth and scoring reconciliation. Repair thresholds are research assumptions, not verified official clock corrections.",
+        limitations=["Drive blocks are chronological legal-snap fixed-drive/team/half segments. Scoring events between starts assigned to previous block (prestart to first), not official drive attribution. Exact point ledger; zero-duration padded 1s, opening interval included, source anomalies audited. Game-clock fallback to quarter clock, bounded interpolation and monotonic correction; halves with reversed quarter labels, conflicting clocks, >2 missing clock starts or >30-second monotone correction excluded from transition pools only. All games retained for truth and scoring reconciliation. Repair thresholds are research assumptions, not verified official clock corrections.",
         "Clock advances by sampled block duration; if beyond half, no points and proportionally reduced snaps. Second half starts opposite initial receiving side, approximate rare exceptions. No explicit field position, timeouts, scoring-play clock, legal PAT/2pt choices, special-teams transition types, or possession-level OT.",
         "Clock-only vs clock+score state controls share prior three seasons and approximate anchor tilt; score state uses 25% broad fallback. 10k paths per game per model, deterministic seeds. Hybrid scores mix empirical and simulated supports, but script diagnostics only from raw clock paths.",
         "All historical periods examined previously; current corrected PBP not historical vintages. No player-level claims or production changes."])

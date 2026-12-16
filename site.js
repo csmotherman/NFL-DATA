@@ -1196,6 +1196,7 @@
     } else if(!state.teamForecastLoading) {
       $('dashHealth').textContent+=' Dedicated team forecast unavailable; showing the labeled legacy snapshot.';
     }
+    if(fresh){const card=$('dashSummary').querySelector('.summary-card');if(card)card.outerHTML=summaryCard('Forecast games',rows.length,'Independent team projections');}
     $('dashGameCards').innerHTML=rows.length?rows.map(row=>{
       const margin=num(row.model_home_margin),total=num(row.model_total);
       const hs=num(row.model_home_score)??(margin===null||total===null?null:(total+margin)/2);

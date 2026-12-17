@@ -20,7 +20,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: representative-replays
-          run-id: 50148433433
+          run-id: 50152289011
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/prime-replays
       - name: Verify replay snapshot and stage JSON only
@@ -41,6 +41,10 @@ jobs:
               assert p["schema"]=="prime-replay-v1" and p["game_id"]==g["game_id"] and p["forecast_generated_at"]==g["generated_at"]
               assert p["scope"]=="regulation_only" and p["events"][-1]["score_after"]==p["final_score"]==p["modal_score"]
               assert all(v["index"]==i for i,v in enumerate(p["events"]))
+              assert p["geometry_candidates_checked"]>=1
+              for e in p["events"]:
+                  if e["kind"]=="transition" and e["yards"] is not None and e["action"] in ("dropback","rush","kneel") and (e["event"] in (0,1,3,4) or e["action"]=="kneel"):
+                      assert 0<=e["field"]-e["yards"]<=100
               (dst/f).write_bytes((src/f).read_bytes())
           (dst/"manifest.json").write_bytes((src/"manifest.json").read_bytes())
           PY
@@ -60,7 +64,7 @@ jobs:
           srv=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory="dist"))
           threading.Thread(target=srv.serve_forever,daemon=True).start()
           url=f"http://127.0.0.1:{srv.server_port}/"
-          errors=[]
+          errors=[];measured=0;adjustments=0;scoring_plays=0
           with sync_playwright() as p:
               b=p.chromium.launch()
               page=b.new_page(viewport={"width":1440,"height":1000})
@@ -69,6 +73,19 @@ jobs:
                   page.goto(url+"#matchup/"+g["game_id"])
                   page.get_by_role("button",name="Run game simulation").click()
                   expect(page.locator(".replay-event")).to_have_count(g["events"])
+                  events=json.loads(Path("dist/research-preview/replays",g["game_id"]+".json").read_text())["events"]
+                  result=page.evaluate("""events=>{let n=0,a=0,s=0;for(const e of events){const g=PrimeReplay.geometry(e);if(g.measurable){if(!g.valid||Math.abs(Math.abs(g.end-g.start)-Math.abs(e.yards)*5)>1e-9)throw Error("Yardage geometry mismatch "+e.index);if((g.end-g.start)!==g.dir*e.yards*5)throw Error("Gain direction mismatch");n++;if(g.adjustment)a++}const score=PrimeReplay.scoring(e,["HOME","AWAY"]);if(score.reduce((n,x)=>n+x.points,0)!==e.score_after.reduce((a,b)=>a+b,0)-e.score_before.reduce((a,b)=>a+b,0))throw Error("Scoring ledger mismatch");if(score.length)s++}return {n,a,s}}""",events)
+                  measured+=result["n"];adjustments+=result["a"];scoring_plays+=result["s"]
+                  if g["game_id"]=="2026_15_DET_MIN":
+                      for kind in ("td","fg"):
+                          e=next(e for e in events if any(x["kind"]==kind for x in page.evaluate("e=>PrimeReplay.scoring(e,[\"MIN\",\"DET\"])",e)))
+                          page.locator(".replay-event").nth(e["index"]).click()
+                          expect(page.locator(".score-celebration."+kind)).to_be_visible()
+                          expect(page.locator(".score-increase")).to_be_visible()
+                      e=next(e for e in events if e["yards"] is not None and e["yards"]>=20 and e["event"] in (0,1,4) and e["action"] in ("rush","dropback"))
+                      page.locator(".replay-event").nth(e["index"]).click()
+                      expect(page.locator(".replay-yard-chip").first).to_have_text("+"+str(e["yards"])+" yards")
+                      expect(page.locator(".replay-field-wrap svg")).to_have_attribute("data-credited-yards",str(e["yards"]))
                   page.locator(".replay-event").last.click()
                   expect(page.locator(".replay-scoreboard strong").nth(0)).to_have_text(str(g["score"][1]))
                   expect(page.locator(".replay-scoreboard strong").nth(1)).to_have_text(str(g["score"][0]))
@@ -87,7 +104,7 @@ jobs:
               b.close()
           srv.shutdown()
           assert not errors,errors
-          print("REPLAY_BROWSER_PASS",len(m["games"]),sum(x["events"] for x in m["games"]))
+          print("REPLAY_BROWSER_PASS",len(m["games"]),sum(x["events"] for x in m["games"]),"exact_yardage",measured,"spot_adjustments",adjustments,"scoring_plays",scoring_plays)
           PY
       - name: Commit validated replay data to main
         run: |

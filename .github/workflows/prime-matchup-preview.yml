@@ -1,0 +1,37 @@
+name: PRIME isolated matchup preview
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'research-preview/**'
+      - 'src/test_prime_matchup_preview.py'
+      - '.github/workflows/prime-matchup-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: prime-live-payload
+          run-id: 50121825588
+          github-token: ${{ github.token }}
+          path: reports/prime_matchup_preview/data
+      - run: cp research-preview/index.html reports/prime_matchup_preview/index.html
+      - run: python src/test_prime_matchup_preview.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prime-matchup-preview
+          path: reports/prime_matchup_preview/
+          if-no-files-found: error

@@ -4,7 +4,7 @@
   "publication_allowed": false,
   "season": 2026,
   "week": 15,
-  "generated_at": "2026-12-17T18:06:52.896786+00:00",
+  "generated_at": "2026-12-17T20:12:03.671608+00:00",
   "games": 16,
   "players": 525,
   "roster_matched": 513,
@@ -18,18 +18,19 @@
     "readiness": 50114177151,
     "scores": 50114848872,
     "players": 50117929007,
-    "paths": 50119175195
+    "paths": 50119175195,
+    "return_role": 50146512030
   },
   "sha256": {
     "reports/live_input_readiness/report.json": "c280f7fecc14bd3b11a47b9ea34011e3952e2fd172942c045b28c75333c64cc5",
     "reports/live_input_readiness/upcoming_games.csv": "d54b6e89db7fed34ede879c4b5065ff898466be92375d70f84760df4e6504311",
     "reports/live_score_shadow/report.json": "ecbdfd8096e532e8616ea8b09c60e5cea7950c1638e593b3b9cb390d8bf658bc",
-    "reports/live_player_exact/report.json": "654f5fe30a8e7a3f5f96f36e81a4351842b002a512899b59ba03947c8d21c0ad",
-    "reports/live_player_exact/ppr_points.parquet": "39a48484c7c16496b22698a245868907ae012355d9aa47b15b9e428c4f9a90de",
-    "reports/live_player_exact/qb_distribution.parquet": "5cc7f3c48235a3171cce42405d2c924df6ee1a2e04dc5582a1a32cfd8c40c470",
-    "reports/live_integrated_shadow/report.json": "7df62d51ccd07774f0ee0c5225d80615bb5738e2363c12d0b926f84a7205c698",
-    "reports/live_integrated_shadow/player_distributions.parquet": "b7df4877503277f00d8b155702400e7afb89944bd2e455353d8adf0805e76071",
-    "reports/live_integrated_shadow/path_audit.csv": "5982dd0cf0eab4196dffbe0d5c73cba0bf5cc4d4e242aa073acc9a33b359dfb3",
+    "reports/live_player_exact/report.json": "6539005efa45d0fc34b86c98121edce2ab991e36e18de591831c44f23bd8271c",
+    "reports/live_player_exact/ppr_points.parquet": "025e8590a16c0fe58ef143d69120acf5ce0adbe2ff7f1587ad54049d31501213",
+    "reports/live_player_exact/qb_distribution.parquet": "d4291ec14269b75aa75940114995d4f35249b12920af1e55eeeb0a7fa43ae324",
+    "reports/live_integrated_shadow/report.json": "461727a6e80eb76ed1c6ee50f893cf8f2adcf9197d1b922af4a417707fcb76c6",
+    "reports/live_integrated_shadow/player_distributions.parquet": "3096bec8faf42dca1e96c1ec6b443d8e28bece1291ed7a65cbb177ef08e8852c",
+    "reports/live_integrated_shadow/path_audit.csv": "fa7e715d5d6b8ec719fd9e43d4e680845845e4b4a11fe07fd79b4b92e3c47924",
     "reports/live_input_readiness/retrieved_weekly_rosters.parquet": "52c2f737ce68c3d071a8228f7ef18b9fa8f45b90a91e5c51b0b0fd527f719d8a",
     "reports/live_input_readiness/injuries_2026.parquet": "f15b7603477b24cb79ac09903f5bf1750ede7785471028003593ceca36977909"
   },
@@ -153,9 +154,229 @@
     "Website integration and production approval pending"
   ],
   "warnings": [
+    "Return-role scenario: established players with no opportunities in the last team game are modeled conditional on resuming recent usage when roster evidence permits. Not a verified active-lineup forecast.",
     "Research shadow; not approved for publication or guaranteed lineup accuracy.",
     "Point projections are full-game component forecasts. QB ranges use standalone empirical full-game errors; other positions use integrated regulation paths. Joint scenario probabilities use regulation paths for every position.",
     "Roster and injury evidence was retrieved before kickoff but source publication timestamps are unavailable. No status is inferred from absence. Projections are not injury-adjusted.",
     "Unsupported scoring and fumble attribution remain; no overtime player simulation. No prospective accuracy measurement yet."
+  ],
+  "return_role_correction": true,
+  "return_role_validation": [
+    {
+      "window": "2025",
+      "cohort": "all",
+      "metric": "attempts",
+      "n": 1847,
+      "base_mae": 4.753468003781887,
+      "revised_mae": 6.427771303420351
+    },
+    {
+      "window": "2025",
+      "cohort": "all",
+      "metric": "carries",
+      "n": 5307,
+      "base_mae": 1.7619650062748229,
+      "revised_mae": 2.0223460100019888
+    },
+    {
+      "window": "2025",
+      "cohort": "all",
+      "metric": "targets",
+      "n": 7938,
+      "base_mae": 1.4305772888064503,
+      "revised_mae": 1.534554699058262
+    },
+    {
+      "window": "2025",
+      "cohort": "return_played",
+      "metric": "attempts",
+      "n": 42,
+      "base_mae": 15.029769305576483,
+      "revised_mae": 9.155581963396694
+    },
+    {
+      "window": "2025",
+      "cohort": "return_played",
+      "metric": "carries",
+      "n": 141,
+      "base_mae": 3.7470869606769166,
+      "revised_mae": 2.10318717777928
+    },
+    {
+      "window": "2025",
+      "cohort": "return_played",
+      "metric": "targets",
+      "n": 188,
+      "base_mae": 2.0161983941724384,
+      "revised_mae": 1.720134147944662
+    },
+    {
+      "window": "2025",
+      "cohort": "return_absent",
+      "metric": "attempts",
+      "n": 147,
+      "base_mae": 0.24763660683647554,
+      "revised_mae": 15.99147486439061
+    },
+    {
+      "window": "2025",
+      "cohort": "return_absent",
+      "metric": "carries",
+      "n": 427,
+      "base_mae": 0.5232739692939485,
+      "revised_mae": 4.143476827715118
+    },
+    {
+      "window": "2025",
+      "cohort": "return_absent",
+      "metric": "targets",
+      "n": 479,
+      "base_mae": 1.0632915986043225,
+      "revised_mae": 2.943190163254944
+    },
+    {
+      "window": "2026",
+      "cohort": "all",
+      "metric": "attempts",
+      "n": 1451,
+      "base_mae": 4.505618529720178,
+      "revised_mae": 6.2772255781612785
+    },
+    {
+      "window": "2026",
+      "cohort": "all",
+      "metric": "carries",
+      "n": 4031,
+      "base_mae": 1.858289653102832,
+      "revised_mae": 2.1775744724047
+    },
+    {
+      "window": "2026",
+      "cohort": "all",
+      "metric": "targets",
+      "n": 6386,
+      "base_mae": 1.439901054442939,
+      "revised_mae": 1.538861824266343
+    },
+    {
+      "window": "2026",
+      "cohort": "return_played",
+      "metric": "attempts",
+      "n": 21,
+      "base_mae": 21.789608682448247,
+      "revised_mae": 10.555791559014887
+    },
+    {
+      "window": "2026",
+      "cohort": "return_played",
+      "metric": "carries",
+      "n": 112,
+      "base_mae": 4.404512035852037,
+      "revised_mae": 2.160381082905338
+    },
+    {
+      "window": "2026",
+      "cohort": "return_played",
+      "metric": "targets",
+      "n": 157,
+      "base_mae": 2.9433909071949023,
+      "revised_mae": 2.0827286619809904
+    },
+    {
+      "window": "2026",
+      "cohort": "return_absent",
+      "metric": "attempts",
+      "n": 137,
+      "base_mae": 0.2219623374491923,
+      "revised_mae": 15.081023027185147
+    },
+    {
+      "window": "2026",
+      "cohort": "return_absent",
+      "metric": "carries",
+      "n": 408,
+      "base_mae": 0.542843642040943,
+      "revised_mae": 4.140408607326236
+    },
+    {
+      "window": "2026",
+      "cohort": "return_absent",
+      "metric": "targets",
+      "n": 458,
+      "base_mae": 0.928334243312002,
+      "revised_mae": 2.705353335447733
+    },
+    {
+      "window": "combined",
+      "cohort": "all",
+      "metric": "attempts",
+      "n": 3298,
+      "base_mae": 4.644423253368443,
+      "revised_mae": 6.361536662016192
+    },
+    {
+      "window": "combined",
+      "cohort": "all",
+      "metric": "carries",
+      "n": 9338,
+      "base_mae": 1.8035461426384662,
+      "revised_mae": 2.0893545698590597
+    },
+    {
+      "window": "combined",
+      "cohort": "all",
+      "metric": "targets",
+      "n": 14324,
+      "base_mae": 1.4347340583788195,
+      "revised_mae": 1.5364749239660256
+    },
+    {
+      "window": "combined",
+      "cohort": "return_played",
+      "metric": "attempts",
+      "n": 63,
+      "base_mae": 17.283049097867067,
+      "revised_mae": 9.622318495269422
+    },
+    {
+      "window": "combined",
+      "cohort": "return_played",
+      "metric": "carries",
+      "n": 253,
+      "base_mae": 4.038120986050884,
+      "revised_mae": 2.1285062187837007
+    },
+    {
+      "window": "combined",
+      "cohort": "return_played",
+      "metric": "targets",
+      "n": 345,
+      "base_mae": 2.4381381754609217,
+      "revised_mae": 1.8851409267959767
+    },
+    {
+      "window": "combined",
+      "cohort": "return_absent",
+      "metric": "attempts",
+      "n": 284,
+      "base_mae": 0.23525148392782128,
+      "revised_mae": 15.552278027428816
+    },
+    {
+      "window": "combined",
+      "cohort": "return_absent",
+      "metric": "carries",
+      "n": 835,
+      "base_mae": 0.5328361566960728,
+      "revised_mae": 4.141977625417317
+    },
+    {
+      "window": "combined",
+      "cohort": "return_absent",
+      "metric": "targets",
+      "n": 937,
+      "base_mae": 0.9973252499128787,
+      "revised_mae": 2.8269369432595304
+    }
   ]
 }

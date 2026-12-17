@@ -1,0 +1,48 @@
+name: PRIME conditional roster sensitivity
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/roster_sensitivity.py'
+      - '.github/workflows/prime-roster-sensitivity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sensitivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/roster_sensitivity.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: live-player-exact
+          run-id: 50117929007
+          github-token: ${{ github.token }}
+          path: reports/live_player_exact
+      - uses: actions/download-artifact@v4
+        with:
+          name: live-availability-review
+          run-id: 50127351882
+          github-token: ${{ github.token }}
+          path: reports/live_availability_review
+      - uses: actions/download-artifact@v4
+        with:
+          name: prime-live-payload
+          run-id: 50121825588
+          github-token: ${{ github.token }}
+          path: reports/prime_live_payload
+      - run: python src/roster_sensitivity.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: roster-sensitivity
+          path: reports/roster_sensitivity/
+          if-no-files-found: warn

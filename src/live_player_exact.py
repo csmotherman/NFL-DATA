@@ -137,3 +137,108 @@ def point_forecast(p,u,e,t):
     if not np.isfinite(b[["component","blend75"]].to_numpy()).all():raise ValueError("Nonfinite player forecast")
     return b
 
+
+from ppr_distribution import prepare as distribution_prepare,weighted_quantile,Q,BINS
+
+def attach_opponent(u,target):
+    meta=pd.concat([target[["game_id","home_team","away_team"]].rename(columns={"home_team":"team","away_team":"opponent"}),
+                    target[["game_id","away_team","home_team"]].rename(columns={"away_team":"team","home_team":"opponent"})],ignore_index=True)
+    return u.merge(meta,on=["game_id","team"],validate="many_to_one")
+
+def compare(now,old,keys,cols,label):
+    z=now[keys+cols].merge(old[keys+cols],on=keys,how="outer",indicator=True,suffixes=("","_old"),validate="one_to_one")
+    if not z._merge.eq("both").all():raise ValueError(label+" key mismatch "+str(z._merge.value_counts().to_dict()))
+    err={}
+    for k in cols:
+        a=z[k].to_numpy(float);b=z[k+"_old"].to_numpy(float)
+        err[k]=float(np.max(np.abs(a-b)))
+        np.testing.assert_allclose(a,b,rtol=1e-5,atol=1e-5,err_msg=label+" "+k)
+    return dict(rows=len(z),max_abs_error=err)
+
+def marginal_qb(b,history):
+    p=history.loc[history.prior_pos.eq("QB")&~history.out_flag]
+    if len(p)<100:raise ValueError("Insufficient QB history")
+    residual=p.actual.to_numpy()-p.blend75.to_numpy()
+    pb=np.digitize(p.blend75,BINS[1:-1]);rows=[]
+    for r in b.loc[b.prior_pos.eq("QB")].itertuples(index=False):
+        k=np.digitize(r.blend75,BINS[1:-1]);w=np.full(len(p),100./len(p))+(pb==k)
+        v=r.blend75+weighted_quantile(residual,w)
+        lo,med,hi=np.quantile(v,[.1,.5,.9])
+        rows.append(dict(game_id=r.game_id,team=r.team,player_id=r.player_id,model="blend75_empirical_local",mean=float(v.mean()),p10=float(lo),p50=float(med),p90=float(hi),prob10=float((v>=10).mean()),prob20=float((v>=20).mean())))
+    return pd.DataFrame(rows)
+
+def infer(p,eh,th,ph,totals,target,old,coverage,archive):
+    q=usage_inputs(p,totals,target,old,coverage)
+    u=attach_opponent(opportunities(q,archive),target)
+    e=efficiency(eh,u);t=touchdowns(th,u);b=point_forecast(ph,u,e,t)
+    return q,u,e,t,b
+
+class Tests(unittest.TestCase):
+    def test_reserve(self):
+        self.assertAlmostEqual(reserve({"attempts":[4.,80.]},"attempts"),.05)
+    def test_compare(self):
+        a=pd.DataFrame({"id":["a"],"v":[1.]})
+        self.assertEqual(compare(a,a,["id"],["v"],"test")["rows"],1)
+
+def main():
+    root=Path("reports");out=root/"live_player_exact";out.mkdir(parents=True,exist_ok=True)
+    ready=root/"live_input_readiness";usage=root/"player_usage_research"
+    paths=[ready/"report.json",ready/"retrieved_schedule.parquet",ready/"eligible_history.parquet",ready/"retrieved_player_stats.parquet",
+        ready/"retrieved_team_stats.parquet",ready/"upcoming_games.csv",usage/"player_usage_predictions.parquet",usage/"candidate_coverage.parquet",
+        usage/"player_usage_source.parquet",root/"feature_family_ablation/retrieved_schedule.parquet",
+        root/"availability_audit/availability_predictions.parquet",root/"positional_efficiency/efficiency_source.parquet",
+        root/"positional_efficiency/player_efficiency_predictions.parquet",root/"touchdown_research/touchdown_source.parquet",
+        root/"touchdown_research/touchdown_predictions.parquet",root/"ppr_research/ppr_source.parquet",
+        root/"ppr_research/ppr_predictions.parquet",root/"ppr_distribution/distribution_predictions.parquet",root/"live_score_shadow/report.json"]
+    rd=json.loads(paths[0].read_text());score=json.loads(paths[-1].read_text())
+    fresh,h,raw,team=[pd.read_parquet(f) for f in paths[1:5]]
+    old,coverage,p,s,au,eh,ep,th,tp,ph,pp,dp=[pd.read_parquet(f) for f in paths[6:18]]
+    s=s.loc[s.season.ge(2016)].copy();s["kickoff"]=kickoff_utc(s)
+    yr,wk=int(rd["season"]),int(rd["week"])
+    target=fresh.loc[fresh.game_id.isin(pd.read_csv(paths[5]).game_id)].copy()
+    if not rd["source_ready"] or set(target.game_id)!={g["game_id"] for g in score["games"]}:raise ValueError("Readiness mismatch")
+    if target.kickoff.le(pd.Timestamp.now(tz="UTC")).any():raise ValueError("Target kickoff passed")
+    # Week 14 replay using exact historical source artifacts, no fresh revisions.
+    rw=wk-1;fold=((rw-1)//4)*4+1
+    replay=s.loc[s.season.eq(yr)&s.week.eq(rw)].copy()
+    ids=set(release_history(s,yr,rw));fitids=set(release_history(s,yr,fold))
+    hist=p.loc[p.game_id.isin(ids)].copy()
+    archive=adapt_prepare(old.loc[old.game_id.isin(fitids)])
+    q,u,e,t,b=infer(hist,eh.loc[eh.game_id.isin(ids)],th.loc[th.game_id.isin(ids)],ph.loc[ph.game_id.isin(ids)],
+        hist.groupby(["game_id","team"],as_index=False)[MARKETS].sum(),replay,old,coverage,archive)
+    replay_ids=set(replay.game_id)
+    baseline=adapt_prepare(old.loc[old.game_id.isin(replay_ids)])
+    checks={"raw_usage":compare(q,baseline,KEY+["metric"],MODELS+["team_total_pred"],"raw usage"),
+      "selected_usage":compare(u,au.loc[au.game_id.isin(replay_ids)],KEY+["metric"],["share","redistribute","team_total_pred"],"selected usage")}
+    em={"pass_yards":"recursive_half10_p2","completions":"recursive_half6_p2","rush_yards":"recursive_half10_p10","rec_yards":"player_ridge_half10_p2","receptions":"player_ridge_half10_p2"}
+    er=pd.concat([ep.loc[ep.game_id.isin(replay_ids)&ep.metric.eq(k)&ep.model.eq(v)] for k,v in em.items()])
+    checks["efficiency"]=compare(e,er,KEY+["metric"],["rate","forecast"],"efficiency")
+    checks["td"]=compare(t,tp.loc[tp.game_id.isin(replay_ids)&tp.model.eq("team_share")],KEY+["metric"],["expected_td"],"TD")
+    for name in ("component","blend75"):
+        checks[name]=compare(b,pp.loc[pp.game_id.isin(replay_ids)&pp.model.eq(name)].rename(columns={"pred":name}),KEY,[name],name)
+    mh=distribution_prepare(pp)
+    qb=marginal_qb(b,mh.loc[mh.game_id.isin(ids)])
+    checks["qb_marginal"]=compare(qb,dp.loc[dp.game_id.isin(replay_ids)&dp.prior_pos.eq("QB")&dp.anchor.eq("blend75")&dp.model.eq("empirical_local")],KEY,["mean","p10","p50","p90","prob10","prob20"],"QB distribution")
+    print("PLAYER_EXACT_REPLAY",json.dumps(checks),flush=True)
+    # Current slate: rebuild from fresh eligible history. Archived coverage
+    # must cover every released game (no silent reserve approximation).
+    if not set(h.game_id)<=set(coverage.game_id):raise ValueError("Missing released coverage for fresh games")
+    hp=prepare(raw,h,out);totals,audit=audit_source(hp,team,h)
+    if any((r["absolute_difference"] or 0)>0 for r in audit):raise ValueError("Usage reconciliation")
+    fold=((wk-1)//4)*4+1;fitids=set(release_history(s,yr,fold))
+    archive=adapt_prepare(old.loc[old.game_id.isin(fitids)])
+    q,u,e,t,b=infer(hp,eff_prepare(hp,raw,h),td_prepare(hp,raw,h,out),truth_panel(hp,raw,h),totals,target,old,coverage,archive)
+    qb=marginal_qb(b,mh.loc[mh.game_id.isin(h.game_id)])
+    if target.kickoff.le(pd.Timestamp.now(tz="UTC")).any():raise ValueError("Target started during inference")
+    for name,v in (("usage",u),("efficiency",e),("touchdowns",t),("ppr_points",b),("qb_distribution",qb)):
+        v.to_parquet(out/(name+".parquet"),index=False)
+    report=dict(mode="prospective_player_shadow_exact_replay",publication_allowed=False,season=yr,week=wk,
+       games=int(b.game_id.nunique()),players=len(b),qb_distributions=len(qb),replay_week=rw,replay_checks=checks,
+       generated_at=pd.Timestamp.now(tz="UTC").isoformat(),blockers=["Current lineup/injury status unverified","Live integrated paths not implemented"],
+       sha256={str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in paths})
+    (out/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+    print("LIVE_PLAYER_EXACT",json.dumps({k:v for k,v in report.items() if k!="sha256"}),flush=True)
+if __name__=="__main__":
+    import sys
+    if "--self-test" in sys.argv:unittest.main(argv=[sys.argv[0]])
+    else:main()

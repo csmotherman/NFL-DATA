@@ -1,0 +1,31 @@
+name: PRIME live input readiness
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/live_input_readiness.py'
+      - '.github/workflows/prime-live-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NFL_SNAPSHOT_DIR: ${{ runner.temp }}/prime-live-snapshot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/live_input_readiness.py --self-test
+      - run: python src/live_input_readiness.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-input-readiness
+          path: reports/live_input_readiness/
+          if-no-files-found: warn

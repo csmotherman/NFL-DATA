@@ -1,0 +1,45 @@
+name: PRIME team opportunity research
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/opportunity_research.py'
+      - '.github/workflows/prime-opportunity-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/opportunity_research.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-cohort-simulation
+          run-id: 49939317791
+          github-token: ${{ github.token }}
+          path: reports/full_cohort_simulation
+      - uses: actions/download-artifact@v4
+        with:
+          name: feature-family-ablation
+          run-id: 49702785971
+          github-token: ${{ github.token }}
+          path: reports/feature_family_ablation
+      - run: python src/opportunity_research.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opportunity-research
+          path: reports/opportunity_research/
+          if-no-files-found: warn

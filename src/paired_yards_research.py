@@ -112,7 +112,7 @@ def simulate(d,m,r,marks,team,opp,rng,model):
 def get_actual(p,m,metric):
     parent,col=METRICS[metric];a=m[parent]
     lookup=p.set_index("player_id")[col]
-    y=a.player_id.map(lookup).fillna(0.).to_numpy(float)
+    y=a.player_id.map(lookup).fillna(0.).to_numpy(dtype=float,copy=True)
     unknown=a.unseen.to_numpy(bool)
     y[unknown]=float(p[col].sum()-y[~unknown].sum())
     return y
@@ -185,6 +185,11 @@ class Tests(unittest.TestCase):
         a,b=paired_marks(p,r,pools,np.array([0.,1.]),np.random.default_rng(42),False)
         np.testing.assert_array_equal(a.sum(1),b.sum(1))
         self.assertEqual(a[2].sum(),0)
+    def test_actual_residual(self):
+        p=pd.DataFrame({"player_id":["A","B","C"],"receiving_yards":[-3.,12.,8.]})
+        m={"targets":pd.DataFrame({"player_id":["A","B","__OTHER__"],"unseen":[False,False,True]})}
+        np.testing.assert_allclose(get_actual(p,m,"rec_yards"),[-3.,12.,8.])
+        self.assertEqual(p.receiving_yards.sum(),17.)
     def test_marks(self):
         p=pd.DataFrame(dict(game_id=["g"]*4,team=["X"]*4,opponent_team=["Y"]*4,event=[2,8,0,6],yards=[5,3,-2,-8],off_td=[False]*4))
         self.assertEqual(mark_source(p).kind.tolist(),["catch","rush","rush"])
@@ -200,7 +205,12 @@ def main():
     a,wide=prepare(u,t,s);rates=setup_rates(e);marks=mark_source(m)
     totals=p.groupby(["game_id","team"])[["passing_yards","receiving_yards","completions","receptions"]].sum()
     source=dict(team_games=len(totals),pass_rec_yard_equal=int(totals.passing_yards.eq(totals.receiving_yards).sum()),completion_reception_equal=int(totals.completions.eq(totals.receptions).sum()),marks=len(marks))
+    mismatch=totals.loc[totals.passing_yards.ne(totals.receiving_yards)|totals.completions.ne(totals.receptions)].reset_index()
+    mismatch["yard_difference"]=mismatch.passing_yards-mismatch.receiving_yards
+    mismatch.to_csv(out/"source_credit_exceptions.csv",index=False)
+    p.merge(mismatch[["game_id","team"]],on=["game_id","team"],how="inner",validate="many_to_one").to_parquet(out/"source_credit_exception_players.parquet",index=False)
     print("PAIRED_YARDS_SOURCE",json.dumps(source),flush=True)
+    print("PAIRED_YARDS_SOURCE_EXCEPTIONS",mismatch.to_json(orient="records"),flush=True)
     tick=time.perf_counter();x,c=evaluate(a,wide,s,rates,p,marks)
     x.to_parquet(out/"scores.parquet",index=False);c.to_csv(out/"conservation.csv",index=False)
     rows=summarize(x);pd.DataFrame(rows).to_csv(out/"comparisons.csv",index=False)

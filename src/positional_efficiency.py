@@ -31,7 +31,7 @@ def prepare(archive,raw,s):
     cols=list(dict.fromkeys(["attempts","carries","targets"]+[v[1] for v in SPECS.values()]))
     p=normalize_teams(raw)
     if "season_type" in p:p=p.loc[p.season_type.eq("REG")]
-    p=p.loc[p.game_id.isin(s.game_id)&p.player_id.notna()].copy()
+    p=p.loc[p.game_id.isin(s.game_id)&p.player_id.notna()&p.player_id.astype("string").str.strip().ne("").fillna(False)].copy()
     p["player_id"]=p.player_id.astype(str)
     if not set(KEY+cols)<=set(p):raise ValueError("Missing efficiency columns")
     if p.duplicated(KEY).any():raise ValueError("Duplicate raw player boxes")

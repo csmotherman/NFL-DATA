@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T02:12:37.080367+00:00",
+  "generated_at": "2026-12-17T17:07:04.106941+00:00",
   "season": 2026,
   "week": 15,
   "source_error": null,
@@ -32,7 +32,7 @@
     "2023": {
       "target_margin": {
         "games": 272,
-        "baseline_mae": 10.836313464140266,
+        "baseline_mae": 10.836313464140268,
         "qb_conditional_mae": 10.596618474530786
       },
       "target_total": {
@@ -798,14 +798,14 @@
       "game_id": "2026_15_NYJ_ARI",
       "home": [
         {
-          "id": "00-0041561",
-          "name": "Carson Beck",
+          "id": "00-0039577",
+          "name": "Kedon Slovis",
           "status": "UNKNOWN",
           "rank": 1
         },
         {
-          "id": "00-0039577",
-          "name": "Kedon Slovis",
+          "id": "00-0041561",
+          "name": "Carson Beck",
           "status": "UNKNOWN",
           "rank": 2
         }
@@ -826,22 +826,6 @@
       ],
       "scenarios": [
         {
-          "home_qb": "Carson Beck",
-          "away_qb": "Geno Smith",
-          "home_score": 18.8,
-          "away_score": 23.1,
-          "margin": -4.34,
-          "total": 41.9
-        },
-        {
-          "home_qb": "Carson Beck",
-          "away_qb": "Cade Klubnik",
-          "home_score": 19.1,
-          "away_score": 19.9,
-          "margin": -0.81,
-          "total": 39.01
-        },
-        {
           "home_qb": "Kedon Slovis",
           "away_qb": "Geno Smith",
           "home_score": 20.5,
@@ -856,6 +840,22 @@
           "away_score": 19.7,
           "margin": 1.07,
           "total": 40.53
+        },
+        {
+          "home_qb": "Carson Beck",
+          "away_qb": "Geno Smith",
+          "home_score": 18.8,
+          "away_score": 23.1,
+          "margin": -4.34,
+          "total": 41.9
+        },
+        {
+          "home_qb": "Carson Beck",
+          "away_qb": "Cade Klubnik",
+          "home_score": 19.1,
+          "away_score": 19.9,
+          "margin": -0.81,
+          "total": 39.01
         }
       ]
     },

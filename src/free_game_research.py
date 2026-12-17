@@ -87,7 +87,7 @@ def make_pool(p,clubs,kind):
     if kind=="snap":return pool,a[DONOR+BRIDGE].fillna(0).to_numpy(float)
     return pool,a[OUT+["half_end","switch"]+BRIDGE].fillna(0).to_numpy(float)
 
-def simulate(r,opener,pool,a,clubs,kind,adjust,n=N):
+def simulate(r,opener,pool,a,clubs,kind,adjust,n=N,observer=None):
     rng=np.random.default_rng(zlib.crc32((r.game_id+"|game|"+kind).encode()))
     ix=rng.integers(len(opener),size=n);start=opener[ix]
     score=np.zeros((n,2),int);halftime=np.zeros_like(score)
@@ -132,6 +132,8 @@ def simulate(r,opener,pool,a,clubs,kind,adjust,n=N):
                 draws+=len(j);rejects+=int((~valid).sum())
                 if valid.any():
                     q=j[valid];old=side[q].copy()
+                    if observer is not None:
+                        observer.accept(q,old,k[valid],f[q].copy(),own[valid],opp[valid])
                     score[q,old]+=own[valid].astype(int);score[q,1-old]+=opp[valid].astype(int)
                     stats[q,old,1:]+=counts[valid].astype(int)
                     c[q]-=np.where(he[valid],c[q],gap[valid]).astype(int)
@@ -151,6 +153,7 @@ def simulate(r,opener,pool,a,clubs,kind,adjust,n=N):
     if (score<0).any() or (halftime>score).any():raise ValueError("Invalid scores")
     np.testing.assert_array_equal(stats[:,:,1],stats[:,:,2]+stats[:,:,3])
     keep=~bad
+    if observer is not None:observer.finish(keep)
     return score[keep],halftime[keep],stats[keep],dict(paths=int(keep.sum()),invalid=float(bad.mean()),rejection=rejects/max(draws,1))
 
 def anchor_tilt(a,target):

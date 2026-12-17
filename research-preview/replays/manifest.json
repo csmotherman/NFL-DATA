@@ -1,0 +1,167 @@
+{
+  "schema": "prime-replay-v1",
+  "source_run": 50146512030,
+  "forecast_generated_at": "2026-12-17T20:12:03.671608+00:00",
+  "games": [
+    {
+      "game_id": "2026_15_SF_LAC",
+      "events": 131,
+      "score": [
+        17,
+        20
+      ],
+      "modal_score_probability": 0.006287732881532135,
+      "path_index": 7607
+    },
+    {
+      "game_id": "2026_15_SEA_PHI",
+      "events": 129,
+      "score": [
+        13,
+        20
+      ],
+      "modal_score_probability": 0.00666316439670226,
+      "path_index": 8363
+    },
+    {
+      "game_id": "2026_15_CHI_BUF",
+      "events": 141,
+      "score": [
+        24,
+        27
+      ],
+      "modal_score_probability": 0.004588956012354145,
+      "path_index": 511
+    },
+    {
+      "game_id": "2026_15_CIN_CAR",
+      "events": 133,
+      "score": [
+        24,
+        27
+      ],
+      "modal_score_probability": 0.005382682509915042,
+      "path_index": 7183
+    },
+    {
+      "game_id": "2026_15_MIA_GB",
+      "events": 127,
+      "score": [
+        27,
+        10
+      ],
+      "modal_score_probability": 0.005551914549905079,
+      "path_index": 2340
+    },
+    {
+      "game_id": "2026_15_JAX_HOU",
+      "events": 134,
+      "score": [
+        17,
+        20
+      ],
+      "modal_score_probability": 0.0065886625644113,
+      "path_index": 7335
+    },
+    {
+      "game_id": "2026_15_CLE_NYG",
+      "events": 131,
+      "score": [
+        20,
+        17
+      ],
+      "modal_score_probability": 0.007937493241805111,
+      "path_index": 6731
+    },
+    {
+      "game_id": "2026_15_BAL_PIT",
+      "events": 131,
+      "score": [
+        20,
+        17
+      ],
+      "modal_score_probability": 0.007413177941036995,
+      "path_index": 9543
+    },
+    {
+      "game_id": "2026_15_NO_TB",
+      "events": 133,
+      "score": [
+        27,
+        13
+      ],
+      "modal_score_probability": 0.006851054807401492,
+      "path_index": 9032
+    },
+    {
+      "game_id": "2026_15_IND_TEN",
+      "events": 134,
+      "score": [
+        17,
+        20
+      ],
+      "modal_score_probability": 0.005888591123476561,
+      "path_index": 630
+    },
+    {
+      "game_id": "2026_15_ATL_WAS",
+      "events": 141,
+      "score": [
+        20,
+        17
+      ],
+      "modal_score_probability": 0.007314803638790464,
+      "path_index": 9402
+    },
+    {
+      "game_id": "2026_15_NYJ_ARI",
+      "events": 132,
+      "score": [
+        17,
+        20
+      ],
+      "modal_score_probability": 0.005985764371477522,
+      "path_index": 1953
+    },
+    {
+      "game_id": "2026_15_DAL_LA",
+      "events": 130,
+      "score": [
+        24,
+        20
+      ],
+      "modal_score_probability": 0.005642561568136937,
+      "path_index": 5397
+    },
+    {
+      "game_id": "2026_15_DEN_LV",
+      "events": 137,
+      "score": [
+        17,
+        24
+      ],
+      "modal_score_probability": 0.006187142522815058,
+      "path_index": 8214
+    },
+    {
+      "game_id": "2026_15_DET_MIN",
+      "events": 131,
+      "score": [
+        20,
+        17
+      ],
+      "modal_score_probability": 0.007320345400177257,
+      "path_index": 5031
+    },
+    {
+      "game_id": "2026_15_NE_KC",
+      "events": 133,
+      "score": [
+        20,
+        17
+      ],
+      "modal_score_probability": 0.008026946635366619,
+      "path_index": 2688
+    }
+  ]
+}

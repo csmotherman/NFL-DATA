@@ -1,0 +1,72 @@
+name: PRIME publish validated return-role snapshot
+on:
+  workflow_run:
+    workflows: ['PRIME return-from-absence correction']
+    types: [completed]
+    branches: ['audit/full-data-catalog']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.event.workflow_run.id == 50146512030 && github.event.workflow_run.head_sha == 'e89c7d735795ee24d7338632ad85a2fdb7b97278' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: return-role-matchups
+          run-id: 50146512030
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/return-role-data
+      - name: Validate and stage only corrected JSON data
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import datetime as dt,json,math,os,re
+          from pathlib import Path
+          src=Path(os.environ["RUNNER_TEMP"])/"return-role-data"
+          dst=Path("research-preview/data")
+          old=json.loads((dst/"manifest.json").read_text())
+          new=json.loads((src/"manifest.json").read_text())
+          assert new["schema"]==old["schema"]=="prime-matchup-shadow-v2"
+          assert new["publication_allowed"] is False and new["return_role_correction"] is True
+          assert new["source_runs"]["return_role"]==50146512030
+          assert (new["season"],new["week"],new["games"],new["players"])==(old["season"],old["week"],old["games"],old["players"])
+          assert new["valid_paths"]>=.95*new["attempts"]
+          assert {g["game_id"] for g in new["matchups"]}=={g["game_id"] for g in old["matchups"]}
+          checks=[x for x in new["return_role_validation"] if x["cohort"]=="return_played" and x["metric"]=="carries" and x["window"] in ("2025","2026")]
+          assert len(checks)==2 and all(x["n"]>=30 and x["revised_mae"]<x["base_mae"] for x in checks)
+          changed=0
+          gibbs=None
+          for item in new["matchups"]:
+              f=item["file"]
+              assert re.fullmatch(r"[0-9]{4}_[0-9]{2}_[A-Z0-9]+_[A-Z0-9]+\.json",f)
+              a=json.loads((dst/f).read_text());b=json.loads((src/f).read_text())
+              assert a["game_id"]==b["game_id"]==item["game_id"] and a["score"]==b["score"]
+              assert b["publication_allowed"] is False and b["return_role_correction"] is True
+              assert dt.datetime.fromisoformat(b["generated_at"])<dt.datetime.fromisoformat(b["kickoff"])
+              assert dt.datetime.now(dt.timezone.utc)<dt.datetime.fromisoformat(b["kickoff"])
+              p={(v["team"],v["player_id"]):v for v in a["fantasy"]}
+              assert len(b["fantasy"])==len(p)
+              assert {(v["team"],v["player_id"]) for v in b["fantasy"]}==set(p)
+              for v in b["fantasy"]:
+                  prev=p[(v["team"],v["player_id"])]["point_ppr"]
+                  assert math.isclose(prev,v["original_point_ppr"],abs_tol=1e-7)
+                  assert math.isfinite(v["point_ppr"])
+                  changed+=abs(prev-v["point_ppr"])>1e-7
+                  if v["player_id"]=="00-0039139":gibbs=(prev,v["point_ppr"])
+          assert changed>0 and gibbs is not None and gibbs[1]>gibbs[0]
+          for item in new["matchups"]:
+              f=item["file"];(dst/f).write_bytes((src/f).read_bytes())
+          (dst/"manifest.json").write_bytes((src/"manifest.json").read_bytes())
+          print("VALIDATED_RETURN_ROLE_PUBLICATION",json.dumps({"changed":changed,"gibbs":gibbs,"games":new["games"],"players":new["players"]}))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-preview/data/*.json
+          git commit -m "Update Week 15 research forecasts with validated conditional return-role workloads"
+          git push origin HEAD:refs/heads/main

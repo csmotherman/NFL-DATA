@@ -62,7 +62,7 @@ def historical_copula(h):
         n=int(ok.sum())
         if n:wide.loc[ok,c]=(wide.loc[ok,c].rank(method="average")-.5)/n
     gaussian=pd.DataFrame(ndtri(wide.to_numpy(float)),columns=SLOTS,index=wide.index)
-    corr=gaussian.corr(min_periods=30).fillna(0.).to_numpy()
+    corr=gaussian.corr(min_periods=30).fillna(0.).to_numpy(dtype=float,copy=True)
     np.fill_diagonal(corr,1.)
     # Shrink to identity, project to a positive definite correlation matrix.
     corr=.65*corr+.35*np.eye(len(SLOTS))

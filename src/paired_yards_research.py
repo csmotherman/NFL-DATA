@@ -33,13 +33,17 @@ def rate_for(r,m,metric,default):
     if v.loc[~a.unseen.astype(bool)].isna().any():raise ValueError("Missing known rate "+metric)
     return v.fillna(default).to_numpy(float)
 
+def mark_index(p):
+    result={}
+    for key,z in p.groupby(["kind","off_td"]):
+        result[key]=(z.yards.to_numpy(int),
+          {k:a.yards.to_numpy(int) for k,a in z.groupby("team")},
+          {k:a.yards.to_numpy(int) for k,a in z.groupby("opponent_team")})
+    return result
+
 def pool(p,team,opp,kind,td):
-    z=p.loc[p.kind.eq(kind)&p.off_td.eq(td)]
-    if z.empty:raise ValueError("Empty mark pool")
-    league=z.yards.to_numpy(int)
-    own=z.loc[z.team.eq(team),"yards"].to_numpy(int)
-    allowed=z.loc[z.opponent_team.eq(opp),"yards"].to_numpy(int)
-    return league,own,allowed
+    league,own,allowed=p[(kind,td)]
+    return league,own.get(team,np.array([],int)),allowed.get(opp,np.array([],int))
 
 def sample_marks(pools,n,rng):
     # Mixture weights shrink small matchup samples to league history.
@@ -136,6 +140,7 @@ def evaluate(a,wide,s,rates,truth,marks):
         h=wide.loc[wide.game_id.isin(ids)];prior=marks.loc[marks.game_id.isin(ids)]
         if len(h)<100 or prior.empty:raise ValueError("Insufficient prior data")
         errors=h[actual_cols].to_numpy(float)-h[mean_cols].to_numpy(float)
+        index=mark_index(prior)
         for _,row in q.iterrows():
             gid=row.game_id;rng=np.random.default_rng(zlib.crc32(str(gid).encode()))
             budget,raw=budget_paths(row[mean_cols].to_numpy(float),errors,rng)
@@ -147,7 +152,7 @@ def evaluate(a,wide,s,rates,truth,marks):
                 # Same counts and randomness across mark candidates.
                 seed=int(rng.integers(2**32))
                 for model in MODELS:
-                    z=simulate(d,m,r,prior,team,opp,np.random.default_rng(seed),model)
+                    z=simulate(d,m,r,index,team,opp,np.random.default_rng(seed),model)
                     for metric,v in z.items():
                         parent=METRICS[metric][0];pmeta=m[parent]
                         if (v[:,pmeta.out_flag.to_numpy(bool)]!=0).any():raise ValueError("OUT credit")
@@ -188,7 +193,7 @@ def main():
     root=Path("reports");out=root/"paired_yards";out.mkdir(parents=True,exist_ok=True)
     paths=[root/"availability_audit/availability_predictions.parquet",root/"touchdown_research/touchdown_predictions.parquet",
       root/"feature_family_ablation/retrieved_schedule.parquet",root/"positional_efficiency/player_efficiency_predictions.parquet",
-      root/"ppr_research/ppr_source.parquet",root/"play_outcome_research/observed_outcome_transitions.parquet"]
+      root/"positional_efficiency/efficiency_source.parquet",root/"play_outcome_research/observed_outcome_transitions.parquet"]
     u,t,s,e,p,m=[pd.read_parquet(f) for f in paths]
     s["kickoff"]=kickoff_utc(s)
     if s.game_id.duplicated().any() or s.kickoff.isna().any():raise ValueError("Invalid schedule")

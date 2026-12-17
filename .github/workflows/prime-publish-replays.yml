@@ -1,0 +1,108 @@
+name: PRIME validate and publish simulation replay
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/prime-publish-replays.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: representative-replays
+          run-id: 50148433433
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prime-replays
+      - name: Verify replay snapshot and stage JSON only
+        run: |
+          python - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          src=Path(os.environ["RUNNER_TEMP"])/"prime-replays"
+          base=Path("research-preview/data")
+          dst=Path("research-preview/replays");dst.mkdir(parents=True,exist_ok=True)
+          m=json.loads((base/"manifest.json").read_text());r=json.loads((src/"manifest.json").read_text())
+          assert m["return_role_correction"] and r["source_run"]==m["source_runs"]["return_role"]==50146512030
+          assert r["forecast_generated_at"]==m["generated_at"]
+          assert {x["game_id"] for x in r["games"]}=={x["game_id"] for x in m["matchups"]}
+          for x in m["matchups"]:
+              f=x["file"];assert re.fullmatch(r"[0-9]{4}_[0-9]{2}_[A-Z0-9]+_[A-Z0-9]+\.json",f)
+              g=json.loads((base/f).read_text());p=json.loads((src/f).read_text())
+              assert p["schema"]=="prime-replay-v1" and p["game_id"]==g["game_id"] and p["forecast_generated_at"]==g["generated_at"]
+              assert p["scope"]=="regulation_only" and p["events"][-1]["score_after"]==p["final_score"]==p["modal_score"]
+              assert all(v["index"]==i for i,v in enumerate(p["events"]))
+              (dst/f).write_bytes((src/f).read_bytes())
+          (dst/"manifest.json").write_bytes((src/"manifest.json").read_bytes())
+          PY
+      - run: node --check prime-replay.js && node --check prime-v2.js
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Build and test replay on desktop and mobile
+        run: |
+          python -c 'import json,subprocess;subprocess.run(json.load(open("vercel.json"))["buildCommand"],shell=True,check=True)'
+          python - <<'PY'
+          import json,threading
+          from pathlib import Path
+          from functools import partial
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from playwright.sync_api import sync_playwright,expect
+          m=json.loads(Path("dist/research-preview/replays/manifest.json").read_text())
+          srv=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory="dist"))
+          threading.Thread(target=srv.serve_forever,daemon=True).start()
+          url=f"http://127.0.0.1:{srv.server_port}/"
+          errors=[]
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              page=b.new_page(viewport={"width":1440,"height":1000})
+              page.on("pageerror",lambda e:errors.append(str(e)))
+              for g in m["games"]:
+                  page.goto(url+"#matchup/"+g["game_id"])
+                  page.get_by_role("button",name="Run game simulation").click()
+                  expect(page.locator(".replay-event")).to_have_count(g["events"])
+                  page.locator(".replay-event").last.click()
+                  expect(page.locator(".replay-scoreboard strong").nth(0)).to_have_text(str(g["score"][1]))
+                  expect(page.locator(".replay-scoreboard strong").nth(1)).to_have_text(str(g["score"][0]))
+                  expect(page.locator(".replay-running tbody tr").first).to_be_visible()
+              page.screenshot(path="replay-desktop.png",full_page=True)
+              mobile=b.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+              mobile.on("pageerror",lambda e:errors.append(str(e)))
+              mobile.goto(url+"#matchup/2026_15_DET_MIN")
+              mobile.get_by_role("button",name="Run game simulation").click()
+              expect(mobile.locator(".replay-event").first).to_be_visible()
+              mobile.get_by_role("button",name="Restart",exact=True).click()
+              mobile.get_by_role("button",name="→",exact=True).click()
+              expect(mobile.locator(".replay-event.current")).to_have_count(1)
+              assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+              mobile.screenshot(path="replay-mobile.png",full_page=True)
+              b.close()
+          srv.shutdown()
+          assert not errors,errors
+          print("REPLAY_BROWSER_PASS",len(m["games"]),sum(x["events"] for x in m["games"]))
+          PY
+      - name: Commit validated replay data to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-preview/replays/*.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish verified representative play-by-play simulations"
+            git push origin HEAD:refs/heads/main
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-browser-screenshots
+          path: |
+            replay-desktop.png
+            replay-mobile.png
+          if-no-files-found: warn

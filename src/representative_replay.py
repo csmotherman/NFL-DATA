@@ -31,8 +31,8 @@ def pick(z):
     ww=w[ix]/mass[mode];mu=ww@a[ix];sd=np.sqrt(ww@np.square(a[ix]-mu))
     scale=np.maximum(sd,1.)
     distance=np.mean(np.square((a[ix]-mu)/scale),axis=1)
-    chosen=int(ix[np.argmin(distance)])
-    return chosen,float(mass[mode]),vals[mode].tolist()
+    ordered=ix[np.argsort(distance,kind="stable")]
+    return ordered,float(mass[mode]),vals[mode].tolist()
 
 def clock(half,remaining):
     q=(half-1)*2+(1 if remaining>900 else 2)
@@ -120,6 +120,14 @@ def validate(events,z,i,teams):
     for side,k in enumerate(("home","away")):
         np.testing.assert_array_equal(player_totals[side],z[k+"_stats"][i]);np.testing.assert_array_equal(losses[side],z[k+"_lost"][i])
 
+def geometry_ok(events):
+    for e in events:
+        if e["kind"]!="transition":continue
+        y=e["yards"]
+        if y is not None and (e["event"] in (0,1,3,4) or e["action"]=="kneel") and e["action"] in ("dropback","rush","kneel"):
+            if not 0<=e["field"]-y<=100:return False
+    return True
+
 def main():
     root=Path("reports");out=root/"representative_replays";out.mkdir(parents=True,exist_ok=True)
     ready=root/"live_input_readiness";ex=root/"return_role";dr=root/"drive_transition_research";payload=root/"prime_live_payload";paths=root/"return_role_paths"
@@ -147,20 +155,24 @@ def main():
             g=json.loads((payload/(r.game_id+".json")).read_text())
             teams=[r.home_team,r.away_team];names={(v["team"],v["player_id"]):v["name"] or v["player_id"] for v in g["fantasy"]}
             with np.load(paths/(r.game_id+".npz"),allow_pickle=False) as z:
-                ix,mass,modal=pick(z);selected=int(z["path_index"][ix])
+                candidates,mass,modal=pick(z)
                 m=[groups[(r.game_id,k)] for k in ("home","away")];rates=[rg[(r.game_id,k)] for k in teams]
-                obs=TraceObserver(donor,m,rates,zlib.crc32((r.game_id+"|actors").encode()),n=10000,model="path_share",selected=selected)
-                sc,half,script,di=simulate_trace(r,o,pool,vals,clubs,"snap",1,n=10000,observer=obs)
-                np.testing.assert_array_equal(np.flatnonzero(obs.keep),z["path_index"]);np.testing.assert_array_equal(sc,z["score"]);np.testing.assert_array_equal(half,z["half"]);np.testing.assert_array_equal(script,z["script"])
-                for side,k in enumerate(("home","away")):
-                    np.testing.assert_array_equal(obs.arr[side][ix],z[k+"_stats"][ix]);np.testing.assert_array_equal(obs.lost[side][ix],z[k+"_lost"][ix])
-                validate(obs.events,z,ix,teams)
+                for attempt,ix in enumerate(candidates[:20],1):
+                    selected=int(z["path_index"][ix])
+                    obs=TraceObserver(donor,m,rates,zlib.crc32((r.game_id+"|actors").encode()),n=10000,model="path_share",selected=selected)
+                    sc,half,script,di=simulate_trace(r,o,pool,vals,clubs,"snap",1,n=10000,observer=obs)
+                    np.testing.assert_array_equal(np.flatnonzero(obs.keep),z["path_index"]);np.testing.assert_array_equal(sc,z["score"]);np.testing.assert_array_equal(half,z["half"]);np.testing.assert_array_equal(script,z["script"])
+                    for side,k in enumerate(("home","away")):
+                        np.testing.assert_array_equal(obs.arr[side][ix],z[k+"_stats"][ix]);np.testing.assert_array_equal(obs.lost[side][ix],z[k+"_lost"][ix])
+                    validate(obs.events,z,ix,teams)
+                    if geometry_ok(obs.events):break
+                else:raise ValueError("No geometrically displayable path in first 20 modal-score candidates")
                 for n,ev in enumerate(obs.events):
                     ev["index"]=n;ev["quarter"],ev["clock"]=clock(ev["half"],ev["clock_before"]);ev["text"]=describe(ev,names,teams)
                     for credit in ev["credits"]:credit["name"]=names.get((teams[credit["side"]],credit["actor"]),credit["actor"] if not credit["actor"].startswith("__") else "Unassigned player")
-                result=dict(schema="prime-replay-v1",game_id=r.game_id,home_team=teams[0],away_team=teams[1],forecast_generated_at=g["generated_at"],forecast_source_run=50146512030,scope="regulation_only",selection="Weighted modal regulation score; central realized path within score cell",modal_score=modal,modal_score_probability=mass,path_index=selected,valid_paths=len(sc),halftime=z["half"][ix].tolist(),final_score=z["score"][ix].tolist(),events=obs.events,limitations=["Simulated transition replay, not actual game footage or a literal prediction of every snap.","Special teams, penalties and scoring may be bundled into transitions; field resets use empirical next states. Unassigned actors stay unassigned.","Regulation only, no overtime; player availability unverified."])
+                result=dict(schema="prime-replay-v1",game_id=r.game_id,home_team=teams[0],away_team=teams[1],forecast_generated_at=g["generated_at"],forecast_source_run=50146512030,scope="regulation_only",selection="Weighted modal regulation score; central realized path with displayable credited gains within score cell",modal_score=modal,modal_score_probability=mass,path_index=selected,geometry_candidates_checked=attempt,valid_paths=len(sc),halftime=z["half"][ix].tolist(),final_score=z["score"][ix].tolist(),events=obs.events,limitations=["Simulated transition replay, not actual game footage or a literal prediction of every snap.","Special teams, penalties and scoring may be bundled into transitions; field resets use empirical next states. Unassigned actors stay unassigned.","Regulation only, no overtime; player availability unverified."])
                 (out/(r.game_id+".json")).write_text(json.dumps(result,allow_nan=False,separators=(",",":"))+"\n")
-                results.append(dict(game_id=r.game_id,events=len(obs.events),score=modal,modal_score_probability=mass,path_index=selected))
+                results.append(dict(game_id=r.game_id,events=len(obs.events),geometry_candidates_checked=attempt,score=modal,modal_score_probability=mass,path_index=selected))
     assert len(results)==manifest["games"]
     (out/"manifest.json").write_text(json.dumps(dict(schema="prime-replay-v1",source_run=50146512030,forecast_generated_at=manifest["generated_at"],games=results),indent=2)+"\n")
     print("REPRESENTATIVE_REPLAY",json.dumps(results),flush=True)

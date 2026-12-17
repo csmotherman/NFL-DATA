@@ -1,0 +1,54 @@
+name: PRIME live player shadow
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/live_player_shadow.py'
+      - '.github/workflows/prime-live-player-shadow.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/live_player_shadow.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: live-input-readiness
+          run-id: 50114177151
+          github-token: ${{ github.token }}
+          path: reports/live_input_readiness
+      - uses: actions/download-artifact@v4
+        with:
+          name: player-usage-research
+          run-id: 49954012973
+          github-token: ${{ github.token }}
+          path: reports/player_usage_research
+      - uses: actions/download-artifact@v4
+        with:
+          name: feature-family-ablation
+          run-id: 49702785971
+          github-token: ${{ github.token }}
+          path: reports/feature_family_ablation
+      - uses: actions/download-artifact@v4
+        with:
+          name: live-score-shadow
+          run-id: 50114848872
+          github-token: ${{ github.token }}
+          path: reports/live_score_shadow
+      - run: python src/live_player_shadow.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-player-shadow
+          path: reports/live_player_shadow/
+          if-no-files-found: warn

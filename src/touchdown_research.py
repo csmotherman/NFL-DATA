@@ -20,7 +20,7 @@ MARKETS={"attempts":"passing_tds","carries":"rushing_tds","targets":"receiving_t
 BASE="player_rate"
 EPS=1e-8
 
-def prepare(a,p,s):
+def prepare(a,p,s,out=None):
     a=a.loc[~a.player_id.eq(ANON),KEY+["season","week","position","opponent","kickoff"]+list(MARKETS)].copy()
     p=normalize_teams(p)
     if "season_type" in p:p=p.loc[p.season_type.eq("REG")]
@@ -32,9 +32,26 @@ def prepare(a,p,s):
     for c in cols:p[c]=pd.to_numeric(p[c],errors="coerce")
     z=a.merge(p,on=KEY,how="outer",suffixes=("","_new"),indicator=True,validate="one_to_one")
     if not z._merge.eq("both").all():raise ValueError("Source identity revision")
+    exceptions=[];audit=[]
     for den,num in MARKETS.items():
         np.testing.assert_allclose(z[den],z[den+"_new"])
-        if z[num].isna().any() or not np.isfinite(z[num]).all() or (z[num]<0).any() or (z[num]>z[den]).any() or not np.allclose(z[num],np.rint(z[num])):raise ValueError("Invalid "+num)
+        invalid=z[num].isna()|~np.isfinite(z[num])|z[num].lt(0)|z[num].ne(np.rint(z[num]))
+        over=z[num].gt(z[den])
+        bad=z.loc[invalid|over,KEY+["season","week","position",den,num]].copy()
+        bad["metric"]=num;bad["invalid_count"]=invalid.loc[bad.index];bad["exceeds_opportunities"]=over.loc[bad.index]
+        exceptions.append(bad)
+        audit.append(dict(metric=num,invalid_counts=int(invalid.sum()),exceeds_opportunities=int(over.sum()),
+            zero_exposure_positive_td=int((z[den].eq(0)&z[num].gt(0)).sum()),td_in_over_rows=float(z.loc[over,num].sum())))
+        z[num+"_rate_eligible"]=~invalid&~over&z[den].gt(0)
+    if out is not None:
+        pd.concat(exceptions,ignore_index=True).to_parquet(out/"td_source_exceptions.parquet",index=False)
+        (out/"td_rate_audit.json").write_text(json.dumps(audit,indent=2)+"\n")
+    print("TD_RATE_AUDIT",json.dumps(audit),flush=True)
+    # Nonnegative integer TD counts are the observed scoring truth. A
+    # count exceeding recorded opportunities is incompatible with a
+    # per-opportunity rate, not proof the scoring credit is incorrect.
+    # Keep it for evaluation and team anchors; exclude from rate fitting.
+    if any(v["invalid_counts"] for v in audit):raise ValueError("Invalid touchdown counts; inspect td_source_exceptions")
     z["position"]=pos(z.position)
     return z.drop(columns=["_merge"]+[k+"_new" for k in MARKETS]).sort_values(["kickoff","game_id","team","player_id"])
 
@@ -77,7 +94,7 @@ def evaluate(p,u,s):
             b.loc[~b.unseen.eq(0),"actual_td"]=b.loc[b.unseen.eq(1),"other_td"]
             if (b.actual_td<0).any():raise ValueError("Negative residual")
             np.testing.assert_allclose(b.groupby(GROUP).actual_td.sum().sort_index(),t.sort_index())
-            a=h.loc[h[den].gt(0)].copy()
+            a=h.loc[h[num+"_rate_eligible"]].copy()
             w=np.exp2(-a.age.to_numpy(float)/6)
             lg=float(np.sum(w*a[num])/np.sum(w*a[den]))
             # Player form with prior position-specific rate, 30 prior
@@ -145,6 +162,14 @@ def summarize(x):
     return rows
 
 class Tests(unittest.TestCase):
+    def test_receiving_credit_without_target(self):
+        archive=pd.DataFrame(dict(game_id=["g","g"],team=["X","X"],player_id=["A","B"],season=[2020,2020],week=[1,1],position=["WR","WR"],opponent=["Y","Y"],kickoff=[pd.Timestamp("2020-09-01",tz="UTC")]*2,attempts=[0,0],carries=[0,0],targets=[0,2]))
+        raw=archive[KEY+list(MARKETS)].copy()
+        raw["passing_tds"]=0;raw["rushing_tds"]=0;raw["receiving_tds"]=[1,1]
+        z=prepare(archive,raw,pd.DataFrame({"game_id":["g"]})).set_index("player_id")
+        self.assertEqual(z.receiving_tds.sum(),2)
+        self.assertFalse(bool(z.loc["A","receiving_tds_rate_eligible"]))
+        self.assertTrue(bool(z.loc["B","receiving_tds_rate_eligible"]))
     def test_conserve(self):
         b=pd.DataFrame(dict(game_id=["g"]*3,team=["X"]*3,usage_share=[.5,.3,.2]))
         np.testing.assert_allclose(normalise_group(b,[2,1,1],np.full(3,2.)),[1,.5,.5])
@@ -155,7 +180,7 @@ def main():
     paths=[root/"player_usage_research/player_usage_source.parquet",root/"availability_audit/availability_predictions.parquet",root/"feature_family_ablation/retrieved_schedule.parquet"]
     a,u,s=[pd.read_parquet(f) for f in paths];s=normalize_teams(s);s=s.loc[s.game_id.isin(a.game_id)].copy();s["kickoff"]=kickoff_utc(s)
     if s.game_id.duplicated().any() or s.kickoff.isna().any():raise ValueError("Invalid schedule")
-    p=prepare(a,player_stats(sorted(s.season.unique().astype(int).tolist())).to_pandas(),s)
+    p=prepare(a,player_stats(sorted(s.season.unique().astype(int).tolist())).to_pandas(),s,out)
     totals=p.groupby(GROUP)[list(MARKETS.values())].sum()
     audit=dict(team_games=len(totals),passing_receiving_equal=int(totals.passing_tds.eq(totals.receiving_tds).sum()),absolute_difference=float((totals.passing_tds-totals.receiving_tds).abs().sum()))
     print("TD_SOURCE",json.dumps(audit),flush=True)
@@ -166,7 +191,7 @@ def main():
       limitations=["Prior-only weekly forecasts with Phase25 OUT overlay when timestamp qualifies; no injury adjustment 2025–26. Historical retrieved snapshots not verified point-in-time.",
        "Player opportunities include OT, and named candidate set excludes unanticipated players (residual retained for team totals). No player TDs assigned to invented identities.",
        "Expected counts and Poisson any-TD approximation; no joint score/path conservation or calibrated binary probabilities asserted. Passing and receiving credit share same team anchor but are not independent scoring events. Team anchors estimated from prior TD boxes, not game-score forecasts.",
-       "Position-specific shrinkage and residual opponent adjustment approximate, not fully recursive or causal. Model-selected subsets differ, active Brier diagnostic not matched. No full PPR forecasts or production change."])
+       "Nonnegative integer TD counts that exceed recorded opportunities are retained as observed scoring truth, separately audited, and excluded from per-opportunity rate estimation. Cause of exceptions not inferred. Position-specific shrinkage and residual opponent adjustment approximate, not fully recursive or causal. Model-selected subsets differ, active Brier diagnostic not matched. No full PPR forecasts or production change."])
     (out/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     print("TD_RESULTS",json.dumps(rows),flush=True)
     print("TD_RUNTIME",json.dumps({"seconds":report["seconds"],"games":int(x.game_id.nunique())}),flush=True)

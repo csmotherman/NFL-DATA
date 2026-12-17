@@ -15,20 +15,34 @@ from team_play_policy_research import release_history
 
 MARKETS=["attempts","carries","targets"]
 OTHER="__UNSEEN_OR_UNAVAILABLE__"
+ANON="__SOURCE_UNKNOWN_ID__"
 MODELS=["last_game","last3","last6","last8","decay2","decay4"]
 KEY=["game_id","team"]
 EPS=1e-12
 
-def prepare(p,s):
+def prepare(p,s,out=None):
     required=set(KEY+["player_id","season","week"]+MARKETS)
     if required-set(p):raise ValueError("Missing weekly player columns: "+str(sorted(required-set(p))))
     p=normalize_teams(p)
     if "season_type" in p:p=p.loc[p.season_type.eq("REG")]
     p=p.loc[p.game_id.isin(s.game_id)].copy()
-    if p[KEY+["player_id"]].isna().any().any():raise ValueError("Missing player key")
+    missing=p.player_id.isna()|p.player_id.astype("string").str.strip().eq("").fillna(False)
+    badteam=p.team.isna()|p.team.astype("string").str.strip().eq("").fillna(False)
+    if out is not None:
+        p.loc[missing|badteam].to_parquet(out/"missing_source_keys.parquet",index=False)
+    for k in MARKETS:
+        p[k]=pd.to_numeric(p[k],errors="coerce")
+    zero=p[MARKETS].notna().all(axis=1)&p[MARKETS].eq(0).all(axis=1)
+    print("PLAYER_USAGE_KEY_AUDIT",json.dumps(dict(rows=len(p),missing_player=int(missing.sum()),missing_team=int(badteam.sum()),
+        missing_team_zero=int((badteam&zero).sum()),missing_team_unresolved=int((badteam&~zero).sum()),
+        anonymous_counts={k:float(p.loc[missing&~badteam,k].sum()) for k in MARKETS})),flush=True)
+    if (badteam&~zero).any():raise ValueError("Missing team with nonzero or unknown usage; see missing_source_keys")
+    p=p.loc[~badteam].copy();missing=missing.loc[p.index]
+    p["player_id"]=p.player_id.astype("string")
+    if p.player_id.isin([OTHER,ANON]).any():raise ValueError("Reserved player key")
+    p.loc[missing,"player_id"]=ANON
     p["player_id"]=p.player_id.astype(str)
-    if p.player_id.eq(OTHER).any():raise ValueError("Reserved player key")
-    if p.duplicated(KEY+["player_id"]).any():raise ValueError("Duplicate player-game-team")
+    if p.loc[~missing].duplicated(KEY+["player_id"]).any():raise ValueError("Duplicate identified player-game-team")
     p["position"]=p.get("position",pd.Series("UNK",index=p.index)).fillna("UNK").astype(str)
     for k in MARKETS:
         p[k]=pd.to_numeric(p[k],errors="coerce")
@@ -37,6 +51,13 @@ def prepare(p,s):
     if not (p.team.eq(p.home_team)|p.team.eq(p.away_team)).all():raise ValueError("Team mismatch")
     if not (p.season.eq(p.season_schedule)&p.week.eq(p.week_schedule)).all():raise ValueError("Week mismatch")
     p["opponent"]=np.where(p.team.eq(p.home_team),p.away_team,p.home_team)
+    # Anonymous rows form a team-game residual, not an athlete.
+    anonymous=p.loc[p.player_id.eq(ANON)]
+    if len(anonymous):
+        sums=anonymous.groupby(KEY,as_index=False)[MARKETS].sum()
+        meta=anonymous.drop(columns=MARKETS).drop_duplicates(KEY)
+        p=pd.concat([p.loc[~p.player_id.eq(ANON)],meta.merge(sums,on=KEY,validate="one_to_one")],ignore_index=True)
+    if p.duplicated(KEY+["player_id"]).any():raise ValueError("Duplicate player-game-team after anonymous aggregation")
     return p.sort_values(["kickoff","game_id","team","player_id"])
 
 def audit_source(p,t,s):
@@ -74,7 +95,7 @@ def player_shares(history,market,latest_team,team):
     h=history.loc[history.game_id.isin(games)]
     table=h.pivot(index="player_id",columns="game_id",values=market).reindex(columns=games).fillna(0)
     # A known trade from already released statistics excludes the old team.
-    table=table.loc[[latest_team.get(pid)==team for pid in table.index]]
+    table=table.loc[[pid!=ANON and latest_team.get(pid)==team for pid in table.index]]
     table=table.loc[table.sum(axis=1)>0]
     candidates=table.index.tolist()
     if not candidates:return [],{}
@@ -186,6 +207,14 @@ class Tests(unittest.TestCase):
         a=pd.DataFrame({"player_id":["A","B"],"targets":[4,6]})
         np.testing.assert_allclose(actual_vector(a,"targets",["A","C"]),[4,0,6])
         np.testing.assert_allclose(allocate(np.array([.8,.2]),.1,20),[14.4,3.6,2])
+    def test_anonymous(self):
+        schedule=pd.DataFrame(dict(game_id=["g"],home_team=["X"],away_team=["Y"],season=[2020],week=[1],kickoff=[pd.Timestamp("2020-09-01",tz="UTC")]))
+        raw=pd.DataFrame(dict(game_id=["g"]*3,team=["X"]*3,player_id=["A",None,None],season=[2020]*3,week=[1]*3,attempts=[0,0,0],carries=[0,0,0],targets=[4,2,3]))
+        p=prepare(raw,schedule)
+        self.assertEqual(len(p),2)
+        self.assertEqual(p.loc[p.player_id.eq(ANON),"targets"].iloc[0],5)
+        c,v=player_shares(p,"targets",{"A":"X",ANON:"X"},"X")
+        self.assertEqual(c,["A"]);np.testing.assert_allclose(actual_vector(p,"targets",c),[4,5])
     def test_weights(self):
         for m in MODELS:self.assertAlmostEqual(weights(8,m).sum(),1.)
     def test_trade(self):
@@ -201,7 +230,7 @@ def main():
     s["kickoff"]=kickoff_utc(s)
     if s.game_id.duplicated().any() or s.kickoff.isna().any():raise ValueError("Invalid schedule")
     years=sorted(s.season.unique().astype(int).tolist())
-    p=prepare(player_stats(years).to_pandas(),s)
+    p=prepare(player_stats(years).to_pandas(),s,out)
     t=team_stats(years).to_pandas()
     sums,source=audit_source(p,t,s)
     p[KEY+["player_id","position","season","week","opponent","kickoff"]+MARKETS].to_parquet(out/"player_usage_source.parquet",index=False)

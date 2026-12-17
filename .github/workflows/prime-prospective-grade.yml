@@ -1,0 +1,44 @@
+name: PRIME prospective forecast grading
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/prospective_grade.py'
+      - '.github/workflows/prime-prospective-grade.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/prospective_grade.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: prime-live-payload
+          run-id: 50121825588
+          github-token: ${{ github.token }}
+          path: reports/prime_live_payload
+      - uses: actions/download-artifact@v4
+        with:
+          name: roster-sensitivity
+          run-id: 50129506037
+          github-token: ${{ github.token }}
+          path: reports/roster_sensitivity
+      - run: python src/prospective_grade.py
+        env:
+          NFL_SNAPSHOT_DIR: ${{ runner.temp }}/prime-grade-snapshot
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prospective-grade
+          path: reports/prospective_grade/
+          if-no-files-found: warn

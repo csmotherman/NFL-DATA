@@ -1,0 +1,161 @@
+{
+  "schema": "prime-matchup-shadow-v2",
+  "mode": "prospective_shadow",
+  "publication_allowed": false,
+  "season": 2026,
+  "week": 15,
+  "generated_at": "2026-12-17T18:06:52.896786+00:00",
+  "games": 16,
+  "players": 525,
+  "roster_matched": 513,
+  "names_matched": 513,
+  "injury_report_matched": 4,
+  "adverse_reported": 1,
+  "other_team_evidence": 7,
+  "attempts": 160000,
+  "valid_paths": 160000,
+  "source_runs": {
+    "readiness": 50114177151,
+    "scores": 50114848872,
+    "players": 50117929007,
+    "paths": 50119175195
+  },
+  "sha256": {
+    "reports/live_input_readiness/report.json": "c280f7fecc14bd3b11a47b9ea34011e3952e2fd172942c045b28c75333c64cc5",
+    "reports/live_input_readiness/upcoming_games.csv": "d54b6e89db7fed34ede879c4b5065ff898466be92375d70f84760df4e6504311",
+    "reports/live_score_shadow/report.json": "ecbdfd8096e532e8616ea8b09c60e5cea7950c1638e593b3b9cb390d8bf658bc",
+    "reports/live_player_exact/report.json": "654f5fe30a8e7a3f5f96f36e81a4351842b002a512899b59ba03947c8d21c0ad",
+    "reports/live_player_exact/ppr_points.parquet": "39a48484c7c16496b22698a245868907ae012355d9aa47b15b9e428c4f9a90de",
+    "reports/live_player_exact/qb_distribution.parquet": "5cc7f3c48235a3171cce42405d2c924df6ee1a2e04dc5582a1a32cfd8c40c470",
+    "reports/live_integrated_shadow/report.json": "7df62d51ccd07774f0ee0c5225d80615bb5738e2363c12d0b926f84a7205c698",
+    "reports/live_integrated_shadow/player_distributions.parquet": "b7df4877503277f00d8b155702400e7afb89944bd2e455353d8adf0805e76071",
+    "reports/live_integrated_shadow/path_audit.csv": "5982dd0cf0eab4196dffbe0d5c73cba0bf5cc4d4e242aa073acc9a33b359dfb3",
+    "reports/live_input_readiness/retrieved_weekly_rosters.parquet": "52c2f737ce68c3d071a8228f7ef18b9fa8f45b90a91e5c51b0b0fd527f719d8a",
+    "reports/live_input_readiness/injuries_2026.parquet": "f15b7603477b24cb79ac09903f5bf1750ede7785471028003593ceca36977909"
+  },
+  "matchups": [
+    {
+      "game_id": "2026_15_SF_LAC",
+      "home_team": "LAC",
+      "away_team": "SF",
+      "kickoff": "2026-12-18 01:15:00+00:00",
+      "file": "2026_15_SF_LAC.json"
+    },
+    {
+      "game_id": "2026_15_SEA_PHI",
+      "home_team": "PHI",
+      "away_team": "SEA",
+      "kickoff": "2026-12-19 22:00:00+00:00",
+      "file": "2026_15_SEA_PHI.json"
+    },
+    {
+      "game_id": "2026_15_CHI_BUF",
+      "home_team": "BUF",
+      "away_team": "CHI",
+      "kickoff": "2026-12-20 01:20:00+00:00",
+      "file": "2026_15_CHI_BUF.json"
+    },
+    {
+      "game_id": "2026_15_ATL_WAS",
+      "home_team": "WAS",
+      "away_team": "ATL",
+      "kickoff": "2026-12-20 18:00:00+00:00",
+      "file": "2026_15_ATL_WAS.json"
+    },
+    {
+      "game_id": "2026_15_BAL_PIT",
+      "home_team": "PIT",
+      "away_team": "BAL",
+      "kickoff": "2026-12-20 18:00:00+00:00",
+      "file": "2026_15_BAL_PIT.json"
+    },
+    {
+      "game_id": "2026_15_CIN_CAR",
+      "home_team": "CAR",
+      "away_team": "CIN",
+      "kickoff": "2026-12-20 18:00:00+00:00",
+      "file": "2026_15_CIN_CAR.json"
+    },
+    {
+      "game_id": "2026_15_CLE_NYG",
+      "home_team": "NYG",
+      "away_team": "CLE",
+      "kickoff": "2026-12-20 18:00:00+00:00",
+      "file": "2026_15_CLE_NYG.json"
+    },
+    {
+      "game_id": "2026_15_IND_TEN",
+      "home_team": "TEN",
+      "away_team": "IND",
+      "kickoff": "2026-12-20 18:00:00+00:00",
+      "file": "2026_15_IND_TEN.json"
+    },
+    {
+      "game_id": "2026_15_JAX_HOU",
+      "home_team": "HOU",
+      "away_team": "JAX",
+      "kickoff": "2026-12-20 18:00:00+00:00",
+      "file": "2026_15_JAX_HOU.json"
+    },
+    {
+      "game_id": "2026_15_MIA_GB",
+      "home_team": "GB",
+      "away_team": "MIA",
+      "kickoff": "2026-12-20 18:00:00+00:00",
+      "file": "2026_15_MIA_GB.json"
+    },
+    {
+      "game_id": "2026_15_NO_TB",
+      "home_team": "TB",
+      "away_team": "NO",
+      "kickoff": "2026-12-20 18:00:00+00:00",
+      "file": "2026_15_NO_TB.json"
+    },
+    {
+      "game_id": "2026_15_NYJ_ARI",
+      "home_team": "ARI",
+      "away_team": "NYJ",
+      "kickoff": "2026-12-20 21:05:00+00:00",
+      "file": "2026_15_NYJ_ARI.json"
+    },
+    {
+      "game_id": "2026_15_DAL_LA",
+      "home_team": "LA",
+      "away_team": "DAL",
+      "kickoff": "2026-12-20 21:25:00+00:00",
+      "file": "2026_15_DAL_LA.json"
+    },
+    {
+      "game_id": "2026_15_DEN_LV",
+      "home_team": "LV",
+      "away_team": "DEN",
+      "kickoff": "2026-12-20 21:25:00+00:00",
+      "file": "2026_15_DEN_LV.json"
+    },
+    {
+      "game_id": "2026_15_DET_MIN",
+      "home_team": "MIN",
+      "away_team": "DET",
+      "kickoff": "2026-12-21 01:20:00+00:00",
+      "file": "2026_15_DET_MIN.json"
+    },
+    {
+      "game_id": "2026_15_NE_KC",
+      "home_team": "KC",
+      "away_team": "NE",
+      "kickoff": "2026-12-22 01:15:00+00:00",
+      "file": "2026_15_NE_KC.json"
+    }
+  ],
+  "blockers": [
+    "No verified active lineup/injury timestamps; forecasts unadjusted",
+    "No prospective accuracy results",
+    "Website integration and production approval pending"
+  ],
+  "warnings": [
+    "Research shadow; not approved for publication or guaranteed lineup accuracy.",
+    "Point projections are full-game component forecasts. QB ranges use standalone empirical full-game errors; other positions use integrated regulation paths. Joint scenario probabilities use regulation paths for every position.",
+    "Roster and injury evidence was retrieved before kickoff but source publication timestamps are unavailable. No status is inferred from absence. Projections are not injury-adjusted.",
+    "Unsupported scoring and fumble attribution remain; no overtime player simulation. No prospective accuracy measurement yet."
+  ]
+}

@@ -1,0 +1,60 @@
+name: PRIME publish isolated Git preview
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - '.github/workflows/prime-stage-git-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/prime-matchups
+      - uses: actions/download-artifact@v4
+        with:
+          name: prime-matchup-preview
+          run-id: 50126406198
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prime-preview
+      - name: Stage only validated site assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = "preview/prime-matchups"
+          src="$RUNNER_TEMP/prime-preview"
+          mkdir -p research-preview/data
+          cp "$src/index.html" research-preview/index.html
+          cp "$src/data/"*.json research-preview/data/
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("research-preview/data")
+          m=json.loads((p/"manifest.json").read_text())
+          assert m["publication_allowed"] is False
+          assert m["games"]==16 and m["players"]==525
+          assert len(list(p.glob("*.json")))==17
+          for item in m["matchups"]:
+              g=json.loads((p/item["file"]).read_text())
+              assert g["publication_allowed"] is False and g["game_id"]==item["game_id"]
+          cfg=Path("vercel.json")
+          j=json.loads(cfg.read_text())
+          cmd=j["buildCommand"]
+          if "cp -R research-preview dist/research-preview" not in cmd:
+              j["buildCommand"]=cmd+" && cp -R research-preview dist/research-preview"
+          cfg.write_text(json.dumps(j,indent=2)+"\n")
+          print("PREVIEW_STAGE_VALIDATED",m["games"],m["players"])
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-preview/index.html research-preview/data/*.json vercel.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Stage tested PRIME research matchup preview and frozen Week 15 data"
+            git push origin HEAD:refs/heads/preview/prime-matchups
+          fi
+          echo "PREVIEW_BRANCH_COMMIT $(git rev-parse HEAD)"

@@ -8,6 +8,8 @@ from pathlib import Path
 import hashlib,json,time,unittest,zlib
 import numpy as np
 import pandas as pd
+import nflreadpy as nfl
+from nfl_edge import configure_cache
 from chronology_audit import kickoff_utc
 from team_play_policy_research import release_history
 from free_game_research import bridge,make_pool,simulate,anchor_tilt
@@ -23,17 +25,50 @@ PPR=np.array([0,0,.04,4,-2,0,.1,6,0,1,.1,6])
 # core excludes them too; intercept credit separately reported.
 CORE=PPR.copy();CORE[IDX["passing_interceptions"]]=0
 
+def attach_receiver_marks(archive,fresh):
+    # The archived action/outcome artifact retains complete_pass, sack,
+    # scramble and interception flags, but not receiver identity. Only
+    # retrieve the missing identity plus existing flags for revision checks.
+    keys=["game_id","play_id"]
+    flags=["complete_pass","sack","qb_scramble","interception"]
+    need=keys+flags+["receiver_player_id"]
+    if not set(need)<=set(fresh):raise ValueError("Missing receiver source fields "+str(sorted(set(need)-set(fresh))))
+    if archive.duplicated(keys).any() or fresh.duplicated(keys).any():raise ValueError("Duplicate play key in receiver enrichment")
+    z=archive.merge(fresh[need],on=keys,how="left",validate="one_to_one",indicator=True,suffixes=("","_fresh"),sort=False)
+    if not z._merge.eq("both").all():raise ValueError("Unmatched archived play keys in receiver enrichment")
+    for k in flags:
+        same=z[k].eq(z[k+"_fresh"]).fillna(False)|(z[k].isna()&z[k+"_fresh"].isna())
+        if not same.all():raise ValueError("Receiver source outcome revision "+k+" rows="+str(int((~same).sum())))
+    return z.drop(columns=["_merge"]+[k+"_fresh" for k in flags])
+
+def restore_receivers(raw,out):
+    configure_cache(Path(".nfl_cache"))
+    keys=["game_id","play_id"]
+    fields=keys+["complete_pass","sack","qb_scramble","interception","receiver_player_id"]
+    rows=[];audit=[]
+    for year,g in raw.groupby("season",sort=True):
+        fresh=nfl.load_pbp([int(year)]).select(fields).to_pandas()
+        fresh=fresh.loc[fresh.game_id.isin(g.game_id)]
+        z=attach_receiver_marks(g,fresh)
+        rows.append(z)
+        audit.append(dict(season=int(year),archived=len(g),matched=len(z),receiver_known=int(z.receiver_player_id.notna().sum())))
+        print("PATH_ACTOR_RECEIVER_SOURCE",json.dumps(audit[-1]),flush=True)
+    z=pd.concat(rows,ignore_index=True)
+    z[keys+["receiver_player_id"]].to_parquet(out/"retrieved_receiver_marks.parquet",index=False)
+    (out/"receiver_source_audit.json").write_text(json.dumps(audit,indent=2)+"\n")
+    return z
+
 def link(p,raw):
     a=p.copy();b=raw.sort_values(["game_id","play_id"]).copy()
     if b.duplicated(["game_id","play_id"]).any():raise ValueError("Duplicate raw key")
     a["ordinal"]=a.groupby("game_id",sort=False).cumcount()
     b["ordinal"]=b.groupby("game_id",sort=False).cumcount()
-    cols=["game_id","ordinal","play_id","event","off_td","receiver_player_id","pass_attempt","complete_pass","qb_kneel","qb_spike"]+FIELDS
+    cols=["game_id","ordinal","play_id","event","off_td","receiver_player_id"]+FIELDS
     if not set(cols)<=set(b):raise ValueError("Missing raw attribution marks: "+str(sorted(set(cols)-set(b))))
     x=a.merge(b[cols],on=["game_id","ordinal"],how="outer",suffixes=("","_raw"),validate="one_to_one",indicator=True,sort=False)
     if not x._merge.eq("both").all():raise ValueError("Transition/PBP row count mismatch")
     for k in FIELDS:
-        same=x[k].eq(x[k+"_raw"])|(x[k].isna()&x[k+"_raw"].isna())
+        same=x[k].eq(x[k+"_raw"]).fillna(False)|(x[k].isna()&x[k+"_raw"].isna())
         if not same.all():raise ValueError("Transition/PBP ordering mismatch "+k)
     return x.drop(columns=["_merge"]+[k+"_raw" for k in FIELDS])
 
@@ -61,8 +96,7 @@ class Observer:
         self.base=donors.event.fillna(-2).to_numpy(int)//2
         self.fumble=donors.event.fillna(-2).to_numpy(int)%2==1
         self.td=donors.off_td.fillna(False).to_numpy(bool)
-        self.target=donors.receiver_player_id.notna().to_numpy(bool)
-        self.attempt=donors.pass_attempt.eq(1).to_numpy(bool)
+        self.target=(donors.receiver_player_id.notna()&donors.receiver_player_id.astype("string").str.strip().ne("").fillna(False)).to_numpy(bool)
         for m,r in zip(teams,rates):
             players=sorted(set().union(*(set(m[k].player_id) for k in ("attempts","carries","targets"))))
             self.players.append(players);self.arr.append(np.zeros((n,len(players),len(STATS)),dtype=np.int32))
@@ -219,6 +253,14 @@ class Tests(unittest.TestCase):
         self.assertAlmostEqual(weighted_crps(np.array([[0.],[2.]]),np.array([.5,.5]),1.)[0],.5)
     def test_weights(self):
         np.testing.assert_allclose(weights(np.array([.6,.4]),np.array([1.,0.])),[1,0])
+    def test_receiver_source(self):
+        a=pd.DataFrame(dict(game_id=["g","g"],play_id=[1,2],complete_pass=[1.,0.],sack=[0.,0.],qb_scramble=[0.,0.],interception=[0.,0.]))
+        b=a.assign(receiver_player_id=["R",None]).iloc[::-1]
+        z=attach_receiver_marks(a,b)
+        self.assertEqual(z.receiver_player_id.iloc[0],"R")
+        self.assertTrue(pd.isna(z.receiver_player_id.iloc[1]))
+        with self.assertRaises(ValueError):attach_receiver_marks(a,b.iloc[:1])
+        with self.assertRaises(ValueError):attach_receiver_marks(a,b.assign(complete_pass=0.))
     def test_bridge(self):
         base={k:[1.] for k in FIELDS};base.update(game_id=["g"],team=["A"],opponent_team=["B"])
         a=pd.DataFrame(base)
@@ -236,6 +278,7 @@ def main():
     p,d=pd.read_parquet(paths[0]),pd.read_parquet(paths[1]);pre=pd.read_csv(paths[2])
     raw,s,u,t,e,pp,points=[pd.read_parquet(f) for f in paths[3:]]
     s["kickoff"]=kickoff_utc(s)
+    raw=restore_receivers(raw,out)
     p=link(p,raw);p,d,o,truth,cols,source=bridge(p,d,s,pre)
     print("PATH_ACTOR_SOURCE",json.dumps(source),flush=True)
     a,_=prepare(u,t,s);rates=setup_rates(e);tick=time.perf_counter()
@@ -252,7 +295,7 @@ def main():
     summary.update(games=len(c),matched=int(c.matched.sum()),ot_flag_available=bool(has_ot),seconds=time.perf_counter()-tick)
     report=dict(source=source,audit=summary,results=result,sha256={str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in paths},
       limitations=["Pilot 2 games/week, 256 attempted regulation paths/game, prior-only four-week frozen clock engine. Same accepted transition IDs and engine RNG, separate actor RNG; not a validated 10000-path production system.",
-        "Role shares and TD/completion rates from prior forecasts, fixed within game; no situation-specific player availability or role change model. No actual target participants used. Known OUT excluded via pinned shares only 2019–24. Unknown bucket retained.",
+        "Receiver identities re-retrieved by exact play key, archived outcome flags checked; fresh source vintage not proven identical for receiver identity. Role shares and TD/completion rates from prior forecasts, fixed within game; no situation-specific player availability or role change model. No actual target participants used. Known OUT excluded via pinned shares only 2019–24. Unknown bucket retained.",
         "Ordinary accepted pass completion credits identical yards to passer and receiver; donor yards_gained may differ from official individual credit on laterals/penalties; missing yard marks counted and treated as zero modeled mark. Kneel/spike approximate QB via attempt share. Lost fumbles not allocated; unassigned targets, unsupported event and TD score/geometry contradictions audited, not repaired.",
         "Regulation score anchor tilt, no overtime player paths. Core fantasy comparison only explicit non-OT games, uses Phase27 archived core truth and point baseline. No interceptions in compared core; no full PPR or full score ledger claim. No independent holdout or production changes."])
     (out/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")

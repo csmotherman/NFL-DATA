@@ -129,6 +129,10 @@ def simulate(r,opener,pool,a,clubs,kind,adjust,n=N,observer=None):
                 he=he.astype(bool);sw=sw.astype(bool)
                 valid=(l>=0)&(gap<=c[j])&(he|(gap<c[j]))
                 valid &= he|((newd>=1)&(newd<=4)&(nf>=1)&(nf<=99)&(newt>=1)&(newt<=nf)&(no>=0)&(no<=3)&(nt>=0)&(nt<=3))
+                # Optional research geometry gate; no change to default
+                # engine behavior, RNG or observer on existing runs.
+                if observer is not None and hasattr(observer,"feasible"):
+                    valid &= observer.feasible(j,side[j],k,f[j],own,opp,valid.copy())
                 draws+=len(j);rejects+=int((~valid).sum())
                 if valid.any():
                     q=j[valid];old=side[q].copy()

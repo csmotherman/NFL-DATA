@@ -1,0 +1,95 @@
+name: PRIME clock-path role uncertainty
+on:
+  push:
+    branches: ['audit/full-data-catalog']
+    paths:
+      - 'src/path_role_research.py'
+      - '.github/workflows/prime-path-role.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python src/free_game_research.py --self-test
+      - run: python src/path_role_research.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          name: drive-transition-recovered
+          run-id: 49925177442
+          github-token: ${{ github.token }}
+          path: reports/drive_transition_research
+      - uses: actions/download-artifact@v4
+        with:
+          name: play-outcome-research
+          run-id: 49875303305
+          github-token: ${{ github.token }}
+          path: reports/play_outcome_research
+      - uses: actions/download-artifact@v4
+        with:
+          name: feature-family-ablation
+          run-id: 49702785971
+          github-token: ${{ github.token }}
+          path: reports/feature_family_ablation
+      - uses: actions/download-artifact@v4
+        with:
+          name: availability-audit
+          run-id: 49964202893
+          github-token: ${{ github.token }}
+          path: reports/availability_audit
+      - uses: actions/download-artifact@v4
+        with:
+          name: touchdown-research
+          run-id: 49965575632
+          github-token: ${{ github.token }}
+          path: reports/touchdown_research
+      - uses: actions/download-artifact@v4
+        with:
+          name: positional-efficiency
+          run-id: 49960109582
+          github-token: ${{ github.token }}
+          path: reports/positional_efficiency
+      - uses: actions/download-artifact@v4
+        with:
+          name: ppr-research
+          run-id: 49966077139
+          github-token: ${{ github.token }}
+          path: reports/ppr_research
+      - uses: actions/download-artifact@v4
+        with:
+          name: recency-research
+          run-id: 49711189109
+          github-token: ${{ github.token }}
+          path: reports/recency_research
+      - uses: actions/download-artifact@v4
+        with:
+          name: path-actor-pilot
+          run-id: 50072299036
+          github-token: ${{ github.token }}
+          path: reports/path_actor_pilot
+      - uses: actions/download-artifact@v4
+        with:
+          name: path-geometry
+          run-id: 50075137844
+          github-token: ${{ github.token }}
+          path: reports/path_geometry
+      - run: python src/path_role_research.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: path-role-research
+          path: reports/path_role_research/
+          if-no-files-found: warn

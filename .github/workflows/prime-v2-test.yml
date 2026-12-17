@@ -1,0 +1,32 @@
+name: PRIME V2 website validation
+on:
+  push:
+    branches: ['release/prime-nfl-v2']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Build identical Vercel static output
+        run: python -c 'import json, subprocess; subprocess.run(json.load(open("vercel.json"))["buildCommand"], shell=True, check=True)'
+      - run: node --check prime-v2.js
+      - run: python src/test_prime_v2.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prime-v2-screenshots
+          path: |
+            overview.png
+            matchup.png
+            fantasy.png
+            mobile.png
+          if-no-files-found: warn

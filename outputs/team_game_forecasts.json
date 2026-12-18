@@ -2,24 +2,11 @@
   "schema_version": 1,
   "season": 2026,
   "week": 15,
-  "generated_at_utc": "2026-12-17T19:56:50Z",
+  "generated_at_utc": "2026-12-18T14:06:26Z",
   "method": "Independent team model (ridge + gradient boosting)",
   "training_games": 3311,
   "limitations": "Prior-week completed games only; no injury, QB availability or weather adjustment. Expected scores, not simulated probabilities.",
   "games": [
-    {
-      "game_id": "2026_15_SF_LAC",
-      "season": 2026,
-      "week": 15,
-      "gameday": "2026-12-17",
-      "gametime": "20:15",
-      "home_team": "LAC",
-      "away_team": "SF",
-      "model_home_score": 18.5909797493,
-      "model_away_score": 28.7452279393,
-      "model_home_margin": -10.15424819,
-      "model_total": 47.3362076886
-    },
     {
       "game_id": "2026_15_SEA_PHI",
       "season": 2026,

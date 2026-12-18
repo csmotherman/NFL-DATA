@@ -9963,7 +9963,7 @@
     "roi": -0.0139,
     "method": "season-2025 total classifier fit on seasons <2025; strategy frozen through 2021; outcomes graded only after recommendations"
   },
-  "generated_at_utc": "2026-12-17T19:56:50Z",
+  "generated_at_utc": "2026-12-18T14:06:26Z",
   "training_start_season": 2014,
   "current_season": 2026,
   "target_week": 15,

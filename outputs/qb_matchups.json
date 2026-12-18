@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T19:57:06.180479+00:00",
+  "generated_at": "2026-12-18T14:06:39.822765+00:00",
   "season": 2026,
   "week": 15,
   "source_error": null,
@@ -79,71 +79,6 @@
     }
   },
   "games": [
-    {
-      "game_id": "2026_15_SF_LAC",
-      "home": [
-        {
-          "id": "00-0036355",
-          "name": "Justin Herbert",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0040464",
-          "name": "DJ Uiagalelei",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0037834",
-          "name": "Brock Purdy",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0036972",
-          "name": "Mac Jones",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Justin Herbert",
-          "away_qb": "Brock Purdy",
-          "home_score": 19.4,
-          "away_score": 32.3,
-          "margin": -12.93,
-          "total": 51.72
-        },
-        {
-          "home_qb": "Justin Herbert",
-          "away_qb": "Mac Jones",
-          "home_score": 19.6,
-          "away_score": 29.3,
-          "margin": -9.7,
-          "total": 48.97
-        },
-        {
-          "home_qb": "DJ Uiagalelei",
-          "away_qb": "Brock Purdy",
-          "home_score": 17.6,
-          "away_score": 32.4,
-          "margin": -14.81,
-          "total": 50.02
-        },
-        {
-          "home_qb": "DJ Uiagalelei",
-          "away_qb": "Mac Jones",
-          "home_score": 17.8,
-          "away_score": 29.4,
-          "margin": -11.58,
-          "total": 47.27
-        }
-      ]
-    },
     {
       "game_id": "2026_15_SEA_PHI",
       "home": [

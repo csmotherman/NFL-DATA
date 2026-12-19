@@ -1,0 +1,161 @@
+name: PRIME fresh game simulation validation
+on:
+  push:
+    branches: ['feature/live-game-simulation']
+    paths:
+      - 'prime-live-sim.js'
+      - 'prime-replay.js'
+      - 'src/export_live_sim.py'
+      - 'tests/test_live_sim.cjs'
+      - '.github/workflows/prime-live-simulation.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: fab99deb37ee3bbd7f02c48614a9cd493c6b1636
+          path: audit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r audit/requirements.txt playwright
+      - uses: actions/download-artifact@v4
+        with:
+          name: return-role-validation
+          run-id: 50146512030
+          github-token: ${{ github.token }}
+          path: audit/reports/return_role
+      - uses: actions/download-artifact@v4
+        with:
+          name: return-role-matchups
+          run-id: 50146512030
+          github-token: ${{ github.token }}
+          path: audit/reports/prime_live_payload
+      - uses: actions/download-artifact@v4
+        with:
+          name: return-role-paths
+          run-id: 50146512030
+          github-token: ${{ github.token }}
+          path: audit/reports/return_role_paths
+      - uses: actions/download-artifact@v4
+        with:
+          name: live-input-readiness
+          run-id: 50114177151
+          github-token: ${{ github.token }}
+          path: audit/reports/live_input_readiness
+      - uses: actions/download-artifact@v4
+        with:
+          name: feature-family-ablation
+          run-id: 49702785971
+          github-token: ${{ github.token }}
+          path: audit/reports/feature_family_ablation
+      - uses: actions/download-artifact@v4
+        with:
+          name: drive-transition-recovered
+          run-id: 49925177442
+          github-token: ${{ github.token }}
+          path: audit/reports/drive_transition_research
+      - uses: actions/download-artifact@v4
+        with:
+          name: play-outcome-research
+          run-id: 49875303305
+          github-token: ${{ github.token }}
+          path: audit/reports/play_outcome_research
+      - uses: actions/download-artifact@v4
+        with:
+          name: path-actor-pilot
+          run-id: 50072299036
+          github-token: ${{ github.token }}
+          path: audit/reports/path_actor_pilot
+      - name: Export historical live simulation kernel and pregame roles
+        run: |
+          cp src/export_live_sim.py audit/src/
+          cd audit
+          python src/export_live_sim.py --out ../research-preview/sim-model
+      - name: Validate fresh seeds, path continuity, score variation and distribution
+        run: |
+          node --check prime-replay.js
+          node tests/test_live_sim.cjs research-preview/sim-model
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          x=json.loads(Path('research-preview/data/manifest.json').read_text())
+          m=json.loads(Path('research-preview/sim-model/manifest.json').read_text())
+          assert m['forecast_generated_at']==x['generated_at']
+          assert set(m['games'])=={g['game_id'] for g in x['matchups']}
+          PY
+      - run: python -m playwright install --with-deps chromium
+      - name: Test actual desktop and mobile simulation UI
+        run: |
+          python -c 'import json,subprocess;subprocess.run(json.load(open("vercel.json"))["buildCommand"],shell=True,check=True)'
+          python - <<'PY'
+          import json,threading
+          from pathlib import Path
+          from functools import partial
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from playwright.sync_api import sync_playwright,expect
+          m=json.loads(Path("dist/research-preview/sim-model/manifest.json").read_text())
+          srv=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory="dist"))
+          threading.Thread(target=srv.serve_forever,daemon=True).start()
+          url=f"http://127.0.0.1:{srv.server_port}/"
+          errors=[]
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              page=b.new_page(viewport={"width":1440,"height":1000})
+              page.on("pageerror",lambda e:errors.append(str(e)))
+              for game in m["games"]:
+                  page.goto(url+"#matchup/"+game)
+                  page.get_by_role("button",name="Run game simulation").click()
+                  expect(page.locator(".replay-event").first).to_be_visible(timeout=20000)
+                  first=page.locator(".replay-banner .eyebrow").inner_text()
+                  prior=page.locator(".replay-feed").inner_text()
+                  page.locator(".replay-event").last.click()
+                  expect(page.locator(".replay-clock")).to_contain_text("END OF REGULATION")
+                  page.get_by_role("button",name="Run new simulation").click()
+                  expect(page.locator(".replay-event").first).to_be_visible(timeout=20000)
+                  assert page.locator(".replay-banner .eyebrow").inner_text()!=first
+                  assert page.locator(".replay-feed").inner_text()!=prior
+                  page.get_by_role("button",name="Restart replay",exact=True).click()
+                  expect(page.locator(".replay-event").first).to_have_class(__import__("re").compile("current"))
+              mobile=b.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+              mobile.on("pageerror",lambda e:errors.append(str(e)))
+              mobile.goto(url+"#matchup/2026_15_DET_MIN")
+              mobile.get_by_role("button",name="Run game simulation").click()
+              expect(mobile.locator(".replay-event").first).to_be_visible(timeout=20000)
+              mobile.get_by_role("button",name="Run new simulation").click()
+              expect(mobile.locator(".replay-event").first).to_be_visible(timeout=20000)
+              assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+              mobile.screenshot(path="fresh-sim-mobile.png",full_page=True)
+              page.screenshot(path="fresh-sim-desktop.png",full_page=True)
+              b.close()
+          srv.shutdown()
+          assert not errors,errors
+          print("LIVE_SIM_BROWSER_PASS",len(m["games"]))
+          PY
+      - name: Publish model data to validated feature branch
+        if: github.ref == 'refs/heads/feature/live-game-simulation'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-preview/sim-model/*.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish validated state-conditioned historical simulation kernel"
+            git push origin HEAD:refs/heads/feature/live-game-simulation
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-simulation-screenshots
+          path: fresh-sim-*.png
+          if-no-files-found: warn

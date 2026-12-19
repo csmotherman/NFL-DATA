@@ -148,10 +148,30 @@ function simulateOnce(model,game,rng){
     return {schema:"prime-live-replay-v1",game_id:game.game_id,forecast_generated_at:game.forecast_generated_at,home_team:teams[0],away_team:teams[1],scope:"regulation_only",halftime,final_score:score.slice(),events,
         limitations:["New game generated from prior historical snap transitions; the previous snap determines the next game state. No target-game plays are used.","Independent regulation simulation, separate from the weighted pregame forecast. Special teams, penalties and conversion scoring can be bundled; unassigned players stay unassigned.","No overtime; player availability is unverified."]};
 }
-function simulate(model,game,seed){
-    const rng=randomFor(seed);
-    for(let attempt=1;attempt<=16;attempt++){const r=simulateOnce(model,game,rng);if(r){r.seed=seed>>>0;r.path_attempts=attempt;return r}}
+function completePath(model,game,rng){
+    for(let attempt=1;attempt<=16;attempt++){const r=simulateOnce(model,game,rng);if(r){r.path_attempts=attempt;return r}}
     throw Error("Could not generate a valid complete regulation path. Please run a new simulation.");
+}
+function simulateRaw(model,game,seed){const r=completePath(model,game,randomFor(seed));r.seed=seed>>>0;return r}
+function simulate(model,game,seed){
+    // Sample independent complete trajectories; importance-resample using the
+    // pregame calibrated score distribution, not a selected score or script.
+    // Streaming weighted reservoir uses O(one path) memory.
+    const rng=randomFor(seed),cal=game.calibration;
+    if(!cal)return simulateRaw(model,game,seed);
+    const n=cal.candidate_count,b=cal.coefficients;
+    let selected=null,logTotal=-Infinity,attempts=0;
+    for(let i=0;i<n;i++){
+        const r=completePath(model,game,rng),[h,a]=r.final_score;
+        attempts+=r.path_attempts;
+        const logw=b[0]*h/10+b[1]*a/10+b[2]*Number(h>a)+b[3]*Number(h===a);
+        const mx=Math.max(logTotal,logw),newTotal=mx+Math.log(Math.exp(logTotal-mx)+Math.exp(logw-mx));
+        if(rng()<Math.exp(logw-newTotal))selected=r;
+        logTotal=newTotal;
+    }
+    selected.seed=seed>>>0;selected.path_attempts=attempts;selected.candidate_paths=n;
+    selected.limitations[1]="A fresh batch of state-dependent paths is sampled using pregame matchup score-strength weights. No score is forced; fantasy projections retain their separate joint calibration. Special teams and conversions may be bundled.";
+    return selected;
 }
 const rootPath="research-preview/sim-model/";let manifestPromise=null;const kernels=new Map();
 async function fetchJSON(file){const a=await fetch(rootPath+file,{cache:"no-cache"});if(!a.ok)throw Error("Live simulation data is not yet available for this forecast.");return a.json()}
@@ -162,6 +182,6 @@ async function load(game){
     if(!kernels.has(g.fold))kernels.set(g.fold,fetchJSON(g.fold).then(compile).catch(e=>{kernels.delete(g.fold);throw e}));
     return {model:await kernels.get(g.fold),game:g};
 }
-const api={compile,simulate,simulateOnce,stateKeys,randomFor,freshSeed,load,STATS};
+const api={compile,simulate,simulateRaw,simulateOnce,stateKeys,randomFor,freshSeed,load,STATS};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.PrimeLiveSim=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

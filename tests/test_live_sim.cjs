@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
-const {compile,simulate,stateKeys}=require("../prime-live-sim.js");
+const {compile,simulate,simulateRaw,stateKeys}=require("../prime-live-sim.js");
 function validate(r){
     assert.equal(r.scope,"regulation_only");assert(r.events.length>=4);
     let score=[0,0],last=null,halfEnd=0;const players=[new Map(),new Map()];
@@ -39,19 +39,31 @@ assert(scores.size>1,"Different seeds must generate different outcomes");
 console.log("Synthetic seed, clock, score, actor and geometry tests passed");
 if(process.argv[2]){
     const dir=process.argv[2],m=JSON.parse(fs.readFileSync(path.join(dir,"manifest.json"),"utf8")),models=new Map();
-    const res=[];
+    const res=[];let calibrationError=0,calibrationValues=0;
     for(const g of Object.values(m.games)){
         if(!models.has(g.fold))models.set(g.fold,compile(JSON.parse(fs.readFileSync(path.join(dir,g.fold),"utf8"))));
         const kernel=models.get(g.fold),unique=new Set(),finals=new Set(),sums=[0,0],N=256;
         let playcount=0,retries=0;
         for(let seed=1;seed<=N;seed++){
-            const r=simulate(kernel,g,seed);validate(r);unique.add(JSON.stringify(r.events.map(x=>[x.side,x.field,x.down,x.distance,x.clock_before,x.action,x.yards,x.score_after])));finals.add(r.final_score.join("-"));
+            const r=simulateRaw(kernel,g,seed);validate(r);unique.add(JSON.stringify(r.events.map(x=>[x.side,x.field,x.down,x.distance,x.clock_before,x.action,x.yards,x.score_after])));finals.add(r.final_score.join("-"));
             for(let i=0;i<2;i++)sums[i]+=r.final_score[i];playcount+=r.events.length;retries+=r.path_attempts-1;
         }
         assert.equal(unique.size,N,"Repeated play sequence");assert(finals.size>20,"Insufficient score variation");
         const mean=sums.map(x=>x/N),ref=g.raw_reference;
         for(let i=0;i<2;i++)assert(Math.abs(mean[i]-ref.score_mean[i])<Math.max(5,5*ref.score_sd[i]/Math.sqrt(N)),g.game_id+" fresh engine score drift "+mean+" vs "+ref.score_mean);
-        res.push({game:g.game_id,unique:unique.size,distinct_scores:finals.size,playcount,retries,mean,archived_raw_mean:ref.score_mean,weighted_forecast:ref.score_weighted_mean});
+        const M=96,cs=[0,0];let cWins=0;const csig=new Set();
+        for(let seed=10001;seed<10001+M;seed++){
+            const r=simulate(kernel,g,seed);validate(r);
+            assert.equal(r.candidate_paths,g.calibration.candidate_count);
+            csig.add(JSON.stringify(r.events.map(x=>[x.side,x.field,x.down,x.distance,x.clock_before,x.action,x.yards,x.score_after])));
+            for(let i=0;i<2;i++)cs[i]+=r.final_score[i];
+            cWins+=r.final_score[0]>r.final_score[1];
+        }
+        assert.equal(csig.size,M);
+        const cm=cs.map(x=>x/M),target=ref.score_weighted_mean;
+        for(let i=0;i<2;i++){const e=Math.abs(cm[i]-target[i]);assert(e<5,g.game_id+" calibrated mean drift "+cm+" vs "+target);calibrationError+=e;calibrationValues++}
+        assert(Math.abs(cWins/M-g.calibration.target_home_win)<.22,g.game_id+" calibrated winner drift");
+        res.push({game:g.game_id,unique:unique.size,distinct_scores:finals.size,playcount,retries,mean,archived_raw_mean:ref.score_mean,calibrated_paths:M,calibrated_mean:cm,weighted_forecast:target,calibrated_home_win:cWins/M,target_home_win:g.calibration.target_home_win});
     }
-    console.log("LIVE_SIM_ALL_MATCHUPS_PASS",JSON.stringify(res));
+    assert(calibrationError/calibrationValues<2,"Aggregate calibrated score error too large");console.log("LIVE_SIM_ALL_MATCHUPS_PASS",JSON.stringify(res),"mean_calibrated_score_error",calibrationError/calibrationValues);
 }

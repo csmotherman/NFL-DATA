@@ -7,6 +7,7 @@ import argparse,json,zlib
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from scipy.optimize import minimize
 from chronology_audit import kickoff_utc
 from team_play_policy_research import release_history
 from free_game_research import bridge,make_pool
@@ -17,6 +18,20 @@ from path_full_ppr import TurnoverObserver
 
 def dump(p,obj):
     p.write_text(json.dumps(obj,separators=(",",":"),allow_nan=False)+"\n")
+
+def score_calibration(score,weights):
+    # Maximum-entropy score-only approximation to the *joint* archived
+    # weighted ensemble. Every selected path is still generated independently.
+    features=np.column_stack([score/10.,score[:,0]>score[:,1],score[:,0]==score[:,1]])
+    target=weights@features
+    def objective(b):
+        v=features@b;mx=v.max();p=np.exp(v-mx);total=p.sum();p/=total
+        return float(mx+np.log(total/len(v))-target@b+1e-6*(b@b)),features.T@p-target+2e-6*b
+    fit=minimize(objective,np.zeros(4),jac=True,method="L-BFGS-B",bounds=[(-10,10)]*4)
+    assert fit.success
+    v=features@fit.x;p=np.exp(v-v.max());p/=p.sum()
+    assert np.max(np.abs(p@features-target))<.005
+    return dict(coefficients=fit.x.tolist(),target_home_win=float(target[2]),target_tie=float(target[3]),ess=float(1/(len(p)*np.square(p).sum())),candidate_count=48)
 
 def main():
     parser=argparse.ArgumentParser()
@@ -70,8 +85,8 @@ def main():
                 role={k:dict(indices=ix.tolist(),p=probs.tolist()) for k,(ix,probs) in obs.maps[side].items()}
                 player_maps.append(dict(players=players,roles=role))
             with np.load(root/"return_role_paths"/(r.game_id+".npz"),allow_pickle=False) as z:
-                rawscore=z["score"];rawref=dict(n=len(rawscore),score_mean=rawscore.mean(0).tolist(),score_sd=rawscore.std(0).tolist(),score_weighted_mean=(z["weights"]@rawscore).tolist())
-            games[r.game_id]=dict(schema="prime-live-game-v1",game_id=r.game_id,forecast_generated_at=g["generated_at"],home_team=teams[0],away_team=teams[1],fold=file,clubs=[clubs[t] for t in teams],player_maps=player_maps,raw_reference=rawref)
+                rawscore=z["score"];calibration=score_calibration(rawscore,z["weights"]);rawref=dict(n=len(rawscore),score_mean=rawscore.mean(0).tolist(),score_sd=rawscore.std(0).tolist(),score_weighted_mean=(z["weights"]@rawscore).tolist())
+            games[r.game_id]=dict(schema="prime-live-game-v1",game_id=r.game_id,forecast_generated_at=g["generated_at"],home_team=teams[0],away_team=teams[1],fold=file,clubs=[clubs[t] for t in teams],player_maps=player_maps,raw_reference=rawref,calibration=calibration)
     assert len(games)==manifest["games"]
     dump(out/"manifest.json",dict(schema="prime-live-sim-manifest-v1",forecast_generated_at=manifest["generated_at"],source_run=50146512030,games=games))
     print("LIVE_SIM_KERNEL",len(games),[(x.name,x.stat().st_size) for x in out.iterdir()],flush=True)

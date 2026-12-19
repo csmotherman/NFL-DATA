@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T14:06:39.822765+00:00",
+  "generated_at": "2026-12-19T14:05:51.592019+00:00",
   "season": 2026,
   "week": 15,
   "source_error": null,
@@ -32,12 +32,12 @@
     "2023": {
       "target_margin": {
         "games": 272,
-        "baseline_mae": 10.836313464140268,
+        "baseline_mae": 10.836313464140266,
         "qb_conditional_mae": 10.596618474530786
       },
       "target_total": {
         "games": 272,
-        "baseline_mae": 10.562772459013921,
+        "baseline_mae": 10.56277245901392,
         "qb_conditional_mae": 10.469116597664886
       }
     },
@@ -49,8 +49,8 @@
       },
       "target_total": {
         "games": 272,
-        "baseline_mae": 10.065085176944272,
-        "qb_conditional_mae": 10.039015385819953
+        "baseline_mae": 10.06508517694427,
+        "qb_conditional_mae": 10.039015385819955
       }
     },
     "2025": {
@@ -73,7 +73,7 @@
       },
       "target_total": {
         "games": 208,
-        "baseline_mae": 11.793742003473259,
+        "baseline_mae": 11.793742003473257,
         "qb_conditional_mae": 11.557869514189239
       }
     }
@@ -357,12 +357,6 @@
       ],
       "away": [
         {
-          "id": "00-0036971",
-          "name": "Trevor Lawrence",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
           "id": "00-0040234",
           "name": "Quinn Ewers",
           "status": "UNKNOWN",
@@ -372,27 +366,11 @@
       "scenarios": [
         {
           "home_qb": "C.J. Stroud",
-          "away_qb": "Trevor Lawrence",
-          "home_score": 24.2,
-          "away_score": 25.7,
-          "margin": -1.53,
-          "total": 49.88
-        },
-        {
-          "home_qb": "C.J. Stroud",
           "away_qb": "Quinn Ewers",
           "home_score": 24.5,
           "away_score": 21.8,
           "margin": 2.76,
           "total": 46.29
-        },
-        {
-          "home_qb": "Davis Mills",
-          "away_qb": "Trevor Lawrence",
-          "home_score": 21.3,
-          "away_score": 26.0,
-          "margin": -4.75,
-          "total": 47.27
         },
         {
           "home_qb": "Davis Mills",
@@ -552,27 +530,19 @@
       ],
       "away": [
         {
-          "id": "00-0040743",
-          "name": "Tyler Shough",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
           "id": "00-0039376",
           "name": "Spencer Rattler",
           "status": "UNKNOWN",
           "rank": 2
+        },
+        {
+          "id": "00-0037013",
+          "name": "Zach Wilson",
+          "status": "UNKNOWN",
+          "rank": 3
         }
       ],
       "scenarios": [
-        {
-          "home_qb": "Baker Mayfield",
-          "away_qb": "Tyler Shough",
-          "home_score": 25.9,
-          "away_score": 19.3,
-          "margin": 6.6,
-          "total": 45.25
-        },
         {
           "home_qb": "Baker Mayfield",
           "away_qb": "Spencer Rattler",
@@ -582,12 +552,12 @@
           "total": 43.3
         },
         {
-          "home_qb": "Jalon Daniels",
-          "away_qb": "Tyler Shough",
-          "home_score": 23.7,
-          "away_score": 19.5,
-          "margin": 4.22,
-          "total": 43.24
+          "home_qb": "Baker Mayfield",
+          "away_qb": "Zach Wilson",
+          "home_score": 26.3,
+          "away_score": 15.0,
+          "margin": 11.3,
+          "total": 41.27
         },
         {
           "home_qb": "Jalon Daniels",
@@ -596,6 +566,14 @@
           "away_score": 17.4,
           "margin": 6.53,
           "total": 41.29
+        },
+        {
+          "home_qb": "Jalon Daniels",
+          "away_qb": "Zach Wilson",
+          "home_score": 24.1,
+          "away_score": 15.2,
+          "margin": 8.92,
+          "total": 39.26
         }
       ]
     },
@@ -741,7 +719,7 @@
         {
           "id": "00-0041561",
           "name": "Carson Beck",
-          "status": "UNKNOWN",
+          "status": "QUESTIONABLE",
           "rank": 2
         }
       ],

@@ -26,3 +26,35 @@
 @keyframes replay-celebrate{0%{opacity:0;transform:scale(.82) translateY(9px)}100%{opacity:1;transform:scale(1) translateY(0)}}@keyframes replay-points{0%{opacity:.2;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}@keyframes replay-endzone{50%{filter:brightness(1.55)}}
 @media(max-width:480px){.replay-team-score{padding:10px 5px;gap:5px!important}.replay-team-score strong{font-size:29px}.score-increase{font-size:10px;padding:2px 4px}.score-celebration{padding:10px 8px}.score-celebration span{font-size:10px}.replay-description{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.score-celebration.animate,.score-increase,.score-endzone{animation:none!important}}
+
+/* NFL ratings — compact sortable efficiency table. */
+.ratings-content{min-width:0}.ratings-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.ratings-leader{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.ratings-leader-main{display:flex;align-items:center;gap:10px;margin-top:8px}
+.ratings-leader-main>div{min-width:0;display:grid;grid-template-columns:1fr;gap:2px}
+.ratings-leader-main strong{font-size:14px;line-height:1.15;overflow-wrap:anywhere}
+.ratings-leader-value{font-size:24px;line-height:1.2;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:-.7px}
+.ratings-heading{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-bottom:15px;flex-wrap:wrap}
+.ratings-heading>span{color:var(--muted)}.ratings-filters{align-items:end}
+.ratings-table th,.ratings-table td{padding:9px 12px}.ratings-table th{white-space:nowrap}
+.ratings-table th:nth-child(3){text-align:center}.ratings-table .ratings-games{text-align:center;color:var(--muted)}
+.ratings-sort{font:inherit;color:inherit;background:none;border:0;padding:5px 0;letter-spacing:inherit;text-transform:inherit;white-space:nowrap}
+.ratings-table th[aria-sort]{color:var(--gold)}.ratings-sort:hover{color:var(--gold)}
+.ratings-team{display:flex;align-items:center;gap:9px}.ratings-team strong{display:block;font-size:13px;line-height:1.2}.ratings-city{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.ratings-table .ratings-rank{font-weight:700;color:var(--muted)}.ratings-table .rating-stat{min-width:86px;text-align:right}
+.rating-value{font-weight:700;font-size:14px;white-space:nowrap}.rating-overall .rating-value{font-size:15px;font-weight:850}
+.rating-overall{background:#e3bb6908}.rating-positive{color:#87d9ab}.rating-negative{color:#f0a1a3}.rating-neutral{color:var(--muted)}
+.rating-subrank{display:inline-block;min-width:26px;margin-left:6px;color:var(--sub);font-size:10px;font-weight:500}
+.ratings-method{padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-top:22px;color:var(--muted);font-size:12px}
+.ratings-method summary{cursor:pointer;font-weight:700;color:var(--ink)}.ratings-method p{margin:10px 0 0;line-height:1.65}
+.ratings-wrap:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.ratings-promo .section-head{margin:0}
+@media(max-width:650px){
+ .ratings-summary{gap:6px;margin-bottom:18px}.ratings-leader{padding:9px 7px}.ratings-leader .kpi-label{font-size:9px;letter-spacing:0}
+ .ratings-leader-main{gap:5px;margin-top:6px;align-items:center}.ratings-leader-main .team-logo{width:23px;height:23px}.ratings-leader-main strong{font-size:10px}.ratings-leader-value{font-size:19px}
+ .ratings-table th,.ratings-table td{padding:7px 5px}.ratings-table .rating-stat{min-width:53px}.ratings-table .rating-value{font-size:12px}.ratings-table .rating-overall .rating-value{font-size:13px}
+ .rating-subrank{display:block;min-width:0;margin:0;font-size:9px}.ratings-team{gap:5px}.ratings-team .team-logo{width:23px;height:23px}.ratings-team strong{font-size:11px}.ratings-city{display:none}
+ .ratings-table th:first-child,.ratings-table td:first-child{padding-left:7px}.ratings-table th:last-child,.ratings-table td:last-child{padding-right:7px}
+ .ratings-filters .grow{flex-basis:100%}.ratings-filters .filter-check{font-size:11px}.ratings-table.ratings-expanded .rating-stat{min-width:65px}
+ .ratings-content .table-footer{font-size:11px}.ratings-heading{gap:4px}
+}
+@media(max-width:360px){.ratings-leader-main .team-logo{display:none}.ratings-table .rating-stat{min-width:48px}.ratings-team .team-logo{width:20px;height:20px}}

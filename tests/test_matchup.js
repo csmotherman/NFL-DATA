@@ -75,13 +75,12 @@ test('deployment publishes the matchup source and navigation', () => {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json')));
   assert.ok(config.buildCommand.includes('matchup.js'));
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const site = fs.readFileSync(path.join(root, 'site.js'), 'utf8');
-  assert.ok(html.includes('id="page-matchup"'));
-  assert.ok(html.includes('data-route="matchup"'));
-  assert.ok(html.includes('src="matchup.js"'));
-  assert.ok(site.includes('window.NFLMatchup.init'));
-  assert.ok(site.includes('PATHS.teamState'));
-  // A tab in the markup is not navigable unless setRoute accepts its hash.
-  assert.match(site, /const valid = \[[^\]]*'matchup'/);
-  assert.ok(html.includes('href="#matchup" data-route="matchup"'));
+  const site = fs.readFileSync(path.join(root, 'prime-v2.js'), 'utf8');
+  // The live site uses hash routes and the PRIME v2 renderer, rather than
+  // the retired static page-matchup markup.
+  assert.ok(config.buildCommand.includes('prime-v2.js'));
+  assert.ok(html.includes('src="prime-v2.js"'));
+  assert.ok(html.includes('href="#matchup" data-nav="matchup"'));
+  assert.match(site, /const routes=\[[^\]]*"matchup"/);
+  assert.match(site, /r==="matchup"\)v=matchupPage/);
 });

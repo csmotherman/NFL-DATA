@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths:
       - index.html
+      - prime-v2.js
+      - prime-ratings.js
+      - prime-v2.css
+      - outputs/team_stats.csv
+      - tests/test_prime_ratings.cjs
+      - tests/ratings_browser_smoke.cjs
       - site.js
       - site.css
       - matchup.js
@@ -24,6 +30,6 @@ jobs:
         with:
           node-version: '22'
       - name: Check JavaScript syntax
-        run: node --check site.js && node --check matchup.js
+        run: node --check site.js && node --check matchup.js && node --check prime-v2.js && node --check prime-ratings.js
       - name: Run matchup calculation and integration tests
-        run: node --test tests/test_matchup.js
+        run: node --test tests/test_matchup.js tests/test_prime_ratings.cjs

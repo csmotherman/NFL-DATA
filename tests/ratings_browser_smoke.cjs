@@ -1,0 +1,66 @@
+const { chromium } = require('playwright');
+const assert=require('node:assert/strict');
+const base=process.env.TEST_URL||'http://127.0.0.1:8080/';
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  const errors=[],forecastRequests=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(r.url().includes('research-preview/data/'))forecastRequests.push(r.url())});
+  // Ratings must not depend on the frozen forecast data or external logo downloads.
+  await page.route('**/research-preview/data/**',r=>r.abort());
+  await page.route('https://a.espncdn.com/**',r=>r.abort());
+  await page.goto(base+'#ratings');
+  await page.waitForFunction(()=>document.querySelectorAll('.ratings-table tbody tr').length===32);
+  assert.equal(forecastRequests.length,0);
+  assert.equal(await page.locator('[data-nav=ratings]').getAttribute('aria-current'),'page');
+  const first=()=>page.locator('.ratings-table tbody tr').first();
+  assert.equal(await first().locator('td').first().innerText(),'1');
+  await page.getByRole('button',{name:'Sort by Defense rating',exact:true}).click();
+  assert.equal(await first().locator('td').nth(5).locator('small').innerText(),'#1');
+  await page.getByRole('button',{name:'Sort by Defense rating',exact:true}).click();
+  assert.equal(await first().locator('td').nth(5).locator('small').innerText(),'#32');
+  await page.getByLabel('Conference').selectOption('NFC');
+  assert.equal(await page.locator('.ratings-table tbody tr').count(),16);
+  await page.getByLabel('Search teams').fill('Detroit');
+  assert.equal(await page.locator('.ratings-table tbody tr').count(),1);
+  assert.match(await first().innerText(),/Lions/);
+  await page.getByLabel('Search teams').fill('');
+  await page.getByLabel('Conference').selectOption('');
+  await page.getByLabel('Sort by',{exact:true}).selectOption('overall');
+  const size=await page.locator('.ratings-wrap').evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));
+  assert.ok(size.scroll<=size.client+2,'All core rating columns must fit on mobile: '+JSON.stringify(size));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'Page overflow');
+  await page.screenshot({path:'/tmp/prime-ratings-mobile.png',fullPage:false});
+  await page.getByLabel('Pass/run splits').check();
+  assert.equal(await page.locator('.ratings-table thead th').count(),10);
+  await page.getByRole('button',{name:'Sort by Pass offense rating',exact:true}).click();
+  assert.equal(await first().locator('td').nth(6).locator('small').innerText(),'#1');
+  await page.getByLabel('Pass/run splits').uncheck();
+  await page.setViewportSize({width:1440,height:900});
+  await page.screenshot({path:'/tmp/prime-ratings-desktop.png',fullPage:false});
+  await page.locator('[data-nav=dashboard]').click();
+  await page.locator('#error').waitFor({state:'visible'});
+  await page.locator('[data-nav=ratings]').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.ratings-table tbody tr').length===32);
+  assert.deepEqual(errors,[]);
+  // Ratings fetch failure has retry and does not fabricate rows.
+  const missing=await browser.newPage();
+  await missing.route('**/outputs/team_stats.csv',r=>r.fulfill({status:503,body:'Unavailable'}));
+  await missing.goto(base+'#ratings');
+  await missing.getByRole('button',{name:'Retry'}).waitFor();
+  await missing.unroute('**/outputs/team_stats.csv');
+  await missing.getByRole('button',{name:'Retry'}).click();
+  await missing.waitForFunction(()=>document.querySelectorAll('.ratings-table tbody tr').length===32);
+  const normal=await browser.newPage();
+  await normal.route('https://a.espncdn.com/**',r=>r.abort());
+  await normal.goto(base+'#dashboard');
+  await normal.getByRole('heading',{name:'Football intelligence'}).waitFor();
+  await normal.getByRole('link',{name:'View all 32 teams →'}).click();
+  await normal.waitForFunction(()=>document.querySelectorAll('.ratings-table tbody tr').length===32);
+  await normal.locator('[data-nav=fantasy]').click();
+  await normal.getByRole('heading',{name:'Weekly player projections'}).waitFor();
+  console.log('PRIME_RATINGS_BROWSER_SMOKE_OK');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

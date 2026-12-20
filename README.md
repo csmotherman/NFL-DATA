@@ -174,3 +174,21 @@ Outputs (refreshed by the existing Thursday pipeline):
 - `outputs/fantasy_epa_sos_report.json`: data freshness, methodology and model limitations.
 
 **Week-14 byes matter:** do not treat a favorable three-game playoff average as better than a four-game schedule. The script never invents an opponent for a bye, rejects future or unfinished game results, and advances the starting week as the season progresses. The old `fantasy_ros.py` Week-3-frozen Week-4-to-16 player model is a *separate historical backtest*; do not use its old SOS output for current Week-11 trade decisions.
+
+### NFL team ratings
+
+The `#ratings` route reads `outputs/team_stats.csv` directly, without waiting for
+the frozen weekly prediction or simulation artifacts. It updates when the
+existing Thursday NFL Edge workflow publishes team stats. OFF and DEF are
+schedule-adjusted EPA above the league reference per 100 plays; defensive EPA
+allowed is inverted so higher is always better. OVR is OFF + DEF. Passing
+ratings use dropbacks and rushing ratings use carries. The reference is the
+mean of the published offense and defense estimates for the relevant component.
+EPA already uses field position, down and distance, so no redundant
+field-position correction is applied. These rankings do not separately estimate
+home/away advantage, special teams or the CFB drive-start EP model. They are
+descriptive ratings, not a projected game margin.
+
+Tests: `node --test tests/test_prime_ratings.cjs`. Optional browser smoke:
+serve the repository root on port 8080, install Playwright and its Chromium
+browser, and run `node tests/ratings_browser_smoke.cjs`.

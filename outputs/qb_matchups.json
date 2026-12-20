@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T20:26:44.029762+00:00",
+  "generated_at": "2026-12-20T14:07:57.054700+00:00",
   "season": 2026,
   "week": 15,
   "source_error": null,
@@ -32,12 +32,12 @@
     "2023": {
       "target_margin": {
         "games": 272,
-        "baseline_mae": 10.836313464140266,
+        "baseline_mae": 10.836313464140268,
         "qb_conditional_mae": 10.596618474530786
       },
       "target_total": {
         "games": 272,
-        "baseline_mae": 10.56277245901392,
+        "baseline_mae": 10.562772459013921,
         "qb_conditional_mae": 10.469116597664886
       }
     },
@@ -49,8 +49,8 @@
       },
       "target_total": {
         "games": 272,
-        "baseline_mae": 10.06508517694427,
-        "qb_conditional_mae": 10.039015385819955
+        "baseline_mae": 10.065085176944272,
+        "qb_conditional_mae": 10.039015385819953
       }
     },
     "2025": {
@@ -73,142 +73,12 @@
       },
       "target_total": {
         "games": 208,
-        "baseline_mae": 11.793742003473257,
+        "baseline_mae": 11.793742003473259,
         "qb_conditional_mae": 11.557869514189239
       }
     }
   },
   "games": [
-    {
-      "game_id": "2026_15_SEA_PHI",
-      "home": [
-        {
-          "id": "00-0039398",
-          "name": "Joe Milton III",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0038400",
-          "name": "Tanner McKee",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0034869",
-          "name": "Sam Darnold",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0040673",
-          "name": "Jalen Milroe",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Joe Milton III",
-          "away_qb": "Sam Darnold",
-          "home_score": 17.5,
-          "away_score": 23.6,
-          "margin": -6.15,
-          "total": 41.08
-        },
-        {
-          "home_qb": "Joe Milton III",
-          "away_qb": "Jalen Milroe",
-          "home_score": 17.9,
-          "away_score": 19.6,
-          "margin": -1.69,
-          "total": 37.48
-        },
-        {
-          "home_qb": "Tanner McKee",
-          "away_qb": "Sam Darnold",
-          "home_score": 17.8,
-          "away_score": 23.6,
-          "margin": -5.82,
-          "total": 41.35
-        },
-        {
-          "home_qb": "Tanner McKee",
-          "away_qb": "Jalen Milroe",
-          "home_score": 18.2,
-          "away_score": 19.6,
-          "margin": -1.36,
-          "total": 37.75
-        }
-      ]
-    },
-    {
-      "game_id": "2026_15_CHI_BUF",
-      "home": [
-        {
-          "id": "00-0034857",
-          "name": "Josh Allen",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0034577",
-          "name": "Kyle Allen",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0039918",
-          "name": "Caleb Williams",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0038416",
-          "name": "Tyson Bagent",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Josh Allen",
-          "away_qb": "Caleb Williams",
-          "home_score": 26.3,
-          "away_score": 18.8,
-          "margin": 7.51,
-          "total": 45.14
-        },
-        {
-          "home_qb": "Josh Allen",
-          "away_qb": "Tyson Bagent",
-          "home_score": 26.6,
-          "away_score": 15.3,
-          "margin": 11.35,
-          "total": 41.91
-        },
-        {
-          "home_qb": "Kyle Allen",
-          "away_qb": "Caleb Williams",
-          "home_score": 23.8,
-          "away_score": 19.1,
-          "margin": 4.7,
-          "total": 42.93
-        },
-        {
-          "home_qb": "Kyle Allen",
-          "away_qb": "Tyson Bagent",
-          "home_score": 24.1,
-          "away_score": 15.6,
-          "margin": 8.54,
-          "total": 39.7
-        }
-      ]
-    },
     {
       "game_id": "2026_15_CIN_CAR",
       "home": [
@@ -295,13 +165,13 @@
           "id": "00-0040014",
           "name": "Kyle McCord",
           "status": "UNKNOWN",
-          "rank": 1
+          "rank": 2
         },
         {
           "id": "00-0040398",
           "name": "Brady Cook",
           "status": "UNKNOWN",
-          "rank": 2
+          "rank": 3
         }
       ],
       "scenarios": [
@@ -669,7 +539,7 @@
           "id": "00-0041194",
           "name": "Jack Strand",
           "status": "UNKNOWN",
-          "rank": 2
+          "rank": 3
         }
       ],
       "scenarios": [
@@ -987,7 +857,7 @@
         {
           "id": "00-0038476",
           "name": "Tommy DeVito",
-          "status": "UNKNOWN",
+          "status": "QUESTIONABLE",
           "rank": 1
         },
         {

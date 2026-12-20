@@ -2,37 +2,11 @@
   "schema_version": 1,
   "season": 2026,
   "week": 15,
-  "generated_at_utc": "2026-12-19T20:26:34Z",
+  "generated_at_utc": "2026-12-20T14:07:42Z",
   "method": "Independent team model (ridge + gradient boosting)",
   "training_games": 3311,
   "limitations": "Prior-week completed games only; no injury, QB availability or weather adjustment. Expected scores, not simulated probabilities.",
   "games": [
-    {
-      "game_id": "2026_15_SEA_PHI",
-      "season": 2026,
-      "week": 15,
-      "gameday": "2026-12-19",
-      "gametime": "17:00",
-      "home_team": "PHI",
-      "away_team": "SEA",
-      "model_home_score": 16.2814815605,
-      "model_away_score": 24.2458485941,
-      "model_home_margin": -7.9643670336,
-      "model_total": 40.5273301546
-    },
-    {
-      "game_id": "2026_15_CHI_BUF",
-      "season": 2026,
-      "week": 15,
-      "gameday": "2026-12-19",
-      "gametime": "20:20",
-      "home_team": "BUF",
-      "away_team": "CHI",
-      "model_home_score": 26.9111727074,
-      "model_away_score": 20.6533857409,
-      "model_home_margin": 6.2577869665,
-      "model_total": 47.5645584483
-    },
     {
       "game_id": "2026_15_CIN_CAR",
       "season": 2026,

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "season": 2026,
   "week": 15,
-  "generated_at_utc": "2026-12-19T20:26:36.688303+00:00",
+  "generated_at_utc": "2026-12-20T14:07:44.362351+00:00",
   "source": "nflverse weekly roster, depth chart and player ID crosswalk",
   "teams": {
     "ARI": [
@@ -33,7 +33,7 @@
         "id": "00-0041194",
         "name": "Jack Strand",
         "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/oadw9h9otuauaiv1vxvz",
-        "rank": 2,
+        "rank": 3,
         "status": "Depth-chart candidate; starter unconfirmed"
       }
     ],
@@ -314,14 +314,14 @@
         "id": "00-0040014",
         "name": "Kyle McCord",
         "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/dyekrxw6yeuspzik5pg3",
-        "rank": 1,
+        "rank": 2,
         "status": "Depth-chart candidate; starter unconfirmed"
       },
       {
         "id": "00-0040398",
         "name": "Brady Cook",
         "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/cnek1ugisgarhb16fusi",
-        "rank": 2,
+        "rank": 3,
         "status": "Depth-chart candidate; starter unconfirmed"
       }
     ],

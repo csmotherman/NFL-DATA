@@ -2,7 +2,7 @@
   "schema_version": 1,
   "season": 2026,
   "week": 15,
-  "generated_at_utc": "2026-12-20T14:07:42Z",
+  "generated_at_utc": "2026-12-20T15:15:49Z",
   "method": "Independent team model (ridge + gradient boosting)",
   "training_games": 3311,
   "limitations": "Prior-week completed games only; no injury, QB availability or weather adjustment. Expected scores, not simulated probabilities.",

@@ -45,3 +45,35 @@ test('deployed page loads the ratings script and navigation',()=>{
  assert.ok(script.indexOf('if(r==="ratings"){')<script.indexOf('if(!state.manifest){'));
  assert.ok(script.includes('window.PrimeRatings.mount'));
 });
+
+test('actual historical data reconciles every week and preserves separate modes',()=>{
+ const {parseHistory}=require('../prime-ratings.js');
+ const data=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../outputs/team_ratings_history.json'),'utf8'));
+ const h=parseHistory(data);
+ assert.equal(h.weeks[0].week,1);
+ assert.ok(h.weeks.length>=1);
+ assert.equal(h.weeks[0].cumulativeGames,h.weeks[0].ratedGames);
+ assert.equal(h.weeks[0].weeklyOpponentAdjusted,false);
+ for(const w of h.weeks){
+  assert.equal(w.cumulative.length,32);
+  assert.equal(w.weekly.length,32);
+  assert.equal(w.weekly.filter(r=>r.games===1).length,2*w.ratedGames);
+  assert.equal(w.cumulative.reduce((n,r)=>n+r.games,0),2*w.cumulativeGames);
+  for(const r of w.weekly.filter(x=>x.games===0)){
+   assert.equal(r.overallRank,null);
+   assert.equal(r.overall,undefined);
+  }
+  const active=w.weekly.filter(r=>r.games===1);
+  assert.equal(sortedRatings(w.weekly,'defense')[0].defenseRank,1);
+  assert.equal(sortedRatings(w.weekly,'defense','asc')[0].defenseRank,active.length);
+ }
+ if(h.weeks.length>=5)assert.notEqual(h.weeks[4].cumulative.find(r=>r.team==='DET').overall,h.weeks[0].cumulative.find(r=>r.team==='DET').overall);
+});
+test('history rejects incorrect counts, fabricated unplayed ratings, score mismatches and mixed coverage',()=>{
+ const {parseHistory}=require('../prime-ratings.js');
+ const read=()=>JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../outputs/team_ratings_history.json'),'utf8'));
+ let d=read();d.weeks[0].ratedGames--;assert.throws(()=>parseHistory(d),/coverage|reconcile/);
+ d=read();d.weeks[0].weekly.find(r=>r.games===1).pointsFor++;assert.throws(()=>parseHistory(d),/reconcile/);
+ d=read();const w=d.weeks.find(w=>w.weekly.some(r=>r.games===0));if(w){w.weekly.find(r=>r.games===0).overall=0;
+ assert.throws(()=>parseHistory(d),/Unplayed/);}
+});

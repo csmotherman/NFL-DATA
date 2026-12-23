@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T14:01:15.820926+00:00",
+  "generated_at": "2026-12-23T14:15:24.149933+00:00",
   "season": 2026,
   "week": 16,
   "source_error": null,
@@ -9,19 +9,19 @@
       "target_margin": {
         "games": 272,
         "baseline_mae": 11.172761639891355,
-        "qb_conditional_mae": 10.980260313509925
+        "qb_conditional_mae": 10.980260313509927
       },
       "target_total": {
         "games": 272,
         "baseline_mae": 10.951601106074904,
-        "qb_conditional_mae": 10.80416042889478
+        "qb_conditional_mae": 10.804160428894779
       }
     },
     "2022": {
       "target_margin": {
         "games": 271,
         "baseline_mae": 9.113749127174504,
-        "qb_conditional_mae": 9.157710788573175
+        "qb_conditional_mae": 9.157710788573173
       },
       "target_total": {
         "games": 271,
@@ -50,7 +50,7 @@
       "target_total": {
         "games": 272,
         "baseline_mae": 10.065085176944272,
-        "qb_conditional_mae": 10.039015385819953
+        "qb_conditional_mae": 10.039015385819955
       }
     },
     "2025": {
@@ -69,7 +69,7 @@
       "target_margin": {
         "games": 224,
         "baseline_mae": 9.854693140883446,
-        "qb_conditional_mae": 9.71586023450524
+        "qb_conditional_mae": 9.715860234505238
       },
       "target_total": {
         "games": 224,

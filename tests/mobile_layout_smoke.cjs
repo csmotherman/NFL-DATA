@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const server=http.createServer((req,res)=>{
   try{
    const file=path.join(root,decodeURIComponent(req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0]));
-   res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':'text/html');
+   res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':file.endsWith('.png')?'image/png':'text/html');
    res.end(fs.readFileSync(file));
   }catch{res.statusCode=404;res.end();}
  });
@@ -26,6 +26,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     await page.locator('#app h1').waitFor();
     if(route==='ratings')await page.locator('.ratings-table tbody tr').first().waitFor();
     if(route==='fantasy')await page.locator('.fantasy-table tbody tr').first().waitFor();
+    await page.waitForFunction(()=>[...document.querySelectorAll('.team-logo img')].filter(img=>{
+      const r=img.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+    }).every(img=>img.complete&&img.naturalWidth>0&&img.classList.contains('loaded')));
     const metrics=await page.evaluate(()=>({
      viewport:innerWidth,scroll:document.documentElement.scrollWidth,
      clipped:[...document.querySelectorAll('.game-card,.kpi,.hero-team,.ratings-period label,.ratings-leader,.page-head,.filters label')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className),
@@ -78,7 +81,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    }
    await page.close();
   }
+  const assetPage=await browser.newPage();
+  const teams='ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LA LAC LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS'.split(' ');
+  for(const team of teams){
+    const response=await assetPage.request.get(base+'assets/team-logos/'+team+'.png');
+    assert.ok(response.ok(),team+' logo must be published');
+    const bytes=await response.body();
+    assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a',team+' must be a real PNG');
+    assert.ok(bytes.readUInt32BE(16)>=100&&bytes.readUInt32BE(20)>=100,team+' logo is too small');
+  }
+  await assetPage.close();
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({result:'MOBILE_LAYOUT_OK',checks:results.length,widths:[320,360,390,430,768,1440],pages:6,errors}));
+  console.log(JSON.stringify({result:'MOBILE_LAYOUT_OK',checks:results.length,widths:[320,360,390,430,768,1440],pages:6,teamLogos:32,errors}));
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

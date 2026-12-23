@@ -10,7 +10,17 @@ const dataRoot="research-preview/data/";
 let disposeCurrentGames=()=>{};
 const link=(label,href,cls="btn")=>{const a=el("a",label,cls);a.href=href;return a};
 const button=(label,fn,cls="btn")=>{const b=el("button",label,cls);b.type="button";b.addEventListener("click",fn);return b};
-function logo(team,large=false){const b=el("span",team,"team-logo"+(large?" large":""));if(!Object.hasOwn(names,team))return b;const i=el("img");i.alt="";i.loading="lazy";i.decoding="async";i.src="https://a.espncdn.com/i/teamlogos/nfl/500/"+(team==="LA"?"lar":team==="WAS"?"wsh":team.toLowerCase())+".png";i.addEventListener("load",()=>{b.replaceChildren(i)},{once:true});return b}
+function logo(team,large=false){
+  const b=el("span",undefined,"team-logo"+(large?" large":""));
+  const fallback=el("span",team,"team-logo-fallback");b.append(fallback);
+  if(!Object.hasOwn(names,team))return b;
+  const i=el("img");i.alt="";i.loading=large?"eager":"lazy";i.decoding="async";
+  i.addEventListener("load",()=>{fallback.remove();i.classList.add("loaded");},{once:true});
+  i.addEventListener("error",()=>i.remove(),{once:true});
+  i.src="assets/team-logos/"+team+".png";
+  b.append(i);
+  return b;
+}
 function pageHead(k,title,desc,action){const a=box("page-head",box("",el("div",k,"eyebrow"),el("h1",title),el("p",desc)));if(action)a.append(action);return a}
 function kpi(label,value,meta){return box("kpi",el("span",label,"kpi-label"),el("strong",value,"kpi-value"),el("span",meta,"kpi-meta"))}
 function sectionHead(title,sub,action){const h=box("section-head",box("",el("h2",title),el("p",sub)));if(action)h.append(action);return h}

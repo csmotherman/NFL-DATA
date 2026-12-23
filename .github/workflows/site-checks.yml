@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "assets/team-logos/**"
       - index.html
       - prime-v2.js
       - prime-ratings.js
@@ -24,6 +25,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "assets/team-logos/**"
       - "prime-ratings.js"
       - "prime-games.js"
       - "tests/test_current_games.cjs"

@@ -7,6 +7,7 @@ const names={ARI:"Cardinals",ATL:"Falcons",BAL:"Ravens",BUF:"Bills",CAR:"Panther
 const roleNames={QB:"Quarterback",RB:"Running back",WR:"Wide receiver",TE:"Tight end"};
 const state={manifest:null,games:[],players:[],page:"dashboard",game:null,sort:"ppr",forecastError:null,forecastPending:false};
 const dataRoot="research-preview/data/";
+let disposeCurrentGames=()=>{};
 const link=(label,href,cls="btn")=>{const a=el("a",label,cls);a.href=href;return a};
 const button=(label,fn,cls="btn")=>{const b=el("button",label,cls);b.type="button";b.addEventListener("click",fn);return b};
 function logo(team,large=false){const b=el("span",team,"team-logo"+(large?" large":""));if(!Object.hasOwn(names,team))return b;const i=el("img");i.alt="";i.loading="lazy";i.decoding="async";i.src="https://a.espncdn.com/i/teamlogos/nfl/500/"+(team==="LA"?"lar":team==="WAS"?"wsh":team.toLowerCase())+".png";i.addEventListener("load",()=>{b.replaceChildren(i)},{once:true});return b}
@@ -35,6 +36,7 @@ function fantasy(){return add(el("div"),pageHead("FANTASY FOOTBALL","Weekly play
 function model(){const m=state.manifest;return add(el("div"),pageHead("RESEARCH & TRANSPARENCY","Model methodology","The forecast products are intentionally separate. The model is frozen pending prospective evaluation."),box("kpis",kpi("Historical score replay","208/208","Exact 2026 replay"),kpi("Fantasy replay","484","Week 14 component rows"),kpi("Live valid paths",integer(m.valid_paths),"No failed paths in this slate"),kpi("Roster matches",fmt(100*m.roster_matched/m.players)+"%","Not game-day confirmation")),box("section split",box("panel",sectionHead("Forecast architecture","Selected historical models"),box("info-list",box("",el("h3","1. Full-game score estimates"),el("p","Rich half-life-three opponent-adjusted ridge model with empirical residuals and era-local overtime score kernel.")),box("",el("h3","2. Point fantasy projections"),el("p","Projected opportunities, efficiency, touchdown shares and prior residual PPR contribution.")),box("",el("h3","3. Fantasy ranges"),el("p","Standalone empirical full-game QB distribution; weighted integrated regulation paths for RB, WR and TE. The ranges need not have the same mean as the point forecast.")),box("",el("h3","4. Joint scenarios"),el("p","Correlated regulation score, halftime and player-stat paths; no player overtime credit.")))),box("panel",sectionHead("Current limitations","Research only"),box("info-list",...m.warnings.map(w=>el("p",w)),el("p","This is the frozen Week "+m.week+" snapshot. No automatic refresh or prospective grade has been established.")))),box("panel",sectionHead("Provenance","Snapshot and research run identifiers"),box("info-list",el("p","Generated "+date(m.generated_at)),...Object.entries(m.source_runs).map(([k,id])=>link(k+" · run "+id,"https://github.com/csmotherman/NFL-DATA/actions/runs/"+id)),link("Original isolated research preview","/research-preview/"))))}
 function route(){
   window.PrimeReplay?.stop();
+  disposeCurrentGames();
   const parts=location.hash.slice(1).split("/");
   const routes=["dashboard","week","ratings","matchup","fantasy","model"];
   const r=routes.includes(parts[0])?parts[0]:"dashboard";
@@ -52,6 +54,17 @@ function route(){
     $("header-week").textContent="Team ratings";
     window.scrollTo({top:0,behavior:"instant"});return;
   }
+  if(["dashboard","week","matchup"].includes(r)){
+    $("error").hidden=true;$("loading").hidden=true;
+    $("header-week").textContent="Current games";
+    const v=el("div");$("app").replaceChildren(v);$("app").hidden=false;
+    disposeCurrentGames=window.PrimeGames.mount(v,{el,box,add,pageHead,control,logo,button,link,kpi,names},{page:r,gameId:parts[1],onLoaded:m=>{
+      $("header-week").textContent=m.season+" · Week "+m.week;
+      $("stamp").textContent="Week "+m.week+" · Updated "+date(m.generated_at_utc);
+      document.querySelector(".snapshot-note").textContent="Projected scores · not live results";
+    }});
+    window.scrollTo({top:0,behavior:"instant"});return;
+  }
   if(!state.manifest){
     $("header-week").textContent="Research snapshot";
     $("app").hidden=true;
@@ -64,6 +77,8 @@ function route(){
   }
   $("loading").hidden=true;$("error").hidden=true;
   $("header-week").textContent=state.manifest.season+" · Week "+state.manifest.week;
+  $("stamp").textContent="Archived Week "+state.manifest.week+" · "+date(state.manifest.generated_at);
+  document.querySelector(".snapshot-note").textContent="Archived research snapshot · not current-week projections";
   let v;
   if(r==="week")v=gamesPage();else if(r==="matchup")v=matchupPage(state.games.find(g=>g.game_id===parts[1])||state.games[0]);
   else if(r==="fantasy")v=fantasy();else if(r==="model")v=model();else v=overview();
@@ -73,5 +88,5 @@ function route(){
   window.scrollTo({top:0,behavior:"instant"});
 }
 async function json(file){const r=await fetch(dataRoot+file,{cache:"no-store"});if(!r.ok)throw Error("Forecast data unavailable ("+r.status+")");return r.json()}
-async function start(){state.forecastPending=true;try{const m=await json("manifest.json");if(m.schema!=="prime-matchup-shadow-v2"||m.publication_allowed!==false||!Array.isArray(m.matchups)||!m.matchups.length)throw Error("Invalid research snapshot");const games=await Promise.all(m.matchups.map(async x=>{if(!/^\d{4}_\d{2}_[A-Z0-9]+_[A-Z0-9]+\.json$/.test(x.file))throw Error("Invalid matchup file");const g=await json(x.file);if(g.game_id!==x.game_id||g.schema!==m.schema||g.publication_allowed!==false||g.season!==m.season||g.week!==m.week)throw Error("Mixed forecast data");return g}));const players=games.flatMap(g=>g.fantasy);if(games.length!==m.games||players.length!==m.players)throw Error("Incomplete forecast slate");state.manifest=m;state.games=games.sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff));state.players=players;$("stamp").textContent="Week "+m.week+" · Frozen "+date(m.generated_at)+(m.return_role_correction?" · Conditional return-role projections":"");if(m.return_role_correction){document.querySelector(".snapshot-note").textContent="Return-role assumptions · game-day availability unverified";}state.forecastPending=false;state.forecastError=null;if(state.page!=="ratings")route()}catch(e){state.forecastPending=false;state.forecastError=e.message;if(state.page!=="ratings")route()}}
+async function start(){state.forecastPending=true;try{const m=await json("manifest.json");if(m.schema!=="prime-matchup-shadow-v2"||m.publication_allowed!==false||!Array.isArray(m.matchups)||!m.matchups.length)throw Error("Invalid research snapshot");const games=await Promise.all(m.matchups.map(async x=>{if(!/^\d{4}_\d{2}_[A-Z0-9]+_[A-Z0-9]+\.json$/.test(x.file))throw Error("Invalid matchup file");const g=await json(x.file);if(g.game_id!==x.game_id||g.schema!==m.schema||g.publication_allowed!==false||g.season!==m.season||g.week!==m.week)throw Error("Mixed forecast data");return g}));const players=games.flatMap(g=>g.fantasy);if(games.length!==m.games||players.length!==m.players)throw Error("Incomplete forecast slate");state.manifest=m;state.games=games.sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff));state.players=players;$("stamp").textContent="Week "+m.week+" · Frozen "+date(m.generated_at)+(m.return_role_correction?" · Conditional return-role projections":"");if(m.return_role_correction){document.querySelector(".snapshot-note").textContent="Return-role assumptions · game-day availability unverified";}state.forecastPending=false;state.forecastError=null;if(["fantasy","model"].includes(state.page))route()}catch(e){state.forecastPending=false;state.forecastError=e.message;if(["fantasy","model"].includes(state.page))route()}}
 $("close-dialog").addEventListener("click",()=>$("player-dialog").close());window.addEventListener("hashchange",route);route();

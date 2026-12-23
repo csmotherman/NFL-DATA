@@ -6,6 +6,9 @@ on:
       - index.html
       - prime-v2.js
       - prime-ratings.js
+      - prime-games.js
+      - tests/test_current_games.cjs
+      - outputs/team_game_forecasts.json
       - prime-v2.css
       - outputs/team_stats.csv
       - outputs/team_ratings_history.json
@@ -21,6 +24,9 @@ on:
     branches: [main]
     paths:
       - "prime-ratings.js"
+      - "prime-games.js"
+      - "tests/test_current_games.cjs"
+      - "outputs/team_game_forecasts.json"
       - "prime-v2.js"
       - "prime-v2.css"
       - "outputs/team_ratings_history.json"
@@ -40,6 +46,6 @@ jobs:
         with:
           node-version: '22'
       - name: Check JavaScript syntax
-        run: node --check site.js && node --check matchup.js && node --check prime-v2.js && node --check prime-ratings.js
+        run: node --check site.js && node --check matchup.js && node --check prime-v2.js && node --check prime-ratings.js && node --check prime-games.js
       - name: Run matchup calculation and integration tests
-        run: node --test tests/test_matchup.js tests/test_prime_ratings.cjs
+        run: node --test tests/test_matchup.js tests/test_prime_ratings.cjs tests/test_current_games.cjs

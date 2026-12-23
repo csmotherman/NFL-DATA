@@ -58,3 +58,13 @@
  .ratings-content .table-footer{font-size:11px}.ratings-heading{gap:4px}
 }
 @media(max-width:360px){.ratings-leader-main .team-logo{display:none}.ratings-table .rating-stat{min-width:48px}.ratings-team .team-logo{width:20px;height:20px}}
+
+/* Historical weekly ratings control & actual game result sublabels. */
+.ratings-period{display:flex;gap:10px;align-items:end;margin:0 0 18px;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);flex-wrap:wrap}
+.ratings-period label{display:grid;gap:4px;color:var(--muted);font-size:11px;font-weight:650;flex:0 1 auto}
+.ratings-period select{height:38px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--raised);min-width:155px}
+.ratings-week-arrows{display:flex;gap:5px}.ratings-arrow{height:38px;width:36px;padding:0;font-size:22px;line-height:1}
+.ratings-coverage{margin:-5px 0 16px;color:var(--muted);font-size:12px;line-height:1.5}
+.ratings-result{display:block;font-size:10px;margin-top:3px;color:var(--muted);white-space:nowrap}.ratings-unplayed .rating-stat{color:var(--sub)}
+.ratings-unplayed .ratings-team{opacity:.75}
+@media(max-width:650px){.ratings-period{gap:7px;padding:10px}.ratings-period label:last-child{flex:1 1 100%}.ratings-period select{width:100%;min-width:0}.ratings-period label:first-child{flex:1}.ratings-result{font-size:9px;white-space:normal;line-height:1.3;max-width:100px}}

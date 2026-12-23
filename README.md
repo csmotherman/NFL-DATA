@@ -192,3 +192,27 @@ descriptive ratings, not a projected game margin.
 Tests: `node --test tests/test_prime_ratings.cjs`. Optional browser smoke:
 serve the repository root on port 8080, install Playwright and its Chromium
 browser, and run `node tests/ratings_browser_smoke.cjs`.
+
+#### Historical week filters
+
+`outputs/team_ratings_history.json` is a self-contained, validated publication
+for every regular-season week with data. The season-through-week view refits
+the same opponent-adjusted EPA regression using only team-games through that
+week. Week-only performance uses the actual EPA in that game minus the
+opponent's expected EPA (fit on **earlier** weeks only); Week 1 has no earlier
+current-season strength estimate and uses the observed play-weighted Week 1
+league mean instead. Raw EPA/play, score, opponent and play counts are available
+in Week Only's expanded columns. Byes, pending stats and future games remain
+unranked. Counts distinguish scheduled, final and rated games.
+Historical ratings are rebuilt from the current source records, not archived
+as-published snapshots.
+
+The independent **NFL Team Ratings Refresh** workflow downloads the public
+nflverse weekly team-stat and schedule CSVs, pairs actual finalized games,
+rebuilds all snapshots and publishes only the validated history JSON. It
+runs separately from forecasting, so it can refresh even when a heavyweight
+model fails; no raw data is published. It refuses to replace same-season data
+with regressed game coverage. Seed source URLs are documented in that workflow.
+
+Build locally with:
+`PYTHONPATH=src python src/publish_weekly_ratings.py --season 2026 --team-stats team.csv --schedule games.csv`.

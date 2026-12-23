@@ -8,6 +8,7 @@ on:
       - prime-ratings.js
       - prime-v2.css
       - outputs/team_stats.csv
+      - outputs/team_ratings_history.json
       - tests/test_prime_ratings.cjs
       - tests/ratings_browser_smoke.cjs
       - site.js
@@ -16,6 +17,15 @@ on:
       - vercel.json
       - tests/test_matchup.js
       - .github/workflows/site-checks.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - "prime-ratings.js"
+      - "prime-v2.js"
+      - "prime-v2.css"
+      - "outputs/team_ratings_history.json"
+      - "tests/test_prime_ratings.cjs"
+      - "tests/ratings_browser_smoke.cjs"
   workflow_dispatch:
 
 permissions:

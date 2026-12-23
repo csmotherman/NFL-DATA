@@ -8,6 +8,7 @@ on:
       - prime-ratings.js
       - prime-games.js
       - tests/test_current_games.cjs
+      - tests/mobile_layout_smoke.cjs
       - outputs/team_game_forecasts.json
       - prime-v2.css
       - outputs/team_stats.csv
@@ -26,6 +27,7 @@ on:
       - "prime-ratings.js"
       - "prime-games.js"
       - "tests/test_current_games.cjs"
+      - "tests/mobile_layout_smoke.cjs"
       - "outputs/team_game_forecasts.json"
       - "prime-v2.js"
       - "prime-v2.css"
@@ -49,3 +51,24 @@ jobs:
         run: node --check site.js && node --check matchup.js && node --check prime-v2.js && node --check prime-ratings.js && node --check prime-games.js
       - name: Run matchup calculation and integration tests
         run: node --test tests/test_matchup.js tests/test_prime_ratings.cjs tests/test_current_games.cjs
+
+  mobile-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mobile-browser" playwright@1.62.0 --no-audit --no-fund
+          node "$RUNNER_TEMP/mobile-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Audit six pages, mobile controls and player dialog
+        run: NODE_PATH="$RUNNER_TEMP/mobile-browser/node_modules" MOBILE_SCREENSHOT_DIR="$RUNNER_TEMP/mobile-layout" node tests/mobile_layout_smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-layout-screenshots
+          path: ${{ runner.temp }}/mobile-layout/
+          if-no-files-found: warn

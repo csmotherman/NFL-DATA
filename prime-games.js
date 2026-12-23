@@ -37,7 +37,7 @@
         const line=(team,score)=>box('team-line',logo(team),el('strong',team),el('span','Projected','muted small'),el('span',number(score),'score'));
         a.append(box('game-top',el('span',kickoff(g)),el('span','WEEK '+data.week,'pill')),line(g.away_team,g.model_away_score),line(g.home_team,g.model_home_score),box('game-bottom',el('span','Total '+number(g.model_total)),el('span',edge(g))));return a;
       };
-      const updated=el('p','Updated '+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Detroit',timeZoneName:'short'}).format(new Date(data.generated_at_utc))+' · Expected scores, not live results.','small');
+      const updated=el('p','Updated '+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Detroit',timeZoneName:'short'}).format(new Date(data.generated_at_utc))+' · Expected scores, not live results.','small forecast-updated');
       if(page==='matchup'){
         const game=gameId?games.find(g=>g.game_id===gameId):games[0];
         if(!game){content.replaceChildren(pageHead('CURRENT MATCHUPS','Matchup not in the current slate','This link belongs to an older week.'),link('View current games →','#week'));return;}
@@ -48,7 +48,7 @@
       const [teamLabel,team]=control('Team','select',[['','All teams'],...[...new Set(games.flatMap(g=>[g.home_team,g.away_team]))].sort().map(t=>[t,t+' · '+names[t]])]);
       const grid=box('game-grid'),count=el('p','','small');
       const draw=()=>{const shown=games.filter(g=>!team.value||g.home_team===team.value||g.away_team===team.value);grid.replaceChildren(...shown.map(card));count.textContent=shown.length+' of '+games.length+' matchups · Week '+data.week;};team.addEventListener('change',draw);
-      content.replaceChildren(pageHead(data.season+' SEASON / WEEK '+data.week,page==='dashboard'?'Football intelligence':'This week’s games','Current matchups and projected scores, refreshed from the latest team data.'),updated,box('kpis',kpi('Matchups',games.length,'Week '+data.week+' slate'),kpi('Completed data','Through Week '+(data.week-1),'Pregame team forecasts')),box('filters',teamLabel),grid,count,box('panel ratings-promo',el('h2','Team ratings'),el('p','Explore offensive, defensive and overall efficiency across any week range.'),link('View all 32 teams →','#ratings')));draw();
+      content.replaceChildren(pageHead(data.season+' SEASON / WEEK '+data.week,page==='dashboard'?'Football intelligence':'This week’s games','Current matchups and projected scores, refreshed from the latest team data.'),updated,box('kpis',kpi('Matchups',games.length,'Week '+data.week+' slate'),kpi('Completed data','Week '+(data.week-1),'Latest completed week used')),box('filters',teamLabel),grid,count,box('panel ratings-promo',el('h2','Team ratings'),el('p','Explore offensive, defensive and overall efficiency across any week range.'),link('View all 32 teams →','#ratings')));draw();
     }
     load();return ()=>{active=false;};
   }

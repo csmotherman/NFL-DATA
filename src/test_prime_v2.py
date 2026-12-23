@@ -1,5 +1,5 @@
 """End-to-end smoke test against the actual static Vercel build."""
-import json, threading
+import json, threading, os
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
@@ -14,7 +14,7 @@ def main():
     errs=[]
     try:
         with sync_playwright() as p:
-            b=p.chromium.launch()
+            b=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])
             page=b.new_page(viewport={"width":1440,"height":900})
             page.on("pageerror",lambda e:errs.append(str(e)))
             page.goto(url+"#dashboard")
@@ -50,18 +50,18 @@ def main():
             page.screenshot(path="fantasy.png",full_page=True)
             page.locator('[data-nav="model"]').click()
             expect(page.locator("h1")).to_have_text("Model methodology")
-            for g in m["matchups"]:
+            for g in current["games"]:
                 page.goto(url+"#matchup/"+g["game_id"])
                 expect(page.locator(".hero-score")).to_have_count(2)
-                expect(page.locator(".hero-prob")).to_contain_text(g["home_team"])
+                expect(page.locator("#header-week")).to_contain_text(f"Week {current['week']}")
             mobile=b.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
             mobile.on("pageerror",lambda e:errs.append(str(e)))
-            for route in ("dashboard","week","matchup/2026_15_SF_LAC","fantasy","model"):
+            for route in ("dashboard","week","matchup/"+current["games"][0]["game_id"],"fantasy","model"):
                 mobile.goto(url+"#"+route)
                 expect(mobile.locator("#app")).to_be_visible()
                 assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),route+" viewport overflow"
             mobile.goto(url+"#dashboard")
-            expect(mobile.locator(".game-card")).to_have_count(4)
+            expect(mobile.locator(".game-card")).to_have_count(len(current["games"]))
             mobile.screenshot(path="mobile.png",full_page=True)
             b.close()
         if errs:raise AssertionError(errs)

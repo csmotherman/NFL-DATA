@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "season": 2026,
-  "week": 15,
-  "generated_at_utc": "2026-12-20T15:15:52.522639+00:00",
+  "week": 16,
+  "generated_at_utc": "2026-12-23T13:54:20.815145+00:00",
   "source": "nflverse weekly roster, depth chart and player ID crosswalk",
   "teams": {
     "ARI": [
       {
-        "id": "00-0039577",
-        "name": "Kedon Slovis",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/nm8a2s0az2xryr4l2aho",
+        "id": "00-0041561",
+        "name": "Carson Beck",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/yvybqpgnezk75h9rpobv",
         "rank": 1,
         "status": "Depth-chart candidate; starter unconfirmed"
       },
       {
-        "id": "00-0041561",
-        "name": "Carson Beck",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/yvybqpgnezk75h9rpobv",
+        "id": "00-0039577",
+        "name": "Kedon Slovis",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/nm8a2s0az2xryr4l2aho",
         "rank": 2,
         "status": "Depth-chart candidate; starter unconfirmed"
       }
@@ -26,7 +26,7 @@
         "id": "00-0027973",
         "name": "Andy Dalton",
         "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sfsneh0bn46e2kwve7sr",
-        "rank": 1,
+        "rank": 2,
         "status": "Depth-chart candidate; starter unconfirmed"
       },
       {
@@ -311,17 +311,17 @@
     ],
     "MIA": [
       {
+        "id": "00-0038128",
+        "name": "Malik Willis",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/earybrx24kkhnk4innsw",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
         "id": "00-0040014",
         "name": "Kyle McCord",
         "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/dyekrxw6yeuspzik5pg3",
         "rank": 2,
-        "status": "Depth-chart candidate; starter unconfirmed"
-      },
-      {
-        "id": "00-0040398",
-        "name": "Brady Cook",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/cnek1ugisgarhb16fusi",
-        "rank": 3,
         "status": "Depth-chart candidate; starter unconfirmed"
       }
     ],

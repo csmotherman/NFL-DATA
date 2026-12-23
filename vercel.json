@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "rm -rf dist && mkdir -p dist && cp index.html prime-v2.css prime-v2.js prime-ratings.js prime-games.js prime-replay.js prime-live-sim.js site.css site.js matchup.js dist/ && cp -R assets dist/assets && cp -R outputs dist/outputs && cp -R research-preview dist/research-preview",
+  "buildCommand": "rm -rf dist && mkdir -p dist && cp index.html prime-v2.css prime-v2.js prime-ratings.js prime-games.js prime-replay.js prime-live-sim.js site.css site.js matchup.js dist/ && cp -R assets outputs research-preview dist/",
   "outputDirectory": "dist",
   "cleanUrls": true
 }

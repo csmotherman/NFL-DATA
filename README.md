@@ -196,14 +196,17 @@ browser, and run `node tests/ratings_browser_smoke.cjs`.
 #### Historical week filters
 
 `outputs/team_ratings_history.json` is a self-contained, validated publication
-for every regular-season week with data. The season-through-week view refits
-the same opponent-adjusted EPA regression using only team-games through that
-week. Week-only performance uses the actual EPA in that game minus the
-opponent's expected EPA (fit on **earlier** weeks only); Week 1 has no earlier
-current-season strength estimate and uses the observed play-weighted Week 1
-league mean instead. Raw EPA/play, score, opponent and play counts are available
-in Week Only's expanded columns. Byes, pending stats and future games remain
-unranked. Counts distinguish scheduled, final and rated games.
+for every regular-season week with data. The page has inclusive **From week**
+and **Through week** selectors, defaulting to Week 1 through the latest week
+with published statistics. Every possible range is precomputed from the actual
+finalized team-games inside those boundaries using the same play-weighted,
+opponent-adjusted EPA regression. Games outside the range do not enter the fit;
+ratings are never differences or averages of cumulative snapshots. Selecting the
+same start and end week shows that single week's fitted efficiency. Short
+ranges have small samples and should be interpreted cautiously. Byes and missing
+stats contribute no games, and teams with no data remain unranked. Coverage
+counts distinguish scheduled, final and rated games for the selected range.
+The legacy per-week observations remain in the export for reconciliation.
 Historical ratings are rebuilt from the current source records, not archived
 as-published snapshots.
 

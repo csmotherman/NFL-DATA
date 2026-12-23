@@ -33,18 +33,26 @@ const base=process.env.TEST_URL||'http://127.0.0.1:8080/';
   assert.ok(size.scroll<=size.client+2,'All core rating columns must fit on mobile: '+JSON.stringify(size));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'Page overflow');
   await page.screenshot({path:'/tmp/prime-ratings-mobile.png',fullPage:false});
-  // Verify historical filter and actual week-only game results.
-  await page.getByLabel('Week',{exact:true}).selectOption('1');
-  assert.match(await page.locator('.ratings-heading h2').innerText(),/Week 1 ratings/);
-  assert.equal(await page.locator('.ratings-games').first().innerText(),'1');
-  await page.getByLabel('Rating period').selectOption('weekly');
-  assert.match(await page.locator('.ratings-heading h2').innerText(),/Week 1 performance/);
-  assert.match(await page.locator('.ratings-result').first().innerText(),/[WLT] \d+–\d+/);
-  await page.getByRole('button',{name:'Next week'}).click();
-  assert.match(await page.locator('.ratings-heading h2').innerText(),/Week 2 performance/);
-  await page.getByLabel('Advanced splits').check();
-  assert.equal(await page.locator('.ratings-table thead th').count(),14);
-  await page.getByLabel('Rating period').selectOption('cumulative');
+  // Both boundaries default to the full published season, then use actual range fits.
+  const history=await (await page.request.get(base+'outputs/team_ratings_history.json')).json();
+  assert.equal(await page.getByLabel('From week',{exact:true}).inputValue(),'1');
+  assert.equal(await page.getByLabel('Through week',{exact:true}).inputValue(),String(history.weeks.at(-1).week));
+  const checkRange=async(start,end)=>{
+   const expected=history.ranges.find(r=>r.startWeek===start&&r.endWeek===end);
+   const leader=expected.ratings.filter(r=>r.games>0).sort((a,b)=>b.overall-a.overall||a.team.localeCompare(b.team))[0];
+   assert.equal(await first().locator('td').nth(2).innerText(),String(leader.games));
+   assert.equal(await first().locator('td').nth(3).locator('.rating-value').innerText(),Math.abs(leader.overall)<.05?'0.0':(leader.overall>0?'+':'')+leader.overall.toFixed(1));
+  };
+  await checkRange(1,history.weeks.at(-1).week);
+  await page.getByLabel('Through week',{exact:true}).selectOption('3');
+  await page.getByLabel('From week',{exact:true}).selectOption('2');
+  assert.match(await page.locator('.ratings-heading h2').innerText(),/Weeks 2–3 ratings/);
+  await checkRange(2,3);
+  await page.getByLabel('From week',{exact:true}).selectOption('3');
+  assert.match(await page.locator('.ratings-heading h2').innerText(),/Week 3 ratings/);
+  await checkRange(3,3);
+  assert.equal(await page.getByLabel('Through week',{exact:true}).locator('option[value="2"]').isDisabled(),true);
+  assert.equal(await page.getByLabel('From week',{exact:true}).locator('option[value="4"]').isDisabled(),true);
   await page.getByLabel('Advanced splits').check();
   assert.equal(await page.locator('.ratings-table thead th').count(),10);
   await page.getByRole('button',{name:'Sort by Pass offense rating',exact:true}).click();

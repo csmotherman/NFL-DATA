@@ -93,7 +93,28 @@
       };
       return {...w,cumulative:validate(w.cumulative,false),weekly:validate(w.weekly,true)};
     });
-    return {...data,weeks};
+    const ranges=data.ranges;
+    if(!Array.isArray(ranges)||ranges.length!==weeks.length*(weeks.length+1)/2)throw Error("Week-range ratings are unavailable.");
+    const seen=new Set();
+    for(const r of ranges){
+      const {startWeek:a,endWeek:b}=r, key=a+":"+b;
+      if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b>weeks.length||seen.has(key))throw Error("Invalid week range.");
+      seen.add(key);
+      const selected=weeks.slice(a-1,b);
+      for(const field of ["ratedGames","finalGames","scheduledGames"])
+        if(r[field]!==selected.reduce((n,w)=>n+w[field],0))throw Error("Range coverage does not reconcile.");
+      if(!Array.isArray(r.ratings)||r.ratings.length!==32||new Set(r.ratings.map(x=>x.team)).size!==32)throw Error("Incomplete range ratings.");
+      for(const row of r.ratings){
+        row.season=data.season;
+        const expected=selected.reduce((n,w)=>n+w.weekly.find(x=>x.team===row.team)?.games,0);
+        if(!Object.hasOwn(TEAMS,row.team)||row.games!==expected)throw Error("Range team games do not reconcile.");
+        if(row.games>0){
+          if(!METRICS.every(k=>Number.isFinite(row[k]))||Math.abs(row.overall-row.offense-row.defense)>1e-6)throw Error("Invalid range rating.");
+        }else if(METRICS.some(k=>row[k]!=null))throw Error("Unplayed team cannot have a range rating.");
+      }
+      rankRows(r.ratings);
+    }
+    return {...data,weeks,ranges};
   }
   function sortedRatings(rows,key="overall",direction="desc",query="",conference=""){
     const q=query.trim().toLowerCase();
@@ -146,18 +167,17 @@
     function render(data){
       const {season}=data;
       const history=data.weeks||[];
-      let selected=history.at(-1)||null,mode="cumulative",ratings=selected?selected.cumulative:data.ratings;
+      let selected=history.at(-1)||null,ratings=selected?selected.cumulative:data.ratings;
       const summary=box("ratings-summary");
       const leader=(label,metric)=>{
         const r=ratings.find(x=>x[metric+"Rank"]===1);
         return box("ratings-leader",el("span",label,"kpi-label"),
           r?box("ratings-leader-main",logo(r.team),box("",el("strong",TEAMS[r.team][1]),el("span",signed(r[metric]),"ratings-leader-value"))):el("p","No rated games"));
       };
-      const [weekLabel,weekSelect]=control("Week","select",history.map(w=>[String(w.week),"Week "+w.week+(w.ratedGames<w.scheduledGames?" · Partial":"")]).reverse());
-      const [modeLabel,view]=control("Rating period","select",[["cumulative","Season through week"],["weekly","Week only"]]);
-      const prev=button("‹",()=>changeWeek(-1),"btn ratings-arrow"),next=button("›",()=>changeWeek(1),"btn ratings-arrow");
-      prev.setAttribute("aria-label","Previous week");next.setAttribute("aria-label","Next week");
-      const period=box("ratings-period",weekLabel,box("ratings-week-arrows",prev,next),modeLabel);
+      const weekOptions=history.map(w=>[String(w.week),"Week "+w.week+(w.ratedGames<w.scheduledGames?" · Partial":"")]);
+      const [startLabel,startSelect]=control("From week","select",weekOptions);
+      const [endLabel,endSelect]=control("Through week","select",weekOptions);
+      const period=box("ratings-period",startLabel,endLabel);
       const [conferenceLabel,conference]=control("Conference","select",[["","All conferences"],["AFC","AFC"],["NFC","NFC"]]);
       const [sortLabel,sort]=control("Sort by","select",[["overall","Overall"],["offense","Offense"],["defense","Defense"],["games","Games played"],["team","Team"],["passOff","Pass offense"],["rushOff","Rush offense"],["passDef","Pass defense"],["rushDef","Rush defense"]]);
       const [searchLabel,search]=control("Search teams","input","City, team or abbreviation");
@@ -175,12 +195,11 @@
         ["overall","OVR","Overall rating"],["offense","OFF","Offense rating"],["defense","DEF","Defense rating"],
         ["passOff","Pass OFF","Pass offense rating"],["rushOff","Rush OFF","Rush offense rating"],["passDef","Pass DEF","Pass defense rating"],["rushDef","Rush DEF","Rush defense rating"]
       ];
-      const rawColumns=[["rawOff","Raw OFF","Actual offensive EPA/play"],["rawDef","Raw DEF","Actual defensive EPA allowed/play"],["offPlays","OFF plays","Offensive plays"],["defPlays","DEF plays","Defensive plays"]];
       const setSort=(k,fromHeader=false)=>{
         if(fromHeader&&key===k)direction=direction==="desc"?"asc":"desc";
         else {key=k;direction=["team","overallRank","rawDef"].includes(k)?"asc":"desc";}
         sort.value=k==="overallRank"?"overall":k;
-        if(METRICS.slice(3).includes(k)||rawColumns.some(c=>c[0]===k))toggle.checked=true;
+        if(METRICS.slice(3).includes(k))toggle.checked=true;
         draw();
         if(fromHeader)tableHead.querySelector('button[data-sort="'+k+'"]')?.focus({preventScroll:true});
       };
@@ -189,31 +208,20 @@
           el("small",Number.isInteger(rank)?"#"+rank:"","rating-subrank"));
         return td;
       };
-      function changeWeek(delta){
-        const w=history.find(x=>x.week===selected.week+delta);
-        if(w){weekSelect.value=String(w.week);updatePeriod();}
-      }
       function updatePeriod(){
         if(selected){
-          selected=history.find(w=>w.week===Number(weekSelect.value))||history.at(-1);
-          const oldMode=mode;mode=view.value;
-          ratings=selected[mode];
-          prev.disabled=selected.week===history[0].week;next.disabled=selected.week===history.at(-1).week;
-          if(oldMode!==mode){
-            // Raw EPA columns are only meaningful for single-week statistics.
-            [...sort.options].filter(o=>rawColumns.some(c=>c[0]===o.value)).forEach(o=>o.remove());
-            if(mode==="weekly")for(const [v,label] of rawColumns){const o=el("option",label);o.value=v;sort.append(o);}
-            if(mode!=="weekly"&&rawColumns.some(c=>c[0]===key)){key="overall";direction="desc";}
-            sort.value=key==="overallRank"?"overall":key;
-          }
-          title.textContent=season+" NFL · Week "+selected.week+(mode==="weekly"?" performance":" ratings");
-          subtitle.textContent=mode==="weekly"?"Actual game performance · EPA per 100 plays above opponent expectation":"Season-to-date · EPA per 100 plays relative to league average";
-          stamp.textContent=selected.ratedGames+"/"+selected.scheduledGames+" games with stats · "+selected.cumulativeGames+" games through week";
+          const start=Number(startSelect.value),end=Number(endSelect.value);
+          selected=data.ranges.find(r=>r.startWeek===start&&r.endWeek===end);
+          if(!selected)throw Error("Selected week range is unavailable.");
+          ratings=selected.ratings;
+          for(const option of startSelect.options)option.disabled=Number(option.value)>end;
+          for(const option of endSelect.options)option.disabled=Number(option.value)<start;
+          title.textContent=season+" NFL · "+(start===end?"Week "+start:"Weeks "+start+"–"+end)+" ratings";
+          subtitle.textContent="Selected games only · Opponent-adjusted EPA per 100 plays relative to league average";
+          stamp.textContent=selected.ratedGames+"/"+selected.scheduledGames+" games with stats in selected range";
           coverage.textContent=selected.ratedGames<selected.scheduledGames?
-            "Partial week: "+selected.finalGames+" of "+selected.scheduledGames+" games are final; "+(selected.finalGames-selected.ratedGames)+" final games await stats. Unplayed or missing games are not included.":
-            "All "+selected.ratedGames+" scheduled games are included.";
-          if(mode==="weekly")coverage.textContent+=" "+(selected.weeklyOpponentAdjusted?"Opponent strength is estimated using only earlier weeks; a team with no prior data uses the league mean.":"Week 1 has no earlier current-season opponent estimates; opponent adjustment is not applied.");
-          if(mode==="weekly"&&!selected.weeklyOpponentAdjusted)subtitle.textContent="Actual game performance · EPA per 100 plays above Week 1 average";
+            "Partial coverage: "+selected.finalGames+" of "+selected.scheduledGames+" games are final; "+(selected.finalGames-selected.ratedGames)+" final games await stats. Unplayed or missing games are excluded.":
+            "All "+selected.ratedGames+" scheduled games in this range are included.";
         }else{
           title.textContent=season+" NFL ratings";subtitle.textContent="EPA per 100 plays relative to league average · 0 = average";
           stamp.textContent="Latest published snapshot";
@@ -223,7 +231,7 @@
         draw();
       }
       function draw(){
-        const active=toggle.checked?[...columns,...(mode==="weekly"?rawColumns:[])]:columns.slice(0,6);
+        const active=toggle.checked?columns:columns.slice(0,6);
         table.classList.toggle("ratings-expanded",toggle.checked);
         const row=el("tr");
         for(const [k,label,description] of active){
@@ -237,38 +245,28 @@
         const shown=sortedRatings(ratings,key,direction,search.value,conference.value);
         body.replaceChildren(...shown.map(r=>{
           const tr=el("tr"),t=TEAMS[r.team];
-          let detail;
-          if(mode==="weekly"){
-            const matchup=r.opponent?(r.home?"vs ":"@ ")+r.opponent:"";
-            if(r.status==="played"){
-              const outcome=r.pointsFor>r.pointsAgainst?"W ":r.pointsFor<r.pointsAgainst?"L ":"T ";
-              detail=matchup+" · "+outcome+r.pointsFor+"–"+r.pointsAgainst;
-            }else detail=r.status==="bye"?"Bye":matchup+" · "+(r.status==="pending_stats"?"Stats pending":"Not played");
-          }else detail=r.games===0?"No games with stats":t[0]+" · "+t[2];
-          const teamCell=add(el("td"),box("ratings-team",logo(r.team),box("",el("strong",t[1]),el("span",detail,mode==="weekly"?"ratings-result":"ratings-city"))));
+          const detail=r.games===0?"No games with stats":t[0]+" · "+t[2];
+          const teamCell=add(el("td"),box("ratings-team",logo(r.team),box("",el("strong",t[1]),el("span",detail,"ratings-city"))));
           tr.append(el("td",r.overallRank??"—","ratings-rank"),teamCell,el("td",r.games,"ratings-games"));
           for(const [metric] of active.slice(3)){
-            if(rawColumns.some(c=>c[0]===metric)){
-              const value=r[metric];
-              tr.append(el("td",Number.isFinite(value)?(metric==="rawOff"||metric==="rawDef"?value.toFixed(3):String(value)):"—","rating-stat"));
-            }else tr.append(ratingCell(r[metric],r[metric+"Rank"],metric==="overall"));
+            tr.append(ratingCell(r[metric],r[metric+"Rank"],metric==="overall"));
           }
-          if(mode==="weekly"&&r.games===0)tr.classList.add("ratings-unplayed");
+          if(r.games===0)tr.classList.add("ratings-unplayed");
           return tr;
         }));
         if(!shown.length){const td=el("td","No teams match these filters.","empty");td.colSpan=active.length;body.append(add(el("tr"),td));}
-        count.textContent=shown.length+" of 32 teams · "+(mode==="weekly"?ratings.filter(r=>r.games===1).length+" teams ranked; byes and missing data unranked":ratings.filter(r=>r.games>0).length+" teams ranked league-wide");
+        count.textContent=shown.length+" of 32 teams · "+ratings.filter(r=>r.games>0).length+" teams ranked; byes and missing data unranked";
       }
       conference.addEventListener("change",draw);search.addEventListener("input",draw);
-      weekSelect.addEventListener("change",updatePeriod);view.addEventListener("change",updatePeriod);
+      startSelect.addEventListener("change",updatePeriod);endSelect.addEventListener("change",updatePeriod);
       sort.addEventListener("change",()=>setSort(sort.value));toggle.addEventListener("change",()=>{
-        if(!toggle.checked&&(METRICS.slice(3).includes(key)||rawColumns.some(c=>c[0]===key))){key="overall";direction="desc";sort.value=key;}
+        if(!toggle.checked&&METRICS.slice(3).includes(key)){key="overall";direction="desc";sort.value=key;}
         draw();
       });
-      const info=el("details",undefined,"ratings-method");info.append(el("summary","How ratings are calculated"),el("p","EPA measures the change in expected points during every play, including field position, down and distance. Season-through-week ratings refit the published play-weighted opponent-adjusted ridge model on only the completed games with data through that selected week. Later games are never used."),el("p","Week-only ratings use actual EPA for that game. Offensive performance = 100 × (actual EPA/play − opposing defense's expected EPA allowed/play). Defensive performance = 100 × (opposing offense's expected EPA/play − actual EPA allowed/play). Opponent estimates use weeks strictly before the selected game. Week 1 uses its play-weighted league mean instead, since no earlier season games exist. OVR = OFF + DEF. Pass/run splits use dropbacks or carries; raw DEF is EPA allowed, so lower is better."),el("p","These are descriptive scrimmage-efficiency ratings, not projected point spreads. They do not separately model special teams or home-field advantage. Historical snapshots are rebuilt from available source records, not archived as-published releases."));
+      const info=el("details",undefined,"ratings-method");info.append(el("summary","How ratings are calculated"),el("p","Choose an inclusive start and end week. The default is Week 1 through the latest week with published game statistics. Each selection refits the play-weighted opponent-adjusted model using only actual completed games with data inside that range. Ratings are not averages or differences of season snapshots; games outside the range never enter the fit. A single-week selection uses the same model with a smaller sample, so interpret it cautiously."),el("p","EPA includes field position, down and distance. OFF measures offensive EPA above the selected sample's league baseline; DEF measures EPA prevented below that baseline. Values are per 100 plays, higher is better, and OVR = OFF + DEF. Pass/run splits use dropbacks or carries. Byes and missing games add no observations; teams without games in the selected range remain unranked."),el("p","These describe scrimmage efficiency, not projected point spreads. Special teams and home-field advantage are not separately modeled. Historical ranges are rebuilt from available source records."));
       content.replaceChildren(...(history.length?[period]:[]),summary,box("ratings-heading",box("",title,subtitle),stamp),coverage,
         box("filters ratings-filters",searchLabel,conferenceLabel,sortLabel,toggleLabel),wrap,box("table-footer",count),info);
-      if(selected)weekSelect.value=String(selected.week);
+      if(selected){startSelect.value="1";endSelect.value=String(history.at(-1).week);}
       updatePeriod();
     }
     load();

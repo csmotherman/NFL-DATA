@@ -77,3 +77,21 @@ test('history rejects incorrect counts, fabricated unplayed ratings, score misma
  d=read();const w=d.weeks.find(w=>w.weekly.some(r=>r.games===0));if(w){w.weekly.find(r=>r.games===0).overall=0;
  assert.throws(()=>parseHistory(d),/Unplayed/);}
 });
+
+test('range data reconciles real selected games and rejects invalid ranges',()=>{
+ const {parseHistory}=require('../prime-ratings.js');
+ const read=()=>JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../outputs/team_ratings_history.json'),'utf8'));
+ const h=parseHistory(read());
+ assert.equal(h.ranges.length,h.weeks.length*(h.weeks.length+1)/2);
+ for(const r of h.ranges){
+  for(const team of r.ratings){
+   assert.equal(team.games,h.weeks.slice(r.startWeek-1,r.endWeek).reduce((n,w)=>n+w.weekly.find(x=>x.team===team.team).games,0));
+   if(!team.games)assert.equal(team.overallRank,null);
+  }
+  if(r.startWeek===1)assert.deepEqual(r.ratings,h.weeks[r.endWeek-1].cumulative);
+ }
+ let d=read();d.ranges[0].ratedGames++;assert.throws(()=>parseHistory(d),/coverage/);
+ d=read();d.ranges[0].ratings[0].games++;assert.throws(()=>parseHistory(d),/games/);
+ d=read();d.ranges[0].startWeek=0;assert.throws(()=>parseHistory(d),/range/);
+ d=read();d.ranges.pop();assert.throws(()=>parseHistory(d),/unavailable/);
+});

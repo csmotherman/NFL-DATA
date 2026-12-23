@@ -66,6 +66,23 @@ class WeeklyRatingsTests(unittest.TestCase):
         self.assertEqual(original[:2],new[:2])
         self.assertNotEqual(original[2],new[2])
 
+    def test_inclusive_ranges_refit_only_selected_actual_games(self):
+        games, schedule = fixture()
+        history = build_weekly_history(games, schedule, 2026)
+        self.assertEqual(len(history["ranges"]), 6)
+        for period in history["ranges"]:
+            lo, hi = period["startWeek"], period["endWeek"]
+            sample = games[games.week.between(lo, hi)]
+            self.assertEqual(period["ratings"], cumulative_rows(build_adjusted_epa_table(sample, 2026)))
+            self.assertEqual(period["ratedGames"], sample.game_id.nunique())
+            self.assertEqual(sum(r["games"] for r in period["ratings"]), 2 * period["ratedGames"])
+        only_two = next(r for r in history["ranges"] if r["startWeek"] == r["endWeek"] == 2)
+        self.assertEqual(sum(r["games"] == 0 for r in only_two["ratings"]), 6)
+        changed = games.copy()
+        changed.loc[changed.week.isin([1, 3]), "off_pass_epa_db"] += 10
+        rebuilt = build_weekly_history(changed, schedule, 2026)
+        self.assertEqual(only_two, next(r for r in rebuilt["ranges"] if r["startWeek"] == r["endWeek"] == 2))
+
     def test_reject_duplicate_or_unpaired_rows(self):
         games,schedule=fixture()
         with self.assertRaisesRegex(ValueError,"duplicate"):

@@ -165,6 +165,7 @@ def build_weekly_history(team_games, schedule, season):
         raise ValueError("Team-game coverage reconciliation failed")
     observed_rates(g)
     snapshots = []
+    ranges = []
     prior = None
     for week in range(1, int(g.week.max()) + 1):
         slate = s.loc[s.week.eq(week)]
@@ -183,9 +184,18 @@ def build_weekly_history(team_games, schedule, season):
             "cumulative": cumulative, "weekly": weekly,
             "weeklyOpponentAdjusted": prior is not None,
         })
+        for start in range(1, week + 1):
+            sample = through.loc[through.week.ge(start)]
+            rows = cumulative if start == 1 else cumulative_rows(build_adjusted_epa_table(sample, season))
+            range_slate = s.loc[s.week.between(start, week)]
+            ranges.append({"startWeek": start, "endWeek": week,
+                           "ratedGames": int(sample.game_id.nunique()),
+                           "scheduledGames": int(len(range_slate)),
+                           "finalGames": int((range_slate.home_score.notna() & range_slate.away_score.notna()).sum()),
+                           "ratings": rows})
         prior = fit
     return {"schema": SCHEMA, "season": int(season),
-            "generatedAt": datetime.now(timezone.utc).isoformat(), "weeks": snapshots}
+            "generatedAt": datetime.now(timezone.utc).isoformat(), "weeks": snapshots, "ranges": ranges}
 
 
 def publish_weekly_history(team_games, schedule, season, path):
@@ -202,7 +212,7 @@ def publish_weekly_history(team_games, schedule, season, path):
                 new = data["weeks"]
                 if len(new)<len(old) or any(n["ratedGames"]<o["ratedGames"] or n["finalGames"]<o["finalGames"] for n,o in zip(new,old)):
                     raise ValueError("Refusing to publish regressed game coverage")
-                if old == new:
+                if old == new and previous.get("ranges") == data["ranges"]:
                     return previous
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(data, allow_nan=False, separators=(",", ":")) + "\n")

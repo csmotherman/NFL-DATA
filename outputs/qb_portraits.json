@@ -2,7 +2,7 @@
   "schema_version": 1,
   "season": 2026,
   "week": 16,
-  "generated_at_utc": "2026-12-23T14:27:46.486290+00:00",
+  "generated_at_utc": "2026-12-24T17:06:36.878628+00:00",
   "source": "nflverse weekly roster, depth chart and player ID crosswalk",
   "teams": {
     "ARI": [
@@ -407,32 +407,32 @@
     ],
     "PHI": [
       {
-        "id": "00-0039398",
-        "name": "Joe Milton III",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/q1lvxvmbqvuugstosnv1",
+        "id": "00-0038400",
+        "name": "Tanner McKee",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/oveivzhzv13jrfvkp8zg",
         "rank": 1,
         "status": "Depth-chart candidate; starter unconfirmed"
       },
       {
-        "id": "00-0038400",
-        "name": "Tanner McKee",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/oveivzhzv13jrfvkp8zg",
+        "id": "00-0040891",
+        "name": "Cole Payton",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/qt8hajjwkvpynr8nwepz",
         "rank": 2,
         "status": "Depth-chart candidate; starter unconfirmed"
       }
     ],
     "PIT": [
       {
-        "id": "00-0034771",
-        "name": "Mason Rudolph",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/oadtxde6hxz1jgrs618o",
+        "id": "00-0040203",
+        "name": "Will Howard",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/wzt7xj9ownxfit5igpcd",
         "rank": 1,
         "status": "Depth-chart candidate; starter unconfirmed"
       },
       {
-        "id": "00-0040203",
-        "name": "Will Howard",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/wzt7xj9ownxfit5igpcd",
+        "id": "00-0041565",
+        "name": "Drew Allar",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sphuqnfrtzwsgeugeycz",
         "rank": 2,
         "status": "Depth-chart candidate; starter unconfirmed"
       }

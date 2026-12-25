@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T17:06:44.587763+00:00",
+  "generated_at": "2026-12-25T14:06:46.567820+00:00",
   "season": 2026,
   "week": 16,
   "source_error": null,
@@ -79,71 +79,6 @@
     }
   },
   "games": [
-    {
-      "game_id": "2026_16_HOU_PHI",
-      "home": [
-        {
-          "id": "00-0038400",
-          "name": "Tanner McKee",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0040891",
-          "name": "Cole Payton",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0039163",
-          "name": "C.J. Stroud",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0036898",
-          "name": "Davis Mills",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Tanner McKee",
-          "away_qb": "C.J. Stroud",
-          "home_score": 19.2,
-          "away_score": 23.5,
-          "margin": -4.33,
-          "total": 42.76
-        },
-        {
-          "home_qb": "Tanner McKee",
-          "away_qb": "Davis Mills",
-          "home_score": 19.5,
-          "away_score": 20.6,
-          "margin": -1.17,
-          "total": 40.1
-        },
-        {
-          "home_qb": "Cole Payton",
-          "away_qb": "C.J. Stroud",
-          "home_score": 15.5,
-          "away_score": 23.8,
-          "margin": -8.26,
-          "total": 39.33
-        },
-        {
-          "home_qb": "Cole Payton",
-          "away_qb": "Davis Mills",
-          "home_score": 15.8,
-          "away_score": 20.9,
-          "margin": -5.1,
-          "total": 36.66
-        }
-      ]
-    },
     {
       "game_id": "2026_16_GB_CHI",
       "home": [

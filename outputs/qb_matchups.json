@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T14:06:46.567820+00:00",
+  "generated_at": "2026-12-26T14:07:02.378630+00:00",
   "season": 2026,
   "week": 16,
   "source_error": null,
@@ -9,19 +9,19 @@
       "target_margin": {
         "games": 272,
         "baseline_mae": 11.172761639891355,
-        "qb_conditional_mae": 10.980260313509925
+        "qb_conditional_mae": 10.980260313509927
       },
       "target_total": {
         "games": 272,
         "baseline_mae": 10.951601106074904,
-        "qb_conditional_mae": 10.80416042889478
+        "qb_conditional_mae": 10.804160428894779
       }
     },
     "2022": {
       "target_margin": {
         "games": 271,
         "baseline_mae": 9.113749127174504,
-        "qb_conditional_mae": 9.157710788573175
+        "qb_conditional_mae": 9.157710788573173
       },
       "target_total": {
         "games": 271,
@@ -32,12 +32,12 @@
     "2023": {
       "target_margin": {
         "games": 272,
-        "baseline_mae": 10.836313464140266,
+        "baseline_mae": 10.836313464140268,
         "qb_conditional_mae": 10.596618474530786
       },
       "target_total": {
         "games": 272,
-        "baseline_mae": 10.56277245901392,
+        "baseline_mae": 10.562772459013921,
         "qb_conditional_mae": 10.469116597664886
       }
     },
@@ -49,7 +49,7 @@
       },
       "target_total": {
         "games": 272,
-        "baseline_mae": 10.06508517694427,
+        "baseline_mae": 10.065085176944272,
         "qb_conditional_mae": 10.039015385819955
       }
     },
@@ -68,212 +68,17 @@
     "2026": {
       "target_margin": {
         "games": 224,
-        "baseline_mae": 9.854693140883445,
+        "baseline_mae": 9.854693140883446,
         "qb_conditional_mae": 9.715860234505238
       },
       "target_total": {
         "games": 224,
-        "baseline_mae": 11.621914074267226,
+        "baseline_mae": 11.621914074267229,
         "qb_conditional_mae": 11.37741151962708
       }
     }
   },
   "games": [
-    {
-      "game_id": "2026_16_GB_CHI",
-      "home": [
-        {
-          "id": "00-0039918",
-          "name": "Caleb Williams",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0038416",
-          "name": "Tyson Bagent",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0036264",
-          "name": "Jordan Love",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0028118",
-          "name": "Tyrod Taylor",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Caleb Williams",
-          "away_qb": "Jordan Love",
-          "home_score": 25.5,
-          "away_score": 25.2,
-          "margin": 0.32,
-          "total": 50.76
-        },
-        {
-          "home_qb": "Caleb Williams",
-          "away_qb": "Tyrod Taylor",
-          "home_score": 25.8,
-          "away_score": 22.5,
-          "margin": 3.24,
-          "total": 48.28
-        },
-        {
-          "home_qb": "Tyson Bagent",
-          "away_qb": "Jordan Love",
-          "home_score": 22.1,
-          "away_score": 25.6,
-          "margin": -3.44,
-          "total": 47.72
-        },
-        {
-          "home_qb": "Tyson Bagent",
-          "away_qb": "Tyrod Taylor",
-          "home_score": 22.4,
-          "away_score": 22.9,
-          "margin": -0.51,
-          "total": 45.24
-        }
-      ]
-    },
-    {
-      "game_id": "2026_16_BUF_DEN",
-      "home": [
-        {
-          "id": "00-0039732",
-          "name": "Bo Nix",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0035264",
-          "name": "Jarrett Stidham",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0034857",
-          "name": "Josh Allen",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0034577",
-          "name": "Kyle Allen",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Bo Nix",
-          "away_qb": "Josh Allen",
-          "home_score": 22.0,
-          "away_score": 21.9,
-          "margin": 0.12,
-          "total": 43.89
-        },
-        {
-          "home_qb": "Bo Nix",
-          "away_qb": "Kyle Allen",
-          "home_score": 22.2,
-          "away_score": 18.7,
-          "margin": 3.54,
-          "total": 40.95
-        },
-        {
-          "home_qb": "Jarrett Stidham",
-          "away_qb": "Josh Allen",
-          "home_score": 19.9,
-          "away_score": 22.1,
-          "margin": -2.19,
-          "total": 42.01
-        },
-        {
-          "home_qb": "Jarrett Stidham",
-          "away_qb": "Kyle Allen",
-          "home_score": 20.1,
-          "away_score": 18.9,
-          "margin": 1.23,
-          "total": 39.06
-        }
-      ]
-    },
-    {
-      "game_id": "2026_16_LA_SEA",
-      "home": [
-        {
-          "id": "00-0034869",
-          "name": "Sam Darnold",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0040673",
-          "name": "Jalen Milroe",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0026498",
-          "name": "Matthew Stafford",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0039107",
-          "name": "Stetson Bennett IV",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Sam Darnold",
-          "away_qb": "Matthew Stafford",
-          "home_score": 23.2,
-          "away_score": 21.3,
-          "margin": 1.88,
-          "total": 44.43
-        },
-        {
-          "home_qb": "Sam Darnold",
-          "away_qb": "Stetson Bennett IV",
-          "home_score": 23.7,
-          "away_score": 16.4,
-          "margin": 7.24,
-          "total": 40.1
-        },
-        {
-          "home_qb": "Jalen Milroe",
-          "away_qb": "Matthew Stafford",
-          "home_score": 18.3,
-          "away_score": 21.7,
-          "margin": -3.37,
-          "total": 39.95
-        },
-        {
-          "home_qb": "Jalen Milroe",
-          "away_qb": "Stetson Bennett IV",
-          "home_score": 18.8,
-          "away_score": 16.8,
-          "margin": 2.0,
-          "total": 35.62
-        }
-      ]
-    },
     {
       "game_id": "2026_16_TB_ATL",
       "home": [
@@ -603,16 +408,16 @@
       "game_id": "2026_16_ARI_NO",
       "home": [
         {
-          "id": "00-0040743",
-          "name": "Tyler Shough",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
           "id": "00-0039376",
           "name": "Spencer Rattler",
           "status": "UNKNOWN",
           "rank": 2
+        },
+        {
+          "id": "00-0037013",
+          "name": "Zach Wilson",
+          "status": "UNKNOWN",
+          "rank": 3
         }
       ],
       "away": [
@@ -623,29 +428,13 @@
           "rank": 1
         },
         {
-          "id": "00-0039577",
-          "name": "Kedon Slovis",
+          "id": "00-0026300",
+          "name": "Josh Johnson",
           "status": "UNKNOWN",
-          "rank": 2
+          "rank": 3
         }
       ],
       "scenarios": [
-        {
-          "home_qb": "Tyler Shough",
-          "away_qb": "Carson Beck",
-          "home_score": 23.6,
-          "away_score": 18.8,
-          "margin": 4.87,
-          "total": 42.38
-        },
-        {
-          "home_qb": "Tyler Shough",
-          "away_qb": "Kedon Slovis",
-          "home_score": 23.6,
-          "away_score": 19.4,
-          "margin": 4.15,
-          "total": 42.98
-        },
         {
           "home_qb": "Spencer Rattler",
           "away_qb": "Carson Beck",
@@ -656,11 +445,27 @@
         },
         {
           "home_qb": "Spencer Rattler",
-          "away_qb": "Kedon Slovis",
-          "home_score": 21.7,
-          "away_score": 19.6,
-          "margin": 2.03,
-          "total": 41.28
+          "away_qb": "Josh Johnson",
+          "home_score": 21.5,
+          "away_score": 21.0,
+          "margin": 0.52,
+          "total": 42.48
+        },
+        {
+          "home_qb": "Zach Wilson",
+          "away_qb": "Carson Beck",
+          "home_score": 20.1,
+          "away_score": 19.2,
+          "margin": 0.91,
+          "total": 39.22
+        },
+        {
+          "home_qb": "Zach Wilson",
+          "away_qb": "Josh Johnson",
+          "home_score": 19.9,
+          "away_score": 21.2,
+          "margin": -1.31,
+          "total": 41.02
         }
       ]
     },
@@ -684,7 +489,7 @@
         {
           "id": "00-0038476",
           "name": "Tommy DeVito",
-          "status": "UNKNOWN",
+          "status": "QUESTIONABLE",
           "rank": 1
         },
         {

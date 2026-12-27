@@ -2,7 +2,7 @@
   "schema_version": 1,
   "season": 2026,
   "week": 16,
-  "generated_at_utc": "2026-12-26T14:06:46Z",
+  "generated_at_utc": "2026-12-27T14:06:55Z",
   "method": "Independent team model (ridge + gradient boosting)",
   "training_games": 3327,
   "limitations": "Prior-week completed games only; no injury, QB availability or weather adjustment. Expected scores, not simulated probabilities.",
@@ -34,19 +34,6 @@
       "model_total": 39.0541895862
     },
     {
-      "game_id": "2026_16_CIN_IND",
-      "season": 2026,
-      "week": 16,
-      "gameday": "2026-12-26",
-      "gametime": "16:30",
-      "home_team": "IND",
-      "away_team": "CIN",
-      "model_home_score": 20.5949559756,
-      "model_away_score": 23.6492581607,
-      "model_home_margin": -3.0543021851,
-      "model_total": 44.2442141362
-    },
-    {
       "game_id": "2026_16_LAC_MIA",
       "season": 2026,
       "week": 16,
@@ -58,19 +45,6 @@
       "model_away_score": 22.063514346,
       "model_home_margin": -2.6574369049,
       "model_total": 41.4695917872
-    },
-    {
-      "game_id": "2026_16_WAS_MIN",
-      "season": 2026,
-      "week": 16,
-      "gameday": "2026-12-26",
-      "gametime": "20:00",
-      "home_team": "MIN",
-      "away_team": "WAS",
-      "model_home_score": 20.3972380707,
-      "model_away_score": 20.5119029448,
-      "model_home_margin": -0.1146648741,
-      "model_total": 40.9091410155
     },
     {
       "game_id": "2026_16_ARI_NO",

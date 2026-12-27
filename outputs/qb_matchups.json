@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T14:07:02.378630+00:00",
+  "generated_at": "2026-12-27T14:07:12.423917+00:00",
   "season": 2026,
   "week": 16,
   "source_error": null,
@@ -83,16 +83,16 @@
       "game_id": "2026_16_TB_ATL",
       "home": [
         {
+          "id": "00-0035710",
+          "name": "Daniel Jones",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
           "id": "00-0027973",
           "name": "Andy Dalton",
           "status": "UNKNOWN",
           "rank": 2
-        },
-        {
-          "id": "00-0041194",
-          "name": "Jack Strand",
-          "status": "UNKNOWN",
-          "rank": 3
         }
       ],
       "away": [
@@ -111,6 +111,22 @@
       ],
       "scenarios": [
         {
+          "home_qb": "Daniel Jones",
+          "away_qb": "Baker Mayfield",
+          "home_score": 21.0,
+          "away_score": 21.3,
+          "margin": -0.29,
+          "total": 42.34
+        },
+        {
+          "home_qb": "Daniel Jones",
+          "away_qb": "Jalon Daniels",
+          "home_score": 21.2,
+          "away_score": 19.6,
+          "margin": 1.64,
+          "total": 40.78
+        },
+        {
           "home_qb": "Andy Dalton",
           "away_qb": "Baker Mayfield",
           "home_score": 22.3,
@@ -125,22 +141,6 @@
           "away_score": 19.4,
           "margin": 3.07,
           "total": 41.91
-        },
-        {
-          "home_qb": "Jack Strand",
-          "away_qb": "Baker Mayfield",
-          "home_score": 19.3,
-          "away_score": 21.4,
-          "margin": -2.06,
-          "total": 40.74
-        },
-        {
-          "home_qb": "Jack Strand",
-          "away_qb": "Jalon Daniels",
-          "home_score": 19.5,
-          "away_score": 19.7,
-          "margin": -0.13,
-          "total": 39.18
         }
       ]
     },
@@ -210,71 +210,6 @@
       ]
     },
     {
-      "game_id": "2026_16_CIN_IND",
-      "home": [
-        {
-          "id": "00-0039164",
-          "name": "Anthony Richardson Sr.",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0040206",
-          "name": "Riley Leonard",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0036442",
-          "name": "Joe Burrow",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0026158",
-          "name": "Joe Flacco",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Anthony Richardson Sr.",
-          "away_qb": "Joe Burrow",
-          "home_score": 19.6,
-          "away_score": 25.2,
-          "margin": -5.6,
-          "total": 44.76
-        },
-        {
-          "home_qb": "Anthony Richardson Sr.",
-          "away_qb": "Joe Flacco",
-          "home_score": 19.9,
-          "away_score": 21.2,
-          "margin": -1.28,
-          "total": 41.05
-        },
-        {
-          "home_qb": "Riley Leonard",
-          "away_qb": "Joe Burrow",
-          "home_score": 18.6,
-          "away_score": 25.2,
-          "margin": -6.65,
-          "total": 43.83
-        },
-        {
-          "home_qb": "Riley Leonard",
-          "away_qb": "Joe Flacco",
-          "home_score": 18.9,
-          "away_score": 21.2,
-          "margin": -2.33,
-          "total": 40.13
-        }
-      ]
-    },
-    {
       "game_id": "2026_16_LAC_MIA",
       "home": [
         {
@@ -336,71 +271,6 @@
           "away_score": 19.0,
           "margin": -2.15,
           "total": 35.76
-        }
-      ]
-    },
-    {
-      "game_id": "2026_16_WAS_MIN",
-      "home": [
-        {
-          "id": "00-0029604",
-          "name": "Kirk Cousins",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0035228",
-          "name": "Kyler Murray",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0039910",
-          "name": "Jayden Daniels",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0032268",
-          "name": "Marcus Mariota",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Kirk Cousins",
-          "away_qb": "Jayden Daniels",
-          "home_score": 23.9,
-          "away_score": 20.7,
-          "margin": 3.25,
-          "total": 44.64
-        },
-        {
-          "home_qb": "Kirk Cousins",
-          "away_qb": "Marcus Mariota",
-          "home_score": 23.9,
-          "away_score": 21.8,
-          "margin": 2.07,
-          "total": 45.67
-        },
-        {
-          "home_qb": "Kyler Murray",
-          "away_qb": "Jayden Daniels",
-          "home_score": 23.0,
-          "away_score": 20.8,
-          "margin": 2.21,
-          "total": 43.81
-        },
-        {
-          "home_qb": "Kyler Murray",
-          "away_qb": "Marcus Mariota",
-          "home_score": 22.9,
-          "away_score": 21.9,
-          "margin": 1.04,
-          "total": 44.84
         }
       ]
     },

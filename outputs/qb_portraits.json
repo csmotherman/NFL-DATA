@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "season": 2026,
-  "week": 16,
-  "generated_at_utc": "2026-12-27T14:06:58.045079+00:00",
+  "week": 17,
+  "generated_at_utc": "2026-12-30T01:12:09.268360+00:00",
   "source": "nflverse weekly roster, depth chart and player ID crosswalk",
   "teams": {
     "ARI": [
@@ -23,17 +23,17 @@
     ],
     "ATL": [
       {
-        "id": "00-0035710",
-        "name": "Daniel Jones",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/rocs8jdvjublqbwproy0",
-        "rank": 1,
-        "status": "Depth-chart candidate; starter unconfirmed"
-      },
-      {
         "id": "00-0027973",
         "name": "Andy Dalton",
         "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sfsneh0bn46e2kwve7sr",
         "rank": 2,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
+        "id": "00-0041194",
+        "name": "Jack Strand",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/oadw9h9otuauaiv1vxvz",
+        "rank": 3,
         "status": "Depth-chart candidate; starter unconfirmed"
       }
     ],
@@ -311,16 +311,16 @@
     ],
     "MIA": [
       {
-        "id": "00-0038128",
-        "name": "Malik Willis",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/earybrx24kkhnk4innsw",
+        "id": "00-0040014",
+        "name": "Kyle McCord",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/dyekrxw6yeuspzik5pg3",
         "rank": 1,
         "status": "Depth-chart candidate; starter unconfirmed"
       },
       {
-        "id": "00-0040014",
-        "name": "Kyle McCord",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/dyekrxw6yeuspzik5pg3",
+        "id": "00-0040398",
+        "name": "Brady Cook",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/cnek1ugisgarhb16fusi",
         "rank": 2,
         "status": "Depth-chart candidate; starter unconfirmed"
       }
@@ -343,16 +343,16 @@
     ],
     "NE": [
       {
-        "id": "00-0038476",
-        "name": "Tommy DeVito",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/kpw2uxlkjkqxd7ksychq",
+        "id": "00-0039851",
+        "name": "Drake Maye",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/mkauzrg7vo8lfziigsbg",
         "rank": 1,
         "status": "Depth-chart candidate; starter unconfirmed"
       },
       {
-        "id": "00-0041123",
-        "name": "Behren Morton",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/l1v5gn8liujl05ji6trm",
+        "id": "00-0038476",
+        "name": "Tommy DeVito",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/kpw2uxlkjkqxd7ksychq",
         "rank": 2,
         "status": "Depth-chart candidate; starter unconfirmed"
       }
@@ -423,16 +423,16 @@
     ],
     "PIT": [
       {
-        "id": "00-0040203",
-        "name": "Will Howard",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/wzt7xj9ownxfit5igpcd",
+        "id": "00-0041565",
+        "name": "Drew Allar",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sphuqnfrtzwsgeugeycz",
         "rank": 1,
         "status": "Depth-chart candidate; starter unconfirmed"
       },
       {
-        "id": "00-0041565",
-        "name": "Drew Allar",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sphuqnfrtzwsgeugeycz",
+        "id": "00-0040203",
+        "name": "Will Howard",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/wzt7xj9ownxfit5igpcd",
         "rank": 2,
         "status": "Depth-chart candidate; starter unconfirmed"
       }

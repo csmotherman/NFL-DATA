@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-27T14:07:12.423917+00:00",
+  "generated_at": "2026-12-30T01:12:22.589963+00:00",
   "season": 2026,
-  "week": 16,
+  "week": 17,
   "source_error": null,
   "method": "Depth chart and active weekly roster; injury status UNKNOWN unless explicitly reported. Historical actual starters are conditional, not verified pregame announcements.",
   "validation": {
@@ -67,86 +67,35 @@
     },
     "2026": {
       "target_margin": {
-        "games": 224,
-        "baseline_mae": 9.854693140883446,
-        "qb_conditional_mae": 9.715860234505238
+        "games": 240,
+        "baseline_mae": 9.811501775146777,
+        "qb_conditional_mae": 9.657422492502613
       },
       "target_total": {
-        "games": 224,
-        "baseline_mae": 11.621914074267229,
-        "qb_conditional_mae": 11.37741151962708
+        "games": 240,
+        "baseline_mae": 11.67696814467926,
+        "qb_conditional_mae": 11.442394879728058
       }
     }
   },
   "games": [
     {
-      "game_id": "2026_16_TB_ATL",
+      "game_id": "2026_17_BAL_CIN",
       "home": [
         {
-          "id": "00-0035710",
-          "name": "Daniel Jones",
+          "id": "00-0036442",
+          "name": "Joe Burrow",
           "status": "UNKNOWN",
           "rank": 1
         },
         {
-          "id": "00-0027973",
-          "name": "Andy Dalton",
+          "id": "00-0026158",
+          "name": "Joe Flacco",
           "status": "UNKNOWN",
           "rank": 2
         }
       ],
       "away": [
-        {
-          "id": "00-0034855",
-          "name": "Baker Mayfield",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0041251",
-          "name": "Jalon Daniels",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Daniel Jones",
-          "away_qb": "Baker Mayfield",
-          "home_score": 21.0,
-          "away_score": 21.3,
-          "margin": -0.29,
-          "total": 42.34
-        },
-        {
-          "home_qb": "Daniel Jones",
-          "away_qb": "Jalon Daniels",
-          "home_score": 21.2,
-          "away_score": 19.6,
-          "margin": 1.64,
-          "total": 40.78
-        },
-        {
-          "home_qb": "Andy Dalton",
-          "away_qb": "Baker Mayfield",
-          "home_score": 22.3,
-          "away_score": 21.2,
-          "margin": 1.14,
-          "total": 43.47
-        },
-        {
-          "home_qb": "Andy Dalton",
-          "away_qb": "Jalon Daniels",
-          "home_score": 22.5,
-          "away_score": 19.4,
-          "margin": 3.07,
-          "total": 41.91
-        }
-      ]
-    },
-    {
-      "game_id": "2026_16_CLE_BAL",
-      "home": [
         {
           "id": "00-0033119",
           "name": "Jacoby Brissett",
@@ -160,267 +109,109 @@
           "rank": 2
         }
       ],
-      "away": [
-        {
-          "id": "00-0040668",
-          "name": "Shedeur Sanders",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0040704",
-          "name": "Dillon Gabriel",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
       "scenarios": [
         {
-          "home_qb": "Jacoby Brissett",
-          "away_qb": "Shedeur Sanders",
-          "home_score": 20.1,
-          "away_score": 20.7,
-          "margin": -0.68,
-          "total": 40.81
+          "home_qb": "Joe Burrow",
+          "away_qb": "Jacoby Brissett",
+          "home_score": 28.2,
+          "away_score": 19.7,
+          "margin": 8.49,
+          "total": 47.91
         },
         {
-          "home_qb": "Jacoby Brissett",
-          "away_qb": "Dillon Gabriel",
-          "home_score": 20.2,
-          "away_score": 19.5,
-          "margin": 0.67,
-          "total": 39.69
+          "home_qb": "Joe Burrow",
+          "away_qb": "Joe Fagnano",
+          "home_score": 28.7,
+          "away_score": 15.8,
+          "margin": 12.83,
+          "total": 44.48
         },
         {
-          "home_qb": "Joe Fagnano",
-          "away_qb": "Shedeur Sanders",
-          "home_score": 16.3,
-          "away_score": 21.1,
-          "margin": -4.79,
-          "total": 37.4
+          "home_qb": "Joe Flacco",
+          "away_qb": "Jacoby Brissett",
+          "home_score": 25.0,
+          "away_score": 20.1,
+          "margin": 4.86,
+          "total": 45.04
         },
         {
-          "home_qb": "Joe Fagnano",
-          "away_qb": "Dillon Gabriel",
-          "home_score": 16.4,
-          "away_score": 19.9,
-          "margin": -3.44,
-          "total": 36.27
+          "home_qb": "Joe Flacco",
+          "away_qb": "Joe Fagnano",
+          "home_score": 25.4,
+          "away_score": 16.2,
+          "margin": 9.2,
+          "total": 41.6
         }
       ]
     },
     {
-      "game_id": "2026_16_LAC_MIA",
+      "game_id": "2026_17_NO_ATL",
       "home": [
         {
-          "id": "00-0038128",
-          "name": "Malik Willis",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0040014",
-          "name": "Kyle McCord",
+          "id": "00-0027973",
+          "name": "Andy Dalton",
           "status": "UNKNOWN",
           "rank": 2
+        },
+        {
+          "id": "00-0041194",
+          "name": "Jack Strand",
+          "status": "UNKNOWN",
+          "rank": 3
         }
       ],
       "away": [
         {
-          "id": "00-0036355",
-          "name": "Justin Herbert",
+          "id": "00-0040743",
+          "name": "Tyler Shough",
           "status": "UNKNOWN",
           "rank": 1
         },
-        {
-          "id": "00-0040464",
-          "name": "DJ Uiagalelei",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Malik Willis",
-          "away_qb": "Justin Herbert",
-          "home_score": 19.1,
-          "away_score": 20.7,
-          "margin": -1.64,
-          "total": 39.77
-        },
-        {
-          "home_qb": "Malik Willis",
-          "away_qb": "DJ Uiagalelei",
-          "home_score": 19.3,
-          "away_score": 18.7,
-          "margin": 0.61,
-          "total": 37.98
-        },
-        {
-          "home_qb": "Kyle McCord",
-          "away_qb": "Justin Herbert",
-          "home_score": 16.6,
-          "away_score": 21.0,
-          "margin": -4.4,
-          "total": 37.55
-        },
-        {
-          "home_qb": "Kyle McCord",
-          "away_qb": "DJ Uiagalelei",
-          "home_score": 16.8,
-          "away_score": 19.0,
-          "margin": -2.15,
-          "total": 35.76
-        }
-      ]
-    },
-    {
-      "game_id": "2026_16_ARI_NO",
-      "home": [
         {
           "id": "00-0039376",
           "name": "Spencer Rattler",
           "status": "UNKNOWN",
           "rank": 2
-        },
-        {
-          "id": "00-0037013",
-          "name": "Zach Wilson",
-          "status": "UNKNOWN",
-          "rank": 3
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0041561",
-          "name": "Carson Beck",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0026300",
-          "name": "Josh Johnson",
-          "status": "UNKNOWN",
-          "rank": 3
         }
       ],
       "scenarios": [
         {
-          "home_qb": "Spencer Rattler",
-          "away_qb": "Carson Beck",
-          "home_score": 21.7,
-          "away_score": 19.0,
-          "margin": 2.74,
-          "total": 40.68
-        },
-        {
-          "home_qb": "Spencer Rattler",
-          "away_qb": "Josh Johnson",
-          "home_score": 21.5,
-          "away_score": 21.0,
-          "margin": 0.52,
-          "total": 42.48
-        },
-        {
-          "home_qb": "Zach Wilson",
-          "away_qb": "Carson Beck",
-          "home_score": 20.1,
-          "away_score": 19.2,
-          "margin": 0.91,
-          "total": 39.22
-        },
-        {
-          "home_qb": "Zach Wilson",
-          "away_qb": "Josh Johnson",
-          "home_score": 19.9,
-          "away_score": 21.2,
-          "margin": -1.31,
-          "total": 41.02
-        }
-      ]
-    },
-    {
-      "game_id": "2026_16_NE_NYJ",
-      "home": [
-        {
-          "id": "00-0030565",
-          "name": "Geno Smith",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0041056",
-          "name": "Cade Klubnik",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0038476",
-          "name": "Tommy DeVito",
-          "status": "QUESTIONABLE",
-          "rank": 1
-        },
-        {
-          "id": "00-0041123",
-          "name": "Behren Morton",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Geno Smith",
-          "away_qb": "Tommy DeVito",
-          "home_score": 24.5,
-          "away_score": 19.9,
-          "margin": 4.57,
-          "total": 44.42
-        },
-        {
-          "home_qb": "Geno Smith",
-          "away_qb": "Behren Morton",
-          "home_score": 24.9,
-          "away_score": 17.0,
-          "margin": 7.87,
-          "total": 41.93
-        },
-        {
-          "home_qb": "Cade Klubnik",
-          "away_qb": "Tommy DeVito",
-          "home_score": 21.5,
-          "away_score": 20.2,
-          "margin": 1.38,
-          "total": 41.71
-        },
-        {
-          "home_qb": "Cade Klubnik",
-          "away_qb": "Behren Morton",
+          "home_qb": "Andy Dalton",
+          "away_qb": "Tyler Shough",
           "home_score": 22.0,
-          "away_score": 17.3,
-          "margin": 4.68,
-          "total": 39.23
+          "away_score": 23.2,
+          "margin": -1.25,
+          "total": 45.15
+        },
+        {
+          "home_qb": "Andy Dalton",
+          "away_qb": "Spencer Rattler",
+          "home_score": 22.1,
+          "away_score": 21.7,
+          "margin": 0.43,
+          "total": 43.73
+        },
+        {
+          "home_qb": "Jack Strand",
+          "away_qb": "Tyler Shough",
+          "home_score": 18.9,
+          "away_score": 23.4,
+          "margin": -4.51,
+          "total": 42.25
+        },
+        {
+          "home_qb": "Jack Strand",
+          "away_qb": "Spencer Rattler",
+          "home_score": 19.0,
+          "away_score": 21.8,
+          "margin": -2.83,
+          "total": 40.83
         }
       ]
     },
     {
-      "game_id": "2026_16_CAR_PIT",
+      "game_id": "2026_17_SEA_CAR",
       "home": [
-        {
-          "id": "00-0040203",
-          "name": "Will Howard",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0041565",
-          "name": "Drew Allar",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
         {
           "id": "00-0039150",
           "name": "Bryce Young",
@@ -434,173 +225,122 @@
           "rank": 2
         }
       ],
-      "scenarios": [
+      "away": [
         {
-          "home_qb": "Will Howard",
-          "away_qb": "Bryce Young",
-          "home_score": 18.6,
-          "away_score": 22.0,
-          "margin": -3.45,
-          "total": 40.62
-        },
-        {
-          "home_qb": "Will Howard",
-          "away_qb": "Kenny Pickett",
-          "home_score": 18.9,
-          "away_score": 18.4,
-          "margin": 0.53,
-          "total": 37.26
-        },
-        {
-          "home_qb": "Drew Allar",
-          "away_qb": "Bryce Young",
-          "home_score": 18.6,
-          "away_score": 22.0,
-          "margin": -3.45,
-          "total": 40.62
-        },
-        {
-          "home_qb": "Drew Allar",
-          "away_qb": "Kenny Pickett",
-          "home_score": 18.9,
-          "away_score": 18.4,
-          "margin": 0.53,
-          "total": 37.26
-        }
-      ]
-    },
-    {
-      "game_id": "2026_16_TEN_LV",
-      "home": [
-        {
-          "id": "00-0041562",
-          "name": "Fernando Mendoza",
+          "id": "00-0034869",
+          "name": "Sam Darnold",
           "status": "UNKNOWN",
           "rank": 1
         },
         {
-          "id": "00-0038579",
-          "name": "Aidan O'Connell",
+          "id": "00-0040673",
+          "name": "Jalen Milroe",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Bryce Young",
+          "away_qb": "Sam Darnold",
+          "home_score": 25.2,
+          "away_score": 21.1,
+          "margin": 4.09,
+          "total": 46.29
+        },
+        {
+          "home_qb": "Bryce Young",
+          "away_qb": "Jalen Milroe",
+          "home_score": 25.9,
+          "away_score": 16.8,
+          "margin": 9.09,
+          "total": 42.62
+        },
+        {
+          "home_qb": "Kenny Pickett",
+          "away_qb": "Sam Darnold",
+          "home_score": 21.6,
+          "away_score": 21.5,
+          "margin": 0.13,
+          "total": 43.05
+        },
+        {
+          "home_qb": "Kenny Pickett",
+          "away_qb": "Jalen Milroe",
+          "home_score": 22.3,
+          "away_score": 17.1,
+          "margin": 5.13,
+          "total": 39.39
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_IND_CLE",
+      "home": [
+        {
+          "id": "00-0040668",
+          "name": "Shedeur Sanders",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0040704",
+          "name": "Dillon Gabriel",
           "status": "UNKNOWN",
           "rank": 2
         }
       ],
       "away": [
         {
-          "id": "00-0040676",
-          "name": "Cam Ward",
+          "id": "00-0039164",
+          "name": "Anthony Richardson Sr.",
           "status": "UNKNOWN",
           "rank": 1
         },
         {
-          "id": "00-0033869",
-          "name": "Mitchell Trubisky",
+          "id": "00-0040206",
+          "name": "Riley Leonard",
           "status": "UNKNOWN",
           "rank": 2
         }
       ],
       "scenarios": [
         {
-          "home_qb": "Fernando Mendoza",
-          "away_qb": "Cam Ward",
-          "home_score": 22.7,
-          "away_score": 25.7,
-          "margin": -2.96,
-          "total": 48.4
+          "home_qb": "Shedeur Sanders",
+          "away_qb": "Anthony Richardson Sr.",
+          "home_score": 20.5,
+          "away_score": 18.3,
+          "margin": 2.14,
+          "total": 38.81
         },
         {
-          "home_qb": "Fernando Mendoza",
-          "away_qb": "Mitchell Trubisky",
-          "home_score": 22.6,
-          "away_score": 27.3,
-          "margin": -4.63,
-          "total": 49.88
+          "home_qb": "Shedeur Sanders",
+          "away_qb": "Riley Leonard",
+          "home_score": 20.6,
+          "away_score": 17.8,
+          "margin": 2.84,
+          "total": 38.4
         },
         {
-          "home_qb": "Aidan O'Connell",
-          "away_qb": "Cam Ward",
-          "home_score": 24.2,
-          "away_score": 25.5,
-          "margin": -1.39,
-          "total": 49.71
+          "home_qb": "Dillon Gabriel",
+          "away_qb": "Anthony Richardson Sr.",
+          "home_score": 19.4,
+          "away_score": 18.4,
+          "margin": 0.92,
+          "total": 37.78
         },
         {
-          "home_qb": "Aidan O'Connell",
-          "away_qb": "Mitchell Trubisky",
-          "home_score": 24.1,
-          "away_score": 27.1,
-          "margin": -3.05,
-          "total": 51.19
+          "home_qb": "Dillon Gabriel",
+          "away_qb": "Riley Leonard",
+          "home_score": 19.5,
+          "away_score": 17.9,
+          "margin": 1.62,
+          "total": 37.37
         }
       ]
     },
     {
-      "game_id": "2026_16_SF_KC",
-      "home": [
-        {
-          "id": "00-0033873",
-          "name": "Patrick Mahomes",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0036945",
-          "name": "Justin Fields",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0037834",
-          "name": "Brock Purdy",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0036972",
-          "name": "Mac Jones",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Patrick Mahomes",
-          "away_qb": "Brock Purdy",
-          "home_score": 24.1,
-          "away_score": 26.3,
-          "margin": -2.17,
-          "total": 50.45
-        },
-        {
-          "home_qb": "Patrick Mahomes",
-          "away_qb": "Mac Jones",
-          "home_score": 24.3,
-          "away_score": 23.6,
-          "margin": 0.76,
-          "total": 47.92
-        },
-        {
-          "home_qb": "Justin Fields",
-          "away_qb": "Brock Purdy",
-          "home_score": 22.6,
-          "away_score": 26.5,
-          "margin": -3.87,
-          "total": 49.08
-        },
-        {
-          "home_qb": "Justin Fields",
-          "away_qb": "Mac Jones",
-          "home_score": 22.8,
-          "away_score": 23.7,
-          "margin": -0.94,
-          "total": 46.54
-        }
-      ]
-    },
-    {
-      "game_id": "2026_16_JAX_DAL",
+      "game_id": "2026_17_NYG_DAL",
       "home": [
         {
           "id": "00-0033077",
@@ -611,71 +351,6 @@
         {
           "id": "00-0037077",
           "name": "Sam Howell",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0036971",
-          "name": "Trevor Lawrence",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0040234",
-          "name": "Quinn Ewers",
-          "status": "UNKNOWN",
-          "rank": 2
-        }
-      ],
-      "scenarios": [
-        {
-          "home_qb": "Dak Prescott",
-          "away_qb": "Trevor Lawrence",
-          "home_score": 24.8,
-          "away_score": 27.4,
-          "margin": -2.53,
-          "total": 52.2
-        },
-        {
-          "home_qb": "Dak Prescott",
-          "away_qb": "Quinn Ewers",
-          "home_score": 25.2,
-          "away_score": 22.9,
-          "margin": 2.36,
-          "total": 48.08
-        },
-        {
-          "home_qb": "Sam Howell",
-          "away_qb": "Trevor Lawrence",
-          "home_score": 21.1,
-          "away_score": 27.8,
-          "margin": -6.74,
-          "total": 48.86
-        },
-        {
-          "home_qb": "Sam Howell",
-          "away_qb": "Quinn Ewers",
-          "home_score": 21.4,
-          "away_score": 23.3,
-          "margin": -1.85,
-          "total": 44.74
-        }
-      ]
-    },
-    {
-      "game_id": "2026_16_NYG_DET",
-      "home": [
-        {
-          "id": "00-0033106",
-          "name": "Jared Goff",
-          "status": "UNKNOWN",
-          "rank": 1
-        },
-        {
-          "id": "00-0033949",
-          "name": "Joshua Dobbs",
           "status": "UNKNOWN",
           "rank": 2
         }
@@ -696,36 +371,751 @@
       ],
       "scenarios": [
         {
-          "home_qb": "Jared Goff",
+          "home_qb": "Dak Prescott",
           "away_qb": "J.J. McCarthy",
-          "home_score": 28.5,
+          "home_score": 26.9,
+          "away_score": 22.5,
+          "margin": 4.32,
+          "total": 49.41
+        },
+        {
+          "home_qb": "Dak Prescott",
+          "away_qb": "Jameis Winston",
+          "home_score": 27.0,
+          "away_score": 20.9,
+          "margin": 6.05,
+          "total": 47.94
+        },
+        {
+          "home_qb": "Sam Howell",
+          "away_qb": "J.J. McCarthy",
+          "home_score": 23.4,
+          "away_score": 23.0,
+          "margin": 0.45,
+          "total": 46.37
+        },
+        {
+          "home_qb": "Sam Howell",
+          "away_qb": "Jameis Winston",
+          "home_score": 23.5,
+          "away_score": 21.4,
+          "margin": 2.17,
+          "total": 44.89
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_WAS_JAX",
+      "home": [
+        {
+          "id": "00-0036971",
+          "name": "Trevor Lawrence",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0040234",
+          "name": "Quinn Ewers",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0039910",
+          "name": "Jayden Daniels",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0032268",
+          "name": "Marcus Mariota",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Trevor Lawrence",
+          "away_qb": "Jayden Daniels",
+          "home_score": 26.3,
+          "away_score": 17.6,
+          "margin": 8.66,
+          "total": 43.92
+        },
+        {
+          "home_qb": "Trevor Lawrence",
+          "away_qb": "Marcus Mariota",
+          "home_score": 26.2,
           "away_score": 18.8,
-          "margin": 9.63,
+          "margin": 7.42,
+          "total": 45.03
+        },
+        {
+          "home_qb": "Quinn Ewers",
+          "away_qb": "Jayden Daniels",
+          "home_score": 22.6,
+          "away_score": 18.0,
+          "margin": 4.59,
+          "total": 40.57
+        },
+        {
+          "home_qb": "Quinn Ewers",
+          "away_qb": "Marcus Mariota",
+          "home_score": 22.5,
+          "away_score": 19.2,
+          "margin": 3.35,
+          "total": 41.67
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_KC_LAC",
+      "home": [
+        {
+          "id": "00-0036355",
+          "name": "Justin Herbert",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0040464",
+          "name": "DJ Uiagalelei",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0033873",
+          "name": "Patrick Mahomes",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0036945",
+          "name": "Justin Fields",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Justin Herbert",
+          "away_qb": "Patrick Mahomes",
+          "home_score": 18.3,
+          "away_score": 26.9,
+          "margin": -8.59,
+          "total": 45.12
+        },
+        {
+          "home_qb": "Justin Herbert",
+          "away_qb": "Justin Fields",
+          "home_score": 18.5,
+          "away_score": 24.6,
+          "margin": -6.13,
+          "total": 43.03
+        },
+        {
+          "home_qb": "DJ Uiagalelei",
+          "away_qb": "Patrick Mahomes",
+          "home_score": 16.0,
+          "away_score": 27.0,
+          "margin": -11.01,
+          "total": 42.96
+        },
+        {
+          "home_qb": "DJ Uiagalelei",
+          "away_qb": "Justin Fields",
+          "home_score": 16.2,
+          "away_score": 24.7,
+          "margin": -8.54,
+          "total": 40.88
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_BUF_MIA",
+      "home": [
+        {
+          "id": "00-0040014",
+          "name": "Kyle McCord",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0040398",
+          "name": "Brady Cook",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0034857",
+          "name": "Josh Allen",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0034577",
+          "name": "Kyle Allen",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Kyle McCord",
+          "away_qb": "Josh Allen",
+          "home_score": 14.5,
+          "away_score": 25.7,
+          "margin": -11.24,
+          "total": 40.19
+        },
+        {
+          "home_qb": "Kyle McCord",
+          "away_qb": "Kyle Allen",
+          "home_score": 14.8,
+          "away_score": 21.9,
+          "margin": -7.12,
+          "total": 36.64
+        },
+        {
+          "home_qb": "Brady Cook",
+          "away_qb": "Josh Allen",
+          "home_score": 13.6,
+          "away_score": 25.8,
+          "margin": -12.22,
+          "total": 39.41
+        },
+        {
+          "home_qb": "Brady Cook",
+          "away_qb": "Kyle Allen",
+          "home_score": 13.9,
+          "away_score": 22.0,
+          "margin": -8.1,
+          "total": 35.86
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_DEN_NE",
+      "home": [
+        {
+          "id": "00-0039851",
+          "name": "Drake Maye",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0038476",
+          "name": "Tommy DeVito",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0039732",
+          "name": "Bo Nix",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0035264",
+          "name": "Jarrett Stidham",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Drake Maye",
+          "away_qb": "Bo Nix",
+          "home_score": 22.3,
+          "away_score": 21.9,
+          "margin": 0.33,
+          "total": 44.21
+        },
+        {
+          "home_qb": "Drake Maye",
+          "away_qb": "Jarrett Stidham",
+          "home_score": 22.5,
+          "away_score": 19.5,
+          "margin": 2.99,
+          "total": 42.03
+        },
+        {
+          "home_qb": "Tommy DeVito",
+          "away_qb": "Bo Nix",
+          "home_score": 18.6,
+          "away_score": 22.4,
+          "margin": -3.78,
+          "total": 40.95
+        },
+        {
+          "home_qb": "Tommy DeVito",
+          "away_qb": "Jarrett Stidham",
+          "home_score": 18.8,
+          "away_score": 19.9,
+          "margin": -1.13,
+          "total": 38.77
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_MIN_NYJ",
+      "home": [
+        {
+          "id": "00-0030565",
+          "name": "Geno Smith",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0041056",
+          "name": "Cade Klubnik",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0029604",
+          "name": "Kirk Cousins",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0035228",
+          "name": "Kyler Murray",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Geno Smith",
+          "away_qb": "Kirk Cousins",
+          "home_score": 21.8,
+          "away_score": 20.9,
+          "margin": 0.87,
+          "total": 42.7
+        },
+        {
+          "home_qb": "Geno Smith",
+          "away_qb": "Kyler Murray",
+          "home_score": 21.9,
+          "away_score": 19.7,
+          "margin": 2.15,
+          "total": 41.61
+        },
+        {
+          "home_qb": "Cade Klubnik",
+          "away_qb": "Kirk Cousins",
+          "home_score": 20.3,
+          "away_score": 21.0,
+          "margin": -0.67,
+          "total": 41.26
+        },
+        {
+          "home_qb": "Cade Klubnik",
+          "away_qb": "Kyler Murray",
+          "home_score": 20.4,
+          "away_score": 19.8,
+          "margin": 0.6,
+          "total": 40.17
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_LA_TB",
+      "home": [
+        {
+          "id": "00-0034855",
+          "name": "Baker Mayfield",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0041251",
+          "name": "Jalon Daniels",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0026498",
+          "name": "Matthew Stafford",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0039107",
+          "name": "Stetson Bennett IV",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Baker Mayfield",
+          "away_qb": "Matthew Stafford",
+          "home_score": 19.9,
+          "away_score": 21.6,
+          "margin": -1.72,
+          "total": 41.52
+        },
+        {
+          "home_qb": "Baker Mayfield",
+          "away_qb": "Stetson Bennett IV",
+          "home_score": 20.6,
+          "away_score": 16.9,
+          "margin": 3.67,
+          "total": 37.46
+        },
+        {
+          "home_qb": "Jalon Daniels",
+          "away_qb": "Matthew Stafford",
+          "home_score": 17.6,
+          "away_score": 21.8,
+          "margin": -4.19,
+          "total": 39.41
+        },
+        {
+          "home_qb": "Jalon Daniels",
+          "away_qb": "Stetson Bennett IV",
+          "home_score": 18.3,
+          "away_score": 17.1,
+          "margin": 1.2,
+          "total": 35.35
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_PIT_TEN",
+      "home": [
+        {
+          "id": "00-0040676",
+          "name": "Cam Ward",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0033869",
+          "name": "Mitchell Trubisky",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0041565",
+          "name": "Drew Allar",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0040203",
+          "name": "Will Howard",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Cam Ward",
+          "away_qb": "Drew Allar",
+          "home_score": 20.9,
+          "away_score": 19.5,
+          "margin": 1.38,
+          "total": 40.42
+        },
+        {
+          "home_qb": "Cam Ward",
+          "away_qb": "Will Howard",
+          "home_score": 20.9,
+          "away_score": 18.0,
+          "margin": 2.97,
+          "total": 38.89
+        },
+        {
+          "home_qb": "Mitchell Trubisky",
+          "away_qb": "Drew Allar",
+          "home_score": 21.8,
+          "away_score": 19.4,
+          "margin": 2.44,
+          "total": 41.17
+        },
+        {
+          "home_qb": "Mitchell Trubisky",
+          "away_qb": "Will Howard",
+          "home_score": 21.8,
+          "away_score": 17.8,
+          "margin": 4.03,
+          "total": 39.64
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_LV_ARI",
+      "home": [
+        {
+          "id": "00-0041561",
+          "name": "Carson Beck",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0039577",
+          "name": "Kedon Slovis",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0041562",
+          "name": "Fernando Mendoza",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0038579",
+          "name": "Aidan O'Connell",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Carson Beck",
+          "away_qb": "Fernando Mendoza",
+          "home_score": 21.0,
+          "away_score": 21.7,
+          "margin": -0.65,
+          "total": 42.74
+        },
+        {
+          "home_qb": "Carson Beck",
+          "away_qb": "Aidan O'Connell",
+          "home_score": 20.9,
+          "away_score": 22.9,
+          "margin": -2.0,
+          "total": 43.81
+        },
+        {
+          "home_qb": "Kedon Slovis",
+          "away_qb": "Fernando Mendoza",
+          "home_score": 22.1,
+          "away_score": 21.5,
+          "margin": 0.6,
+          "total": 43.7
+        },
+        {
+          "home_qb": "Kedon Slovis",
+          "away_qb": "Aidan O'Connell",
+          "home_score": 22.0,
+          "away_score": 22.8,
+          "margin": -0.75,
+          "total": 44.76
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_DET_CHI",
+      "home": [
+        {
+          "id": "00-0039918",
+          "name": "Caleb Williams",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0038416",
+          "name": "Tyson Bagent",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0033106",
+          "name": "Jared Goff",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0033949",
+          "name": "Joshua Dobbs",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Caleb Williams",
+          "away_qb": "Jared Goff",
+          "home_score": 23.4,
+          "away_score": 23.8,
+          "margin": -0.39,
           "total": 47.27
         },
         {
-          "home_qb": "Jared Goff",
-          "away_qb": "Jameis Winston",
-          "home_score": 28.6,
-          "away_score": 17.4,
-          "margin": 11.14,
-          "total": 45.98
-        },
-        {
-          "home_qb": "Joshua Dobbs",
-          "away_qb": "J.J. McCarthy",
-          "home_score": 23.7,
-          "away_score": 19.3,
-          "margin": 4.4,
-          "total": 43.09
-        },
-        {
-          "home_qb": "Joshua Dobbs",
-          "away_qb": "Jameis Winston",
+          "home_qb": "Caleb Williams",
+          "away_qb": "Joshua Dobbs",
           "home_score": 23.9,
           "away_score": 17.9,
-          "margin": 5.91,
-          "total": 41.8
+          "margin": 6.04,
+          "total": 41.76
+        },
+        {
+          "home_qb": "Tyson Bagent",
+          "away_qb": "Jared Goff",
+          "home_score": 20.1,
+          "away_score": 24.2,
+          "margin": -4.03,
+          "total": 44.31
+        },
+        {
+          "home_qb": "Tyson Bagent",
+          "away_qb": "Joshua Dobbs",
+          "home_score": 20.6,
+          "away_score": 18.2,
+          "margin": 2.4,
+          "total": 38.8
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_PHI_SF",
+      "home": [
+        {
+          "id": "00-0037834",
+          "name": "Brock Purdy",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0036972",
+          "name": "Mac Jones",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0038400",
+          "name": "Tanner McKee",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0040891",
+          "name": "Cole Payton",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Brock Purdy",
+          "away_qb": "Tanner McKee",
+          "home_score": 32.2,
+          "away_score": 14.8,
+          "margin": 17.4,
+          "total": 46.91
+        },
+        {
+          "home_qb": "Brock Purdy",
+          "away_qb": "Cole Payton",
+          "home_score": 32.7,
+          "away_score": 12.1,
+          "margin": 20.56,
+          "total": 44.84
+        },
+        {
+          "home_qb": "Mac Jones",
+          "away_qb": "Tanner McKee",
+          "home_score": 30.7,
+          "away_score": 14.9,
+          "margin": 15.79,
+          "total": 45.65
+        },
+        {
+          "home_qb": "Mac Jones",
+          "away_qb": "Cole Payton",
+          "home_score": 31.3,
+          "away_score": 12.3,
+          "margin": 18.95,
+          "total": 43.58
+        }
+      ]
+    },
+    {
+      "game_id": "2026_17_HOU_GB",
+      "home": [
+        {
+          "id": "00-0036264",
+          "name": "Jordan Love",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0028118",
+          "name": "Tyrod Taylor",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
+          "id": "00-0039163",
+          "name": "C.J. Stroud",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0036898",
+          "name": "Davis Mills",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "scenarios": [
+        {
+          "home_qb": "Jordan Love",
+          "away_qb": "C.J. Stroud",
+          "home_score": 24.4,
+          "away_score": 20.4,
+          "margin": 4.05,
+          "total": 44.75
+        },
+        {
+          "home_qb": "Jordan Love",
+          "away_qb": "Davis Mills",
+          "home_score": 24.7,
+          "away_score": 17.4,
+          "margin": 7.29,
+          "total": 42.05
+        },
+        {
+          "home_qb": "Tyrod Taylor",
+          "away_qb": "C.J. Stroud",
+          "home_score": 22.0,
+          "away_score": 20.6,
+          "margin": 1.36,
+          "total": 42.58
+        },
+        {
+          "home_qb": "Tyrod Taylor",
+          "away_qb": "Davis Mills",
+          "home_score": 22.2,
+          "away_score": 17.6,
+          "margin": 4.6,
+          "total": 39.88
         }
       ]
     }

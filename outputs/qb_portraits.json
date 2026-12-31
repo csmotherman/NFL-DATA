@@ -2,7 +2,7 @@
   "schema_version": 1,
   "season": 2026,
   "week": 17,
-  "generated_at_utc": "2026-12-30T01:12:09.268360+00:00",
+  "generated_at_utc": "2026-12-31T17:07:03.394610+00:00",
   "source": "nflverse weekly roster, depth chart and player ID crosswalk",
   "teams": {
     "ARI": [
@@ -23,17 +23,17 @@
     ],
     "ATL": [
       {
+        "id": "00-0035710",
+        "name": "Daniel Jones",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/rocs8jdvjublqbwproy0",
+        "rank": 1,
+        "status": "Depth-chart candidate; starter unconfirmed"
+      },
+      {
         "id": "00-0027973",
         "name": "Andy Dalton",
         "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sfsneh0bn46e2kwve7sr",
         "rank": 2,
-        "status": "Depth-chart candidate; starter unconfirmed"
-      },
-      {
-        "id": "00-0041194",
-        "name": "Jack Strand",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/oadw9h9otuauaiv1vxvz",
-        "rank": 3,
         "status": "Depth-chart candidate; starter unconfirmed"
       }
     ],
@@ -270,9 +270,9 @@
         "status": "Depth-chart candidate; starter unconfirmed"
       },
       {
-        "id": "00-0039107",
-        "name": "Stetson Bennett IV",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/s0eo3fstv6rkitzbefzu",
+        "id": "00-0041568",
+        "name": "Ty Simpson",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/lbvqgmsidrpxh1jyyey6",
         "rank": 2,
         "status": "Depth-chart candidate; starter unconfirmed"
       }
@@ -359,16 +359,16 @@
     ],
     "NO": [
       {
-        "id": "00-0040743",
-        "name": "Tyler Shough",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/vu51ogqu4i3abbwpj2fl",
+        "id": "00-0039376",
+        "name": "Spencer Rattler",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/tmqufmj0wwwnl5zr4w7a",
         "rank": 1,
         "status": "Depth-chart candidate; starter unconfirmed"
       },
       {
-        "id": "00-0039376",
-        "name": "Spencer Rattler",
-        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/tmqufmj0wwwnl5zr4w7a",
+        "id": "00-0037013",
+        "name": "Zach Wilson",
+        "headshot_url": "https://static.www.nfl.com/image/upload/f_auto,q_auto/league/fkkl1s27rrksxibhpoqo",
         "rank": 2,
         "status": "Depth-chart candidate; starter unconfirmed"
       }

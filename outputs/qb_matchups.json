@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T01:12:22.589963+00:00",
+  "generated_at": "2026-12-31T17:07:12.340786+00:00",
   "season": 2026,
   "week": 17,
   "source_error": null,
@@ -9,19 +9,19 @@
       "target_margin": {
         "games": 272,
         "baseline_mae": 11.172761639891355,
-        "qb_conditional_mae": 10.980260313509927
+        "qb_conditional_mae": 10.980260313509925
       },
       "target_total": {
         "games": 272,
         "baseline_mae": 10.951601106074904,
-        "qb_conditional_mae": 10.804160428894779
+        "qb_conditional_mae": 10.80416042889478
       }
     },
     "2022": {
       "target_margin": {
         "games": 271,
         "baseline_mae": 9.113749127174504,
-        "qb_conditional_mae": 9.157710788573173
+        "qb_conditional_mae": 9.157710788573175
       },
       "target_total": {
         "games": 271,
@@ -50,7 +50,7 @@
       "target_total": {
         "games": 272,
         "baseline_mae": 10.065085176944272,
-        "qb_conditional_mae": 10.039015385819955
+        "qb_conditional_mae": 10.039015385819953
       }
     },
     "2025": {
@@ -68,13 +68,13 @@
     "2026": {
       "target_margin": {
         "games": 240,
-        "baseline_mae": 9.811501775146777,
-        "qb_conditional_mae": 9.657422492502613
+        "baseline_mae": 9.808894675901069,
+        "qb_conditional_mae": 9.655459514215632
       },
       "target_total": {
         "games": 240,
-        "baseline_mae": 11.67696814467926,
-        "qb_conditional_mae": 11.442394879728058
+        "baseline_mae": 11.676810563170898,
+        "qb_conditional_mae": 11.441401734536855
       }
     }
   },
@@ -115,21 +115,21 @@
           "away_qb": "Jacoby Brissett",
           "home_score": 28.2,
           "away_score": 19.7,
-          "margin": 8.49,
+          "margin": 8.48,
           "total": 47.91
         },
         {
           "home_qb": "Joe Burrow",
           "away_qb": "Joe Fagnano",
-          "home_score": 28.7,
+          "home_score": 28.6,
           "away_score": 15.8,
-          "margin": 12.83,
-          "total": 44.48
+          "margin": 12.82,
+          "total": 44.47
         },
         {
           "home_qb": "Joe Flacco",
           "away_qb": "Jacoby Brissett",
-          "home_score": 25.0,
+          "home_score": 24.9,
           "away_score": 20.1,
           "margin": 4.86,
           "total": 45.04
@@ -148,64 +148,64 @@
       "game_id": "2026_17_NO_ATL",
       "home": [
         {
-          "id": "00-0027973",
-          "name": "Andy Dalton",
-          "status": "UNKNOWN",
-          "rank": 2
-        },
-        {
-          "id": "00-0041194",
-          "name": "Jack Strand",
-          "status": "UNKNOWN",
-          "rank": 3
-        }
-      ],
-      "away": [
-        {
-          "id": "00-0040743",
-          "name": "Tyler Shough",
+          "id": "00-0035710",
+          "name": "Daniel Jones",
           "status": "UNKNOWN",
           "rank": 1
         },
         {
+          "id": "00-0027973",
+          "name": "Andy Dalton",
+          "status": "UNKNOWN",
+          "rank": 2
+        }
+      ],
+      "away": [
+        {
           "id": "00-0039376",
           "name": "Spencer Rattler",
+          "status": "UNKNOWN",
+          "rank": 1
+        },
+        {
+          "id": "00-0037013",
+          "name": "Zach Wilson",
           "status": "UNKNOWN",
           "rank": 2
         }
       ],
       "scenarios": [
         {
-          "home_qb": "Andy Dalton",
-          "away_qb": "Tyler Shough",
-          "home_score": 22.0,
-          "away_score": 23.2,
-          "margin": -1.25,
-          "total": 45.15
+          "home_qb": "Daniel Jones",
+          "away_qb": "Spencer Rattler",
+          "home_score": 20.8,
+          "away_score": 21.8,
+          "margin": -1.0,
+          "total": 42.63
+        },
+        {
+          "home_qb": "Daniel Jones",
+          "away_qb": "Zach Wilson",
+          "home_score": 21.0,
+          "away_score": 19.0,
+          "margin": 2.0,
+          "total": 40.04
         },
         {
           "home_qb": "Andy Dalton",
           "away_qb": "Spencer Rattler",
           "home_score": 22.1,
           "away_score": 21.7,
-          "margin": 0.43,
+          "margin": 0.42,
           "total": 43.73
         },
         {
-          "home_qb": "Jack Strand",
-          "away_qb": "Tyler Shough",
-          "home_score": 18.9,
-          "away_score": 23.4,
-          "margin": -4.51,
-          "total": 42.25
-        },
-        {
-          "home_qb": "Jack Strand",
-          "away_qb": "Spencer Rattler",
-          "home_score": 19.0,
-          "away_score": 21.8,
-          "margin": -2.83,
-          "total": 40.83
+          "home_qb": "Andy Dalton",
+          "away_qb": "Zach Wilson",
+          "home_score": 22.3,
+          "away_score": 18.9,
+          "margin": 3.42,
+          "total": 41.14
         }
       ]
     },
@@ -246,7 +246,7 @@
           "home_score": 25.2,
           "away_score": 21.1,
           "margin": 4.09,
-          "total": 46.29
+          "total": 46.28
         },
         {
           "home_qb": "Bryce Young",
@@ -270,7 +270,7 @@
           "home_score": 22.3,
           "away_score": 17.1,
           "margin": 5.13,
-          "total": 39.39
+          "total": 39.38
         }
       ]
     },
@@ -311,7 +311,7 @@
           "home_score": 20.5,
           "away_score": 18.3,
           "margin": 2.14,
-          "total": 38.81
+          "total": 38.82
         },
         {
           "home_qb": "Shedeur Sanders",
@@ -327,7 +327,7 @@
           "home_score": 19.4,
           "away_score": 18.4,
           "margin": 0.92,
-          "total": 37.78
+          "total": 37.79
         },
         {
           "home_qb": "Dillon Gabriel",
@@ -374,17 +374,17 @@
           "home_qb": "Dak Prescott",
           "away_qb": "J.J. McCarthy",
           "home_score": 26.9,
-          "away_score": 22.5,
+          "away_score": 22.6,
           "margin": 4.32,
-          "total": 49.41
+          "total": 49.43
         },
         {
           "home_qb": "Dak Prescott",
           "away_qb": "Jameis Winston",
           "home_score": 27.0,
-          "away_score": 20.9,
+          "away_score": 21.0,
           "margin": 6.05,
-          "total": 47.94
+          "total": 47.95
         },
         {
           "home_qb": "Sam Howell",
@@ -392,7 +392,7 @@
           "home_score": 23.4,
           "away_score": 23.0,
           "margin": 0.45,
-          "total": 46.37
+          "total": 46.38
         },
         {
           "home_qb": "Sam Howell",
@@ -400,7 +400,7 @@
           "home_score": 23.5,
           "away_score": 21.4,
           "margin": 2.17,
-          "total": 44.89
+          "total": 44.91
         }
       ]
     },
@@ -457,7 +457,7 @@
           "home_score": 22.6,
           "away_score": 18.0,
           "margin": 4.59,
-          "total": 40.57
+          "total": 40.56
         },
         {
           "home_qb": "Quinn Ewers",
@@ -505,32 +505,32 @@
           "away_qb": "Patrick Mahomes",
           "home_score": 18.3,
           "away_score": 26.9,
-          "margin": -8.59,
-          "total": 45.12
+          "margin": -8.58,
+          "total": 45.15
         },
         {
           "home_qb": "Justin Herbert",
           "away_qb": "Justin Fields",
           "home_score": 18.5,
           "away_score": 24.6,
-          "margin": -6.13,
-          "total": 43.03
+          "margin": -6.12,
+          "total": 43.06
         },
         {
           "home_qb": "DJ Uiagalelei",
           "away_qb": "Patrick Mahomes",
           "home_score": 16.0,
           "away_score": 27.0,
-          "margin": -11.01,
-          "total": 42.96
+          "margin": -11.0,
+          "total": 42.99
         },
         {
           "home_qb": "DJ Uiagalelei",
           "away_qb": "Justin Fields",
           "home_score": 16.2,
           "away_score": 24.7,
-          "margin": -8.54,
-          "total": 40.88
+          "margin": -8.53,
+          "total": 40.91
         }
       ]
     },
@@ -570,32 +570,32 @@
           "away_qb": "Josh Allen",
           "home_score": 14.5,
           "away_score": 25.7,
-          "margin": -11.24,
-          "total": 40.19
+          "margin": -11.22,
+          "total": 40.22
         },
         {
           "home_qb": "Kyle McCord",
           "away_qb": "Kyle Allen",
           "home_score": 14.8,
           "away_score": 21.9,
-          "margin": -7.12,
-          "total": 36.64
+          "margin": -7.11,
+          "total": 36.67
         },
         {
           "home_qb": "Brady Cook",
           "away_qb": "Josh Allen",
           "home_score": 13.6,
           "away_score": 25.8,
-          "margin": -12.22,
-          "total": 39.41
+          "margin": -12.2,
+          "total": 39.44
         },
         {
           "home_qb": "Brady Cook",
           "away_qb": "Kyle Allen",
           "home_score": 13.9,
           "away_score": 22.0,
-          "margin": -8.1,
-          "total": 35.86
+          "margin": -8.09,
+          "total": 35.89
         }
       ]
     },
@@ -634,33 +634,33 @@
           "home_qb": "Drake Maye",
           "away_qb": "Bo Nix",
           "home_score": 22.3,
-          "away_score": 21.9,
+          "away_score": 22.0,
           "margin": 0.33,
-          "total": 44.21
+          "total": 44.25
         },
         {
           "home_qb": "Drake Maye",
           "away_qb": "Jarrett Stidham",
           "home_score": 22.5,
           "away_score": 19.5,
-          "margin": 2.99,
-          "total": 42.03
+          "margin": 2.98,
+          "total": 42.06
         },
         {
           "home_qb": "Tommy DeVito",
           "away_qb": "Bo Nix",
           "home_score": 18.6,
           "away_score": 22.4,
-          "margin": -3.78,
-          "total": 40.95
+          "margin": -3.79,
+          "total": 40.99
         },
         {
           "home_qb": "Tommy DeVito",
           "away_qb": "Jarrett Stidham",
           "home_score": 18.8,
-          "away_score": 19.9,
+          "away_score": 20.0,
           "margin": -1.13,
-          "total": 38.77
+          "total": 38.81
         }
       ]
     },
@@ -700,23 +700,23 @@
           "away_qb": "Kirk Cousins",
           "home_score": 21.8,
           "away_score": 20.9,
-          "margin": 0.87,
-          "total": 42.7
+          "margin": 0.89,
+          "total": 42.71
         },
         {
           "home_qb": "Geno Smith",
           "away_qb": "Kyler Murray",
           "home_score": 21.9,
           "away_score": 19.7,
-          "margin": 2.15,
-          "total": 41.61
+          "margin": 2.16,
+          "total": 41.62
         },
         {
           "home_qb": "Cade Klubnik",
           "away_qb": "Kirk Cousins",
           "home_score": 20.3,
           "away_score": 21.0,
-          "margin": -0.67,
+          "margin": -0.66,
           "total": 41.26
         },
         {
@@ -724,7 +724,7 @@
           "away_qb": "Kyler Murray",
           "home_score": 20.4,
           "away_score": 19.8,
-          "margin": 0.6,
+          "margin": 0.62,
           "total": 40.17
         }
       ]
@@ -753,8 +753,8 @@
           "rank": 1
         },
         {
-          "id": "00-0039107",
-          "name": "Stetson Bennett IV",
+          "id": "00-0041568",
+          "name": "Ty Simpson",
           "status": "UNKNOWN",
           "rank": 2
         }
@@ -765,32 +765,32 @@
           "away_qb": "Matthew Stafford",
           "home_score": 19.9,
           "away_score": 21.6,
-          "margin": -1.72,
+          "margin": -1.7,
           "total": 41.52
         },
         {
           "home_qb": "Baker Mayfield",
-          "away_qb": "Stetson Bennett IV",
-          "home_score": 20.6,
-          "away_score": 16.9,
-          "margin": 3.67,
-          "total": 37.46
+          "away_qb": "Ty Simpson",
+          "home_score": 20.7,
+          "away_score": 15.9,
+          "margin": 4.85,
+          "total": 36.62
         },
         {
           "home_qb": "Jalon Daniels",
           "away_qb": "Matthew Stafford",
           "home_score": 17.6,
           "away_score": 21.8,
-          "margin": -4.19,
+          "margin": -4.17,
           "total": 39.41
         },
         {
           "home_qb": "Jalon Daniels",
-          "away_qb": "Stetson Bennett IV",
-          "home_score": 18.3,
-          "away_score": 17.1,
-          "margin": 1.2,
-          "total": 35.35
+          "away_qb": "Ty Simpson",
+          "home_score": 18.4,
+          "away_score": 16.1,
+          "margin": 2.38,
+          "total": 34.5
         }
       ]
     },
@@ -830,32 +830,32 @@
           "away_qb": "Drew Allar",
           "home_score": 20.9,
           "away_score": 19.5,
-          "margin": 1.38,
-          "total": 40.42
+          "margin": 1.36,
+          "total": 40.44
         },
         {
           "home_qb": "Cam Ward",
           "away_qb": "Will Howard",
           "home_score": 20.9,
           "away_score": 18.0,
-          "margin": 2.97,
-          "total": 38.89
+          "margin": 2.95,
+          "total": 38.92
         },
         {
           "home_qb": "Mitchell Trubisky",
           "away_qb": "Drew Allar",
           "home_score": 21.8,
           "away_score": 19.4,
-          "margin": 2.44,
-          "total": 41.17
+          "margin": 2.42,
+          "total": 41.2
         },
         {
           "home_qb": "Mitchell Trubisky",
           "away_qb": "Will Howard",
           "home_score": 21.8,
           "away_score": 17.8,
-          "margin": 4.03,
-          "total": 39.64
+          "margin": 4.01,
+          "total": 39.67
         }
       ]
     },
@@ -896,31 +896,31 @@
           "home_score": 21.0,
           "away_score": 21.7,
           "margin": -0.65,
-          "total": 42.74
+          "total": 42.71
         },
         {
           "home_qb": "Carson Beck",
           "away_qb": "Aidan O'Connell",
           "home_score": 20.9,
           "away_score": 22.9,
-          "margin": -2.0,
-          "total": 43.81
+          "margin": -1.99,
+          "total": 43.78
         },
         {
           "home_qb": "Kedon Slovis",
           "away_qb": "Fernando Mendoza",
           "home_score": 22.1,
           "away_score": 21.5,
-          "margin": 0.6,
-          "total": 43.7
+          "margin": 0.61,
+          "total": 43.66
         },
         {
           "home_qb": "Kedon Slovis",
           "away_qb": "Aidan O'Connell",
           "home_score": 22.0,
-          "away_score": 22.8,
-          "margin": -0.75,
-          "total": 44.76
+          "away_score": 22.7,
+          "margin": -0.74,
+          "total": 44.73
         }
       ]
     },
@@ -960,32 +960,32 @@
           "away_qb": "Jared Goff",
           "home_score": 23.4,
           "away_score": 23.8,
-          "margin": -0.39,
-          "total": 47.27
+          "margin": -0.36,
+          "total": 47.25
         },
         {
           "home_qb": "Caleb Williams",
           "away_qb": "Joshua Dobbs",
           "home_score": 23.9,
-          "away_score": 17.9,
-          "margin": 6.04,
-          "total": 41.76
+          "away_score": 17.8,
+          "margin": 6.07,
+          "total": 41.74
         },
         {
           "home_qb": "Tyson Bagent",
           "away_qb": "Jared Goff",
           "home_score": 20.1,
-          "away_score": 24.2,
-          "margin": -4.03,
-          "total": 44.31
+          "away_score": 24.1,
+          "margin": -4.01,
+          "total": 44.29
         },
         {
           "home_qb": "Tyson Bagent",
           "away_qb": "Joshua Dobbs",
           "home_score": 20.6,
           "away_score": 18.2,
-          "margin": 2.4,
-          "total": 38.8
+          "margin": 2.42,
+          "total": 38.78
         }
       ]
     },
@@ -1034,23 +1034,23 @@
           "home_score": 32.7,
           "away_score": 12.1,
           "margin": 20.56,
-          "total": 44.84
+          "total": 44.85
         },
         {
           "home_qb": "Mac Jones",
           "away_qb": "Tanner McKee",
           "home_score": 30.7,
           "away_score": 14.9,
-          "margin": 15.79,
-          "total": 45.65
+          "margin": 15.78,
+          "total": 45.66
         },
         {
           "home_qb": "Mac Jones",
           "away_qb": "Cole Payton",
           "home_score": 31.3,
           "away_score": 12.3,
-          "margin": 18.95,
-          "total": 43.58
+          "margin": 18.94,
+          "total": 43.59
         }
       ]
     },
@@ -1089,9 +1089,9 @@
           "home_qb": "Jordan Love",
           "away_qb": "C.J. Stroud",
           "home_score": 24.4,
-          "away_score": 20.4,
+          "away_score": 20.3,
           "margin": 4.05,
-          "total": 44.75
+          "total": 44.74
         },
         {
           "home_qb": "Jordan Love",
@@ -1107,7 +1107,7 @@
           "home_score": 22.0,
           "away_score": 20.6,
           "margin": 1.36,
-          "total": 42.58
+          "total": 42.57
         },
         {
           "home_qb": "Tyrod Taylor",
@@ -1115,7 +1115,7 @@
           "home_score": 22.2,
           "away_score": 17.6,
           "margin": 4.6,
-          "total": 39.88
+          "total": 39.87
         }
       ]
     }

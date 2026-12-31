@@ -2,7 +2,7 @@
   "schema_version": 1,
   "season": 2026,
   "week": 17,
-  "generated_at_utc": "2026-12-30T01:12:06Z",
+  "generated_at_utc": "2026-12-31T17:07:00Z",
   "method": "Independent team model (ridge + gradient boosting)",
   "training_games": 3343,
   "limitations": "Prior-week completed games only; no injury, QB availability or weather adjustment. Expected scores, not simulated probabilities.",
@@ -15,10 +15,10 @@
       "gametime": "20:15",
       "home_team": "CIN",
       "away_team": "BAL",
-      "model_home_score": 28.8123928357,
-      "model_away_score": 17.845933525,
-      "model_home_margin": 10.9664593107,
-      "model_total": 46.6583263608
+      "model_home_score": 28.8326389801,
+      "model_away_score": 17.7684029565,
+      "model_home_margin": 11.0642360236,
+      "model_total": 46.6010419366
     },
     {
       "game_id": "2026_17_NO_ATL",
@@ -28,10 +28,10 @@
       "gametime": "13:00",
       "home_team": "ATL",
       "away_team": "NO",
-      "model_home_score": 18.1438097701,
-      "model_away_score": 21.6452378902,
-      "model_home_margin": -3.50142812,
-      "model_total": 39.7890476603
+      "model_home_score": 17.9804120202,
+      "model_away_score": 21.0904377968,
+      "model_home_margin": -3.1100257766,
+      "model_total": 39.070849817
     },
     {
       "game_id": "2026_17_SEA_CAR",
@@ -41,10 +41,10 @@
       "gametime": "13:00",
       "home_team": "CAR",
       "away_team": "SEA",
-      "model_home_score": 22.7590419731,
-      "model_away_score": 22.3344967457,
-      "model_home_margin": 0.4245452273,
-      "model_total": 45.0935387188
+      "model_home_score": 23.0298312296,
+      "model_away_score": 22.2251217995,
+      "model_home_margin": 0.8047094301,
+      "model_total": 45.2549530291
     },
     {
       "game_id": "2026_17_IND_CLE",
@@ -54,10 +54,10 @@
       "gametime": "13:00",
       "home_team": "CLE",
       "away_team": "IND",
-      "model_home_score": 24.0549028134,
-      "model_away_score": 18.3899007975,
-      "model_home_margin": 5.6650020159,
-      "model_total": 42.4448036109
+      "model_home_score": 24.2644358966,
+      "model_away_score": 17.8079699044,
+      "model_home_margin": 6.4564659922,
+      "model_total": 42.072405801
     },
     {
       "game_id": "2026_17_NYG_DAL",
@@ -67,10 +67,10 @@
       "gametime": "13:00",
       "home_team": "DAL",
       "away_team": "NYG",
-      "model_home_score": 25.7848922227,
-      "model_away_score": 20.1459143793,
-      "model_home_margin": 5.6389778434,
-      "model_total": 45.930806602
+      "model_home_score": 25.3978278885,
+      "model_away_score": 20.6275968286,
+      "model_home_margin": 4.77023106,
+      "model_total": 46.0254247171
     },
     {
       "game_id": "2026_17_WAS_JAX",
@@ -80,10 +80,10 @@
       "gametime": "16:30",
       "home_team": "JAX",
       "away_team": "WAS",
-      "model_home_score": 25.469832324,
-      "model_away_score": 18.6673477549,
-      "model_home_margin": 6.8024845691,
-      "model_total": 44.1371800789
+      "model_home_score": 25.5026730727,
+      "model_away_score": 18.4486299663,
+      "model_home_margin": 7.0540431065,
+      "model_total": 43.951303039
     },
     {
       "game_id": "2026_17_KC_LAC",
@@ -93,10 +93,10 @@
       "gametime": "20:00",
       "home_team": "LAC",
       "away_team": "KC",
-      "model_home_score": 17.2779325216,
-      "model_away_score": 24.4756173343,
-      "model_home_margin": -7.1976848127,
-      "model_total": 41.7535498559
+      "model_home_score": 18.4280417986,
+      "model_away_score": 24.4411036366,
+      "model_home_margin": -6.0130618381,
+      "model_total": 42.8691454352
     },
     {
       "game_id": "2026_17_BUF_MIA",
@@ -106,10 +106,10 @@
       "gametime": "13:00",
       "home_team": "MIA",
       "away_team": "BUF",
-      "model_home_score": 15.7237619031,
-      "model_away_score": 24.8059478883,
-      "model_home_margin": -9.0821859851,
-      "model_total": 40.5297097914
+      "model_home_score": 15.3165072934,
+      "model_away_score": 24.5443908315,
+      "model_home_margin": -9.2278835381,
+      "model_total": 39.860898125
     },
     {
       "game_id": "2026_17_DEN_NE",
@@ -119,10 +119,10 @@
       "gametime": "20:20",
       "home_team": "NE",
       "away_team": "DEN",
-      "model_home_score": 20.4971968041,
-      "model_away_score": 23.4320094686,
-      "model_home_margin": -2.9348126645,
-      "model_total": 43.9292062727
+      "model_home_score": 20.180811756,
+      "model_away_score": 22.7238964326,
+      "model_home_margin": -2.5430846766,
+      "model_total": 42.9047081886
     },
     {
       "game_id": "2026_17_MIN_NYJ",
@@ -132,10 +132,10 @@
       "gametime": "13:00",
       "home_team": "NYJ",
       "away_team": "MIN",
-      "model_home_score": 24.1807163807,
-      "model_away_score": 20.9379856218,
-      "model_home_margin": 3.2427307589,
-      "model_total": 45.1187020025
+      "model_home_score": 25.4477102404,
+      "model_away_score": 20.8206026477,
+      "model_home_margin": 4.6271075928,
+      "model_total": 46.2683128881
     },
     {
       "game_id": "2026_17_LA_TB",
@@ -145,10 +145,10 @@
       "gametime": "13:00",
       "home_team": "TB",
       "away_team": "LA",
-      "model_home_score": 18.719102268,
-      "model_away_score": 22.7343824249,
-      "model_home_margin": -4.0152801569,
-      "model_total": 41.453484693
+      "model_home_score": 18.3153813285,
+      "model_away_score": 23.3712451067,
+      "model_home_margin": -5.0558637782,
+      "model_total": 41.6866264352
     },
     {
       "game_id": "2026_17_PIT_TEN",
@@ -158,10 +158,10 @@
       "gametime": "13:00",
       "home_team": "TEN",
       "away_team": "PIT",
-      "model_home_score": 22.1412274424,
-      "model_away_score": 21.7673006505,
-      "model_home_margin": 0.3739267919,
-      "model_total": 43.908528093
+      "model_home_score": 21.8705323782,
+      "model_away_score": 20.7530442726,
+      "model_home_margin": 1.1174881056,
+      "model_total": 42.6235766509
     },
     {
       "game_id": "2026_17_LV_ARI",
@@ -171,10 +171,10 @@
       "gametime": "16:05",
       "home_team": "ARI",
       "away_team": "LV",
-      "model_home_score": 20.7147672038,
-      "model_away_score": 21.370147534,
-      "model_home_margin": -0.6553803301,
-      "model_total": 42.0849147378
+      "model_home_score": 20.5089815904,
+      "model_away_score": 21.5476222414,
+      "model_home_margin": -1.038640651,
+      "model_total": 42.0566038318
     },
     {
       "game_id": "2026_17_DET_CHI",
@@ -184,10 +184,10 @@
       "gametime": "16:25",
       "home_team": "CHI",
       "away_team": "DET",
-      "model_home_score": 23.0922344679,
-      "model_away_score": 22.1713322119,
-      "model_home_margin": 0.9209022559,
-      "model_total": 45.2635666798
+      "model_home_score": 22.8791898422,
+      "model_away_score": 22.0343795893,
+      "model_home_margin": 0.844810253,
+      "model_total": 44.9135694315
     },
     {
       "game_id": "2026_17_PHI_SF",
@@ -197,10 +197,10 @@
       "gametime": "16:25",
       "home_team": "SF",
       "away_team": "PHI",
-      "model_home_score": 29.0854108606,
-      "model_away_score": 16.6377099174,
-      "model_home_margin": 12.4477009433,
-      "model_total": 45.723120778
+      "model_home_score": 29.1695345173,
+      "model_away_score": 15.938561024,
+      "model_home_margin": 13.2309734932,
+      "model_total": 45.1080955413
     },
     {
       "game_id": "2026_17_HOU_GB",
@@ -210,10 +210,10 @@
       "gametime": "20:15",
       "home_team": "GB",
       "away_team": "HOU",
-      "model_home_score": 22.8692250967,
-      "model_away_score": 20.3228006464,
-      "model_home_margin": 2.5464244503,
-      "model_total": 43.192025743
+      "model_home_score": 21.8534752617,
+      "model_away_score": 20.6164256909,
+      "model_home_margin": 1.2370495708,
+      "model_total": 42.4699009525
     }
   ]
 }
